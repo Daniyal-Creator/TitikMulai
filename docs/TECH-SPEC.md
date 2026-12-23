@@ -1,11 +1,11 @@
 # Tech Spec — TitikMulai
 
-| | |
-|---|---|
-| Versi | 1.0 · 23 Desember 2026 |
-| Acuan | [PRD v1.2](PRD-TitikMulai-v1.2.md) (disetujui tim). Bila bertentangan, PRD yang berlaku |
-| Glosarium | [CONTEXT.md](../CONTEXT.md) |
-| Target *deploy* | 4 Januari 2027. Kode dibekukan 6 Januari 2027, 23.59 WIB |
+|                 |                                                                         |
+| --------------- | ----------------------------------------------------------------------- |
+| Versi           | 1.0 · 23 Desember 2026                                                  |
+| Acuan           | [PRD v1.2](PRD.md) (disetujui tim). Bila bertentangan, PRD yang berlaku |
+| Glosarium       | [CONTEXT.md](../CONTEXT.md)                                             |
+| Target _deploy_ | 4 Januari 2027. Kode dibekukan 6 Januari 2027, 23.59 WIB                |
 
 Dokumen ini menjelaskan **cara membangun** isi PRD. Nilai bertanda **(awal)** adalah usulan untuk hal yang belum ditetapkan PRD. Semuanya disimpan sebagai parameter, jadi bisa diubah tanpa mengubah kode.
 
@@ -17,40 +17,40 @@ Dokumen ini menjelaskan **cara membangun** isi PRD. Nilai bertanda **(awal)** ad
 
 PRD bagian 12 dan 18 masih membuka beberapa pilihan. Spec ini memilih:
 
-| Hal | Pilihan | Alasan |
-|---|---|---|
-| Orkestrasi agen | **LangGraph** | `interrupt()` cocok langsung dengan tiga Gerbang Persetujuan, dan keadaan agen tersimpan di Postgres |
-| Pemanggilan LLM | **google-genai** langsung | Satu lapisan lebih sedikit, *function calling* terlihat jelas di kode |
-| Model utama | `gemini-3.8-flash` | Stabil, mendukung *function calling* dan keluaran terstruktur, ada kuota gratis |
-| Model cadangan | `gemini-3.5-flash-lite` | Kemampuan yang dibutuhkan sama, model berbeda |
-| Peta | **MapLibre GL** + *tile* OpenFreeMap | Ribuan Blok digambar lewat WebGL, tanpa kunci API |
-| Hosting backend | **Railway** (Docker, satu *instance*) | Selalu menyala, cocok untuk SSE dan pustaka sistem WeasyPrint |
-| PDF | **WeasyPrint** | Laporan ditulis sebagai HTML/CSS |
-| WhatsApp | **Fonnte** | Cukup satu panggilan HTTP |
-| Pencarian alamat | Tabel nama tempat dan jalan dari OSM di database sendiri | PRD bagian 10 melarang panggilan ke sumber data luar saat analisis |
+| Hal              | Pilihan                                                  | Alasan                                                                                               |
+| ---------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Orkestrasi agen  | **LangGraph**                                            | `interrupt()` cocok langsung dengan tiga Gerbang Persetujuan, dan keadaan agen tersimpan di Postgres |
+| Pemanggilan LLM  | **google-genai** langsung                                | Satu lapisan lebih sedikit, _function calling_ terlihat jelas di kode                                |
+| Model utama      | `gemini-3.8-flash`                                       | Stabil, mendukung _function calling_ dan keluaran terstruktur, ada kuota gratis                      |
+| Model cadangan   | `gemini-3.5-flash-lite`                                  | Kemampuan yang dibutuhkan sama, model berbeda                                                        |
+| Peta             | **MapLibre GL** + _tile_ OpenFreeMap                     | Ribuan Blok digambar lewat WebGL, tanpa kunci API                                                    |
+| Hosting backend  | **Railway** (Docker, satu _instance_)                    | Selalu menyala, cocok untuk SSE dan pustaka sistem WeasyPrint                                        |
+| PDF              | **WeasyPrint**                                           | Laporan ditulis sebagai HTML/CSS                                                                     |
+| WhatsApp         | **Fonnte**                                               | Cukup satu panggilan HTTP                                                                            |
+| Pencarian alamat | Tabel nama tempat dan jalan dari OSM di database sendiri | PRD bagian 10 melarang panggilan ke sumber data luar saat analisis                                   |
 
 ### Versi pustaka
 
 Ini versi terbaru per 23 Desember 2026. Kunci versinya di `uv.lock` dan `package-lock.json` saat proyek dibuat, lalu salin ke proposal. Kalau `create-next-app` memilih versi TypeScript lain, ikuti pilihannya.
 
-| Backend | Versi | Lisensi | Frontend | Versi | Lisensi |
-|---|---|---|---|---|---|
-| Python | 3.13 | PSF | next | 16.5.3 | MIT |
-| fastapi | 0.168.4 | MIT | react | 19.3.1 | MIT |
-| uvicorn | 0.58.0 | BSD-3 | typescript | 7.1.2 | Apache-2.0 |
-| pydantic | 2.14.4 | MIT | tailwindcss | 4.3.5 | MIT |
-| langgraph | 1.3.6 | MIT | maplibre-gl | 6.23.1 | BSD-3 |
-| langgraph-checkpoint-postgres | 3.3.0 | MIT | @tanstack/react-query | 5.108.9 | MIT |
-| google-genai | 3.12.0 | Apache-2.0 | zod | 4.6.7 | MIT |
-| psycopg | 3.3.10 | LGPL-3.0 | vitest | 5.1.2 | MIT |
-| geopandas | 1.2.1 | BSD-3 | @playwright/test | 1.66.1 | Apache-2.0 |
-| shapely | 2.2.0 | BSD-3 | | | |
-| sse-starlette | 4.0.1 | BSD-3 | | | |
-| httpx | 0.29.0 | BSD-3 | | | |
-| weasyprint | 70.0 | BSD-3 | | | |
-| pytest | 9.2.0 | MIT | | | |
+| Backend                       | Versi   | Lisensi    | Frontend              | Versi   | Lisensi    |
+| ----------------------------- | ------- | ---------- | --------------------- | ------- | ---------- |
+| Python                        | 3.13    | PSF        | next                  | 16.5.3  | MIT        |
+| fastapi                       | 0.168.4 | MIT        | react                 | 19.3.1  | MIT        |
+| uvicorn                       | 0.58.0  | BSD-3      | typescript            | 7.1.2   | Apache-2.0 |
+| pydantic                      | 2.14.4  | MIT        | tailwindcss           | 4.3.5   | MIT        |
+| langgraph                     | 1.3.6   | MIT        | maplibre-gl           | 6.23.1  | BSD-3      |
+| langgraph-checkpoint-postgres | 3.3.0   | MIT        | @tanstack/react-query | 5.108.9 | MIT        |
+| google-genai                  | 3.12.0  | Apache-2.0 | zod                   | 4.6.7   | MIT        |
+| psycopg                       | 3.3.10  | LGPL-3.0   | vitest                | 5.1.2   | MIT        |
+| geopandas                     | 1.2.1   | BSD-3      | @playwright/test      | 1.66.1  | Apache-2.0 |
+| shapely                       | 2.2.0   | BSD-3      |                       |         |            |
+| sse-starlette                 | 4.0.1   | BSD-3      |                       |         |            |
+| httpx                         | 0.29.0  | BSD-3      |                       |         |            |
+| weasyprint                    | 70.0    | BSD-3      |                       |         |            |
+| pytest                        | 9.2.0   | MIT        |                       |         |            |
 
-> **Wajib Python 3.11 ke atas.** Pada Python 3.10, `interrupt()` gagal di jalur *async* dengan pesan "Called get_config outside of a runnable context". GeoPandas dan LangGraph versi di atas juga mensyaratkan 3.11.
+> **Wajib Python 3.11 ke atas.** Pada Python 3.10, `interrupt()` gagal di jalur _async_ dengan pesan "Called get_config outside of a runnable context". GeoPandas dan LangGraph versi di atas juga mensyaratkan 3.11.
 
 ---
 
@@ -85,7 +85,7 @@ Prinsip yang mengikat semua modul:
 
 ## 3. Struktur repositori
 
-```
+```text
 titikmulai/
 ├── README.md               # 9 bagian wajib guidebook
 ├── LICENSE
@@ -232,7 +232,7 @@ create table tm.kuota (
 );
 ```
 
-Tabel *checkpoint* LangGraph dibuat oleh `AsyncPostgresSaver.setup()` saat migrasi.
+Tabel _checkpoint_ LangGraph dibuat oleh `AsyncPostgresSaver.setup()` saat migrasi.
 
 ---
 
@@ -240,32 +240,32 @@ Tabel *checkpoint* LangGraph dibuat oleh `AsyncPostgresSaver.setup()` saat migra
 
 ETL dijalankan dari laptop, bukan di server. Setiap langkah aman diulang dan menyimpan unduhan mentah di `etl/mentah/`.
 
-| Langkah | Isi | Keluaran |
-|---|---|---|
-| 01 Batas & grid | Batas Kota Bogor, grid 250 m di EPSG:32748, kode Blok (kolom huruf, baris angka) | `kelurahan`, `sel` |
-| 02 OSM | Unduh lewat Overpass sekali, simpan JSON, petakan tag ke Faktor | `objek`, `tempat` |
-| 03 Status Lahan | Gabungkan poligon non-usaha, hitung porsi per sel | `lahan_non_usaha`, `sel` |
-| 04 Penduduk | Bagi penduduk kelurahan ke sel menurut luas irisan | `sel.penduduk` |
-| 05 Populasi Siang | Cocokkan kampus, sekolah, dan kantor dengan data jumlah orang | `objek.orang`, `sel.populasi_siang` |
-| 06 Nilai mentah | Hitung 6 Faktor untuk tiap sel, jenis usaha, dan radius | `faktor_sel.nilai_mentah` |
-| 07 Persentil | Ubah menjadi 0–100, hanya dari sel yang dinilai | `faktor_sel.nilai` |
+| Langkah           | Isi                                                                              | Keluaran                            |
+| ----------------- | -------------------------------------------------------------------------------- | ----------------------------------- |
+| 01 Batas & grid   | Batas Kota Bogor, grid 250 m di EPSG:32748, kode Blok (kolom huruf, baris angka) | `kelurahan`, `sel`                  |
+| 02 OSM            | Unduh lewat Overpass sekali, simpan JSON, petakan tag ke Faktor                  | `objek`, `tempat`                   |
+| 03 Status Lahan   | Gabungkan poligon non-usaha, hitung porsi per sel                                | `lahan_non_usaha`, `sel`            |
+| 04 Penduduk       | Bagi penduduk kelurahan ke sel menurut luas irisan                               | `sel.penduduk`                      |
+| 05 Populasi Siang | Cocokkan kampus, sekolah, dan kantor dengan data jumlah orang                    | `objek.orang`, `sel.populasi_siang` |
+| 06 Nilai mentah   | Hitung 6 Faktor untuk tiap sel, jenis usaha, dan radius                          | `faktor_sel.nilai_mentah`           |
+| 07 Persentil      | Ubah menjadi 0–100, hanya dari sel yang dinilai                                  | `faktor_sel.nilai`                  |
 
 **Overpass.** Server publik sering penuh. Pada 23 Desember beberapa permintaan mendapat 502 dan 504 sebelum berhasil. Pakai satu kueri per kelompok tag, jeda yang berlipat (45, 90, 180 detik), dan jangan ulangi kalau JSON sudah ada.
 
-**Ukuran data OSM (23 Desember 2026):** 347 kafe, 816 restoran, 127 *fast food*, 951 sekolah, 34 kampus, 171 kantor, 158 bank, 317 ATM, 153 minimarket, 45 halte, dan 72 makam.
+**Ukuran data OSM (23 Desember 2026):** 347 kafe, 816 restoran, 127 _fast food_, 951 sekolah, 34 kampus, 171 kantor, 158 bank, 317 ATM, 153 minimarket, 45 halte, dan 72 makam.
 
 ### Pemetaan tag ke Faktor
 
 Urutan tabel adalah prioritas. Objek yang cocok dengan dua baris hanya masuk ke baris pertama. Ini cara menerapkan aturan "satu objek, satu Faktor".
 
-| Faktor | Tag OSM |
-|---|---|
-| Kompetitor · coffee shop | `amenity=cafe`, `shop=coffee` |
-| Kompetitor · kedai makanan | `amenity=restaurant`, `fast_food`, `food_court` |
-| Aktivitas | `amenity=university`, `college`, `school`, dan `office=*` |
-| Daya beli | `amenity=bank`, `atm`, dan `shop=convenience` yang bermerek jaringan |
-| Akses | `highway=trunk`, `primary`, `secondary`, `bus_stop`, dan `railway=station` |
-| Magnet | `tourism=attraction`, `museum`, `hotel`, `shop=mall`, `amenity=marketplace` |
+| Faktor                     | Tag OSM                                                                     |
+| -------------------------- | --------------------------------------------------------------------------- |
+| Kompetitor · coffee shop   | `amenity=cafe`, `shop=coffee`                                               |
+| Kompetitor · kedai makanan | `amenity=restaurant`, `fast_food`, `food_court`                             |
+| Aktivitas                  | `amenity=university`, `college`, `school`, dan `office=*`                   |
+| Daya beli                  | `amenity=bank`, `atm`, dan `shop=convenience` yang bermerek jaringan        |
+| Akses                      | `highway=trunk`, `primary`, `secondary`, `bus_stop`, dan `railway=station`  |
+| Magnet                     | `tourism=attraction`, `museum`, `hotel`, `shop=mall`, `amenity=marketplace` |
 
 - ATM yang berada di dalam poligon bank atau berjarak < 30 m dari bank digabung dengan bank tersebut.
 - Kampus atau sekolah yang tercatat sebagai titik dan poligon digabung berdasarkan nama dan jarak < 150 m.
@@ -274,13 +274,13 @@ Urutan tabel adalah prioritas. Objek yang cocok dengan dua baris hanya masuk ke 
 
 ### Status Lahan
 
-| Jenis | Tag |
-|---|---|
-| Air | `natural=water`, `waterway=riverbank`. Garis `river` tanpa poligon diberi *buffer* 10 m, `stream` 3 m (awal) |
-| Makam | `landuse=cemetery`, `amenity=grave_yard` |
-| Rel | `railway=rail` dengan *buffer* 6 m (awal) |
-| Hijau | `leisure=park`, `garden`, `nature_reserve`, `landuse=forest` |
-| Tertutup | `landuse=military`, dan kawasan dari CSV pendataan tim |
+| Jenis    | Tag                                                                                                          |
+| -------- | ------------------------------------------------------------------------------------------------------------ |
+| Air      | `natural=water`, `waterway=riverbank`. Garis `river` tanpa poligon diberi _buffer_ 10 m, `stream` 3 m (awal) |
+| Makam    | `landuse=cemetery`, `amenity=grave_yard`                                                                     |
+| Rel      | `railway=rail` dengan _buffer_ 6 m (awal)                                                                    |
+| Hijau    | `leisure=park`, `garden`, `nature_reserve`, `landuse=forest`                                                 |
+| Tertutup | `landuse=military`, dan kawasan dari CSV pendataan tim                                                       |
 
 - Poligon digabung (`ST_Union`) sebelum luasnya dihitung, supaya tumpang tindih tidak terhitung dua kali.
 - Porsi ≥ 50% berarti `tidak_layak`, 10–50% berarti `bersyarat`. Bangunan tua (`historic=*`) dan permukiman padat tanpa akses juga berarti `bersyarat`.
@@ -292,14 +292,14 @@ Urutan tabel adalah prioritas. Objek yang cocok dengan dua baris hanya masuk ke 
 
 ### 6.1 Nilai mentah per Faktor
 
-| Faktor | Nilai mentah | Radius |
-|---|---|---|
-| Aktivitas | Jumlah `orang` pada objek aktivitas | mengikuti rencana |
-| Penduduk | Jumlah penduduk sel | mengikuti rencana |
-| Daya beli | Jumlah bank, ATM, dan minimarket modern | mengikuti rencana |
-| Kompetitor | Σ (1 − jarak/500) | tetap 500 m (PRD 9.1) |
-| Akses | Jarak ke jalan utama dan ke halte/stasiun terdekat, rata-rata dua persentilnya (awal) | tidak dipakai |
-| Magnet | Jarak ke magnet terdekat | tidak dipakai |
+| Faktor     | Nilai mentah                                                                          | Radius                |
+| ---------- | ------------------------------------------------------------------------------------- | --------------------- |
+| Aktivitas  | Jumlah `orang` pada objek aktivitas                                                   | mengikuti rencana     |
+| Penduduk   | Jumlah penduduk sel                                                                   | mengikuti rencana     |
+| Daya beli  | Jumlah bank, ATM, dan minimarket modern                                               | mengikuti rencana     |
+| Kompetitor | Σ (1 − jarak/500)                                                                     | tetap 500 m (PRD 9.1) |
+| Akses      | Jarak ke jalan utama dan ke halte/stasiun terdekat, rata-rata dua persentilnya (awal) | tidak dipakai         |
+| Magnet     | Jarak ke magnet terdekat                                                              | tidak dipakai         |
 
 PRD mengizinkan radius 500 m–2 km. Supaya persentil tetap bisa dihitung lebih dulu, nilainya dibatasi ke **500, 1000, 1500, atau 2000 m**, dengan bawaan 1000 m.
 
@@ -399,31 +399,31 @@ def omzet(sel, kompetitor, titik, A, belanja, porsi_siang, lam, d_min=125):
 
 **Rentang.** Menaikkan λ bisa menaikkan atau menurunkan omzet, tergantung letak toko. Karena itu rentang diambil dari semua kombinasi:
 
-| Skenario | λ | Pengali belanja |
-|---|---|---|
-| Pesimis | nilai terendah dari 1,5 · 2,0 · 2,5 | 0,75 |
-| Moderat | 2,0 | 1,00 |
-| Optimis | nilai tertinggi dari 1,5 · 2,0 · 2,5 | 1,25 |
+| Skenario | λ                                    | Pengali belanja |
+| -------- | ------------------------------------ | --------------- |
+| Pesimis  | nilai terendah dari 1,5 · 2,0 · 2,5  | 0,75            |
+| Moderat  | 2,0                                  | 1,00            |
+| Optimis  | nilai tertinggi dari 1,5 · 2,0 · 2,5 | 1,25            |
 
 **Parameter:**
 
-| Parameter | Nilai | Bisa diubah pengguna |
-|---|---|---|
-| A toko pengguna: kecil / sedang / besar | 0,6 / 1,0 / 1,6 (awal) | Ya |
-| A kompetitor | 1,0 | Tidak |
-| Porsi Populasi Siang yang menjadi pembeli | 0,30 (awal) | Ya |
-| Porsi belanja coffee shop / kedai makanan | 10% / 40% (awal) dari belanja makanan dan minuman jadi | Ya, sebagai rupiah per orang per bulan |
-| Pengeluaran makanan dan minuman jadi per kapita | Diisi dari BPS. Aplikasi menolak menyala kalau kosong | Tidak |
-| Harga per transaksi | Rp25.000 / Rp20.000 (awal) | Ya |
-| Hari buka per bulan | 30 (awal) | Tidak |
+| Parameter                                       | Nilai                                                  | Bisa diubah pengguna                   |
+| ----------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
+| A toko pengguna: kecil / sedang / besar         | 0,6 / 1,0 / 1,6 (awal)                                 | Ya                                     |
+| A kompetitor                                    | 1,0                                                    | Tidak                                  |
+| Porsi Populasi Siang yang menjadi pembeli       | 0,30 (awal)                                            | Ya                                     |
+| Porsi belanja coffee shop / kedai makanan       | 10% / 40% (awal) dari belanja makanan dan minuman jadi | Ya, sebagai rupiah per orang per bulan |
+| Pengeluaran makanan dan minuman jadi per kapita | Diisi dari BPS. Aplikasi menolak menyala kalau kosong  | Tidak                                  |
+| Harga per transaksi                             | Rp25.000 / Rp20.000 (awal)                             | Ya                                     |
+| Hari buka per bulan                             | 30 (awal)                                              | Tidak                                  |
 
 Transaksi per hari = omzet moderat ÷ harga per transaksi ÷ hari buka. Tampilkan omzet dibulatkan ke Rp100.000 terdekat.
 
 **Daya Tarik Bawaan** mengikuti ambang PRD 9.2:
 
-| Jenis Usaha | Kecil | Sedang | Besar |
-|---|---|---|---|
-| Coffee shop | < Rp50 juta | Rp50–200 juta | > Rp200 juta |
+| Jenis Usaha   | Kecil       | Sedang        | Besar        |
+| ------------- | ----------- | ------------- | ------------ |
+| Coffee shop   | < Rp50 juta | Rp50–200 juta | > Rp200 juta |
 | Kedai makanan | < Rp30 juta | Rp30–150 juta | > Rp150 juta |
 
 Modal kosong berarti sedang, disertai catatan. Modal tidak memengaruhi skor.
@@ -472,7 +472,7 @@ Aturan memakai `interrupt()`:
 - Saat dilanjutkan, node diulang **dari awal**. Karena itu node gerbang hanya berisi `interrupt()`, dan efek samping berada di node berikutnya.
 - `thread_id` sama dengan `sesi.id`. Lanjutkan dengan `Command(resume=...)`.
 - Validasi jawaban pengguna di API sebelum memanggil `resume`.
-- **Nomor WhatsApp tidak boleh masuk ke `Keadaan` atau `resume`**, karena keduanya tersimpan di *checkpoint*.
+- **Nomor WhatsApp tidak boleh masuk ke `Keadaan` atau `resume`**, karena keduanya tersimpan di _checkpoint_.
 
 ### 8.2 Mengurai brief
 
@@ -511,9 +511,9 @@ LLM hanya mengusulkan bobot yang ingin diubah beserta alasannya. Kode menjalanka
 
 ### 8.4 Loop analisis
 
-Node `analisis` menjalankan *function calling* manual, jadi setiap panggilan melewati kode kita:
+Node `analisis` menjalankan _function calling_ manual, jadi setiap panggilan melewati kode kita:
 
-```
+```text
 pesan = [instruksi, brief, rencana yang disetujui]
 ulangi maksimal 8 putaran atau 25 detik:
     respons = gemini(pesan, tools = tool analisis)
@@ -525,7 +525,7 @@ jalankan sendiri tool wajib yang belum dipanggil
 minta LLM menulis penjelasan (bila gagal, pakai templat)
 ```
 
-- Matikan *automatic function calling* di SDK.
+- Matikan _automatic function calling_ di SDK.
 - Kembalikan `candidates[0].content` dari model **tanpa diubah** ke riwayat pesan, karena bisa berisi data penalaran yang dibutuhkan di putaran berikutnya.
 - Kode mengisi `titik`, `jenis_usaha`, dan `bobot` dari sesi. LLM hanya boleh mengatur argumen yang disebut di bagian 9.
 - `kirim_whatsapp`, `buat_laporan_pdf`, dan `estimasi_omzet` **tidak pernah** diberikan ke loop ini.
@@ -533,42 +533,43 @@ minta LLM menulis penjelasan (bila gagal, pakai templat)
 
 **Perilaku adaptif yang harus terlihat di demo:** kalau `cari_kompetitor` mengembalikan `data_tipis = true` (kurang dari 3 dalam 500 m), agen boleh memanggilnya lagi dengan radius sampai 2000 m untuk memberi konteks, lalu menulis catatan keterbatasan. Faktor skor tetap memakai 500 m.
 
-**Penjelasan LLM.** Kode memeriksa semua angka dalam teks. Kalau ada angka yang tidak ada di hasil *tool*, pakai penjelasan templat.
+**Penjelasan LLM.** Kode memeriksa semua angka dalam teks. Kalau ada angka yang tidak ada di hasil _tool_, pakai penjelasan templat.
 
 ### 8.5 Ketahanan LLM
 
-| Urutan | Mode | Kondisi pindah |
-|---|---|---|
-| 1 | `gemini-3.8-flash` | Batas waktu 8 detik, 429, atau 5xx |
-| 2 | `gemini-3.5-flash-lite` | Kondisi yang sama |
-| 3 | Rencana bawaan | Tanpa LLM: parser aturan, bobot dasar, urutan *tool* tetap, penjelasan templat |
+| Urutan | Mode                    | Kondisi pindah                                                                 |
+| ------ | ----------------------- | ------------------------------------------------------------------------------ |
+| 1      | `gemini-3.8-flash`      | Batas waktu 8 detik, 429, atau 5xx                                             |
+| 2      | `gemini-3.5-flash-lite` | Kondisi yang sama                                                              |
+| 3      | Rencana bawaan          | Tanpa LLM: parser aturan, bobot dasar, urutan _tool_ tetap, penjelasan templat |
 
 Setelah model utama gagal tiga kali berturut-turut, lewati model itu selama 60 detik. Mode 3 menampilkan "AI sedang tidak tersedia, memakai rencana standar". `LLM_MODE=mati` memaksa mode 3 untuk pengujian.
 
 ---
 
-## 9. Kontrak *tool*
+## 9. Kontrak _tool_
 
-Setiap *tool* adalah fungsi Python dengan masukan dan keluaran Pydantic, dibungkus satu dekorator yang mencatat nama, masukan ringkas, hasil ringkas, durasi, dan status ke `tm.kejadian`.
+Setiap _tool_ adalah fungsi Python dengan masukan dan keluaran Pydantic, dibungkus satu dekorator yang mencatat nama, masukan ringkas, hasil ringkas, durasi, dan status ke `tm.kejadian`.
 
-| *Tool* | Argumen dari LLM | Keluaran utama | Dipanggil oleh |
-|---|---|---|---|
-| `geocode_titik` | — | `lat, lon, nama` | API |
-| `cek_wilayah_layanan` | — | `boleh, alasan, titik_terdekat` | API |
-| `query_penduduk` | `radius_m` | `jumlah, tahun_data` | Loop |
-| `cari_pusat_aktivitas` | `radius_m` | `objek[], populasi_siang` | Loop |
-| `cari_kompetitor` | `radius_m` | `objek[], jumlah, data_tipis` | Loop |
-| `hitung_akses` | — | `jarak_jalan_m, jarak_transit_m` | Loop |
-| `klasifikasi_blok` | — | `kode, status, penyebab, jenis_terbaik` | Loop |
-| `hitung_skor` | — | `skor, label, peringkat_kota, faktor[6]` | Loop |
-| `cari_titik_alternatif` | `radius_m` | `alternatif[0..3], sudah_terbaik` | Loop |
-| `estimasi_omzet` | — | `pesimis, moderat, optimis, transaksi_hari` | Graf dan API |
-| `buat_laporan_pdf` | — | `token, url` | Graf |
-| `kirim_whatsapp` | — | `status, id_pesan` | Graf, setelah gerbang |
+| _Tool_                  | Argumen dari LLM | Keluaran utama                              | Dipanggil oleh        |
+| ----------------------- | ---------------- | ------------------------------------------- | --------------------- |
+| `geocode_titik`         | —                | `lat, lon, nama`                            | API                   |
+| `cek_wilayah_layanan`   | —                | `boleh, alasan, titik_terdekat`             | API                   |
+| `query_penduduk`        | `radius_m`       | `jumlah, tahun_data`                        | Loop                  |
+| `cari_pusat_aktivitas`  | `radius_m`       | `objek[], populasi_siang`                   | Loop                  |
+| `cari_kompetitor`       | `radius_m`       | `objek[], jumlah, data_tipis`               | Loop                  |
+| `hitung_akses`          | —                | `jarak_jalan_m, jarak_transit_m`            | Loop                  |
+| `klasifikasi_blok`      | —                | `kode, status, penyebab, jenis_terbaik`     | Loop                  |
+| `hitung_skor`           | —                | `skor, label, peringkat_kota, faktor[6]`    | Loop                  |
+| `cari_titik_alternatif` | `radius_m`       | `alternatif[0..3], sudah_terbaik`           | Loop                  |
+| `estimasi_omzet`        | —                | `pesimis, moderat, optimis, transaksi_hari` | Graf dan API          |
+| `buat_laporan_pdf`      | —                | `token, url`                                | Graf                  |
+| `kirim_whatsapp`        | —                | `status, id_pesan`                          | Graf, setelah gerbang |
 
-`hitung_skor` mengembalikan rincian untuk **keenam** Faktor: nilai mentah, persentil, bobot, kontribusi, sumber, dan tanda estimasi. Dengan cara ini Daya beli dan Magnet, yang tidak punya *tool* sendiri di PRD, tetap punya baris log.
+`hitung_skor` mengembalikan rincian untuk **keenam** Faktor: nilai mentah, persentil, bobot, kontribusi, sumber, dan tanda estimasi. Dengan cara ini Daya beli dan Magnet, yang tidak punya _tool_ sendiri di PRD, tetap punya baris log.
 
 **`cek_wilayah_layanan`** memeriksa tiga hal secara berurutan:
+
 1. Titik di dalam batas Kota Bogor.
 2. Titik **tidak berada di dalam poligon** `lahan_non_usaha`.
 3. Blok Titik tidak berstatus `tidak_layak`.
@@ -581,23 +582,23 @@ Pemeriksaan kedua diperlukan karena sungai jarang menutup ≥ 50% Blok 250 m. Ta
 
 Awalan `/api/v1`, format JSON. Endpoint sesi membutuhkan `Authorization: Bearer <token_sesi>`, yang hanya diberikan sekali saat sesi dibuat.
 
-| Metode | Path | Fungsi |
-|---|---|---|
-| GET | `/tempat?q=` | Cari alamat atau nama tempat (`geocode_titik`) |
-| POST | `/titik/cek` | Cek Titik sebelum memulai |
-| POST | `/sesi` | Urai brief, cek Titik, cek kuota, mulai agen |
-| GET | `/sesi/{id}` | Keadaan lengkap, untuk muat ulang halaman |
-| GET | `/sesi/{id}/kejadian` | Aliran SSE |
-| POST | `/sesi/{id}/rencana` | **Persetujuan Rencana** |
-| POST | `/sesi/{id}/asumsi/pratinjau` | Hitung ulang omzet tanpa mengunci |
-| POST | `/sesi/{id}/asumsi` | **Persetujuan Asumsi** |
-| PUT | `/sesi/{id}/penerima` | Simpan penerima sementara, kembalikan pratinjau pesan |
-| POST | `/sesi/{id}/aksi` | **Persetujuan Aksi**: `kirim` atau `batal` |
-| GET | `/laporan/{token}.pdf` | Unduh laporan, tanpa login |
-| GET | `/blok` | GeoJSON Peta Blok, di-*cache* |
-| GET | `/lapisan/{faktor}` | GeoJSON kompetitor atau pusat aktivitas |
-| POST | `/masuk` | Akun demo |
-| GET | `/sehat` | Cek aplikasi, database, dan versi parameter |
+| Metode | Path                          | Fungsi                                                |
+| ------ | ----------------------------- | ----------------------------------------------------- |
+| GET    | `/tempat?q=`                  | Cari alamat atau nama tempat (`geocode_titik`)        |
+| POST   | `/titik/cek`                  | Cek Titik sebelum memulai                             |
+| POST   | `/sesi`                       | Urai brief, cek Titik, cek kuota, mulai agen          |
+| GET    | `/sesi/{id}`                  | Keadaan lengkap, untuk muat ulang halaman             |
+| GET    | `/sesi/{id}/kejadian`         | Aliran SSE                                            |
+| POST   | `/sesi/{id}/rencana`          | **Persetujuan Rencana**                               |
+| POST   | `/sesi/{id}/asumsi/pratinjau` | Hitung ulang omzet tanpa mengunci                     |
+| POST   | `/sesi/{id}/asumsi`           | **Persetujuan Asumsi**                                |
+| PUT    | `/sesi/{id}/penerima`         | Simpan penerima sementara, kembalikan pratinjau pesan |
+| POST   | `/sesi/{id}/aksi`             | **Persetujuan Aksi**: `kirim` atau `batal`            |
+| GET    | `/laporan/{token}.pdf`        | Unduh laporan, tanpa login                            |
+| GET    | `/blok`                       | GeoJSON Peta Blok, di-_cache_                         |
+| GET    | `/lapisan/{faktor}`           | GeoJSON kompetitor atau pusat aktivitas               |
+| POST   | `/masuk`                      | Akun demo                                             |
+| GET    | `/sehat`                      | Cek aplikasi, database, dan versi parameter           |
 
 ### Status sesi
 
@@ -613,18 +614,18 @@ Perubahan status dilakukan dengan `update … where status = 'menunggu_rencana'`
 {"brief": "Buka coffee shop, modal 150 juta, target mahasiswa", "lat": -6.5995, "lon": 106.8110}
 ```
 
-| Hasil | Balasan |
-|---|---|
-| Berhasil | `201 {"id": "…", "token": "…", "status": "menyusun_rencana"}` |
-| Brief kurang jelas | `422 {"kode": "BRIEF_KURANG", "pertanyaan": "Anda ingin membuka coffee shop atau kedai makanan?"}` |
-| Jenis tidak didukung | `422 {"kode": "JENIS_TIDAK_DIDUKUNG", "pesan": "Laundry belum didukung."}` |
-| Di luar kota | `422 {"kode": "DI_LUAR_WILAYAH", "titik_terdekat": {…}}` |
-| Lahan tidak layak | `422 {"kode": "LAHAN_TIDAK_LAYAK", "penyebab": "sungai", "titik_terdekat": {…}}` |
-| Kuota habis | `429 {"kode": "KUOTA_HABIS", "coba_lagi": "2026-12-24T00:00:00+07:00"}` |
+| Hasil                | Balasan                                                                                            |
+| -------------------- | -------------------------------------------------------------------------------------------------- |
+| Berhasil             | `201 {"id": "…", "token": "…", "status": "menyusun_rencana"}`                                      |
+| Brief kurang jelas   | `422 {"kode": "BRIEF_KURANG", "pertanyaan": "Anda ingin membuka coffee shop atau kedai makanan?"}` |
+| Jenis tidak didukung | `422 {"kode": "JENIS_TIDAK_DIDUKUNG", "pesan": "Laundry belum didukung."}`                         |
+| Di luar kota         | `422 {"kode": "DI_LUAR_WILAYAH", "titik_terdekat": {…}}`                                           |
+| Lahan tidak layak    | `422 {"kode": "LAHAN_TIDAK_LAYAK", "penyebab": "sungai", "titik_terdekat": {…}}`                   |
+| Kuota habis          | `429 {"kode": "KUOTA_HABIS", "coba_lagi": "2026-12-24T00:00:00+07:00"}`                            |
 
 ### Kejadian SSE
 
-```
+```text
 id: 1042
 event: tool_selesai
 data: {"tool":"cari_kompetitor","masukan":{"radius_m":500},"ringkas":"12 coffee shop","durasi_ms":84}
@@ -633,9 +634,9 @@ data: {"tool":"cari_kompetitor","masukan":{"radius_m":500},"ringkas":"12 coffee 
 Jenis kejadian: `status`, `tool_mulai`, `tool_selesai`, `tool_gagal`, `gerbang`, `peringatan`, dan `selesai`.
 
 - Kejadian ditulis ke `tm.kejadian` lebih dulu, lalu dialirkan. Klien yang terputus mengirim `Last-Event-ID` dan menerima yang terlewat.
-- Kirim *ping* tiap 15 detik.
-- Frontend memakai `fetch` dengan *stream*, bukan `EventSource`, karena `EventSource` tidak bisa mengirim header `Authorization`.
-- Frontend memanggil Railway langsung, tidak lewat *rewrite* Vercel, supaya aliran tidak tertahan atau diputus.
+- Kirim _ping_ tiap 15 detik.
+- Frontend memakai `fetch` dengan _stream_, bukan `EventSource`, karena `EventSource` tidak bisa mengirim header `Authorization`.
+- Frontend memanggil Railway langsung, tidak lewat _rewrite_ Vercel, supaya aliran tidak tertahan atau diputus.
 
 ---
 
@@ -643,130 +644,131 @@ Jenis kejadian: `status`, `tool_mulai`, `tool_selesai`, `tool_gagal`, `gerbang`,
 
 Satu halaman utama: peta memenuhi layar, dengan panel langkah di samping (di ponsel menjadi lembar bawah).
 
-| Komponen | Isi | Status sesi |
-|---|---|---|
-| `FormBrief` | Teks brief, contoh brief, pencarian alamat | belum ada sesi |
-| `DialogTitikDitolak` | Alasan dan tombol pindah ke titik terdekat | belum ada sesi |
-| `KartuRencana` | Bobot sebelum/sesudah, alasan, tombol **Jalankan** dan **Ubah** | `menunggu_rencana` |
-| `LogTool` | Baris *tool call* langsung, bisa dibuka rinciannya | selalu tampil |
-| `PanelSkor` | "62/100 · Cocok", Peringkat Kota, 6 Faktor, sumber, label estimasi | sejak `menunggu_asumsi` |
-| `DaftarAlternatif` | Tiga titik dengan alasan, terhubung ke peta | sejak `menunggu_asumsi` |
-| `KartuAsumsi` | Asumsi, rentang omzet, tombol **Setujui** | `menunggu_asumsi` |
-| `KartuAksi` | Penerima, pratinjau pesan, tombol **Kirim** dan **Batal** | `menunggu_aksi` |
-| `PetaUtama` | Titik, alternatif, kompetitor, aktivitas, Peta Blok | selalu tampil |
+| Komponen             | Isi                                                                | Status sesi             |
+| -------------------- | ------------------------------------------------------------------ | ----------------------- |
+| `FormBrief`          | Teks brief, contoh brief, pencarian alamat                         | belum ada sesi          |
+| `DialogTitikDitolak` | Alasan dan tombol pindah ke titik terdekat                         | belum ada sesi          |
+| `KartuRencana`       | Bobot sebelum/sesudah, alasan, tombol **Jalankan** dan **Ubah**    | `menunggu_rencana`      |
+| `LogTool`            | Baris _tool call_ langsung, bisa dibuka rinciannya                 | selalu tampil           |
+| `PanelSkor`          | "62/100 · Cocok", Peringkat Kota, 6 Faktor, sumber, label estimasi | sejak `menunggu_asumsi` |
+| `DaftarAlternatif`   | Tiga titik dengan alasan, terhubung ke peta                        | sejak `menunggu_asumsi` |
+| `KartuAsumsi`        | Asumsi, rentang omzet, tombol **Setujui**                          | `menunggu_asumsi`       |
+| `KartuAksi`          | Penerima, pratinjau pesan, tombol **Kirim** dan **Batal**          | `menunggu_aksi`         |
+| `PetaUtama`          | Titik, alternatif, kompetitor, aktivitas, Peta Blok                | selalu tampil           |
 
 - Status server adalah satu-satunya acuan. Saat halaman dimuat ulang, ambil `GET /sesi/{id}` lalu sambungkan SSE. Id dan token disimpan di `sessionStorage`.
 - Semua balasan API diperiksa dengan zod.
-- Pratinjau asumsi memakai *debounce* 300 ms.
+- Pratinjau asumsi memakai _debounce_ 300 ms.
 - Peta Blok memakai satu sumber GeoJSON dengan dua gaya: Status Lahan dan Jenis Usaha terbaik. Jangan bedakan hanya dengan warna. Beri pola atau teks di kartu Blok.
 - Atribusi "© OpenStreetMap contributors" dan OpenFreeMap selalu terlihat.
-- Kalau WebGL atau *tile* gagal, panel hasil tetap bisa dipakai.
+- Kalau WebGL atau _tile_ gagal, panel hasil tetap bisa dipakai.
 - Skor ditulis "62/100", tidak pernah "62%". Kata "prediksi keberhasilan" tidak boleh muncul.
 
 ---
 
 ## 12. Laporan dan WhatsApp
 
-**Laporan Lokasi** dibuat dari `sesi.hasil` yang sudah terkunci. Isinya: ringkasan, enam Faktor, peta, Titik Alternatif, Estimasi Omzet dan asumsinya, checklist survei, catatan keterbatasan, dan sumber data. Peta digambar sebagai SVG dari data sendiri, jadi tidak bergantung pada *tile*.
+**Laporan Lokasi** dibuat dari `sesi.hasil` yang sudah terkunci. Isinya: ringkasan, enam Faktor, peta, Titik Alternatif, Estimasi Omzet dan asumsinya, checklist survei, catatan keterbatasan, dan sumber data. Peta digambar sebagai SVG dari data sendiri, jadi tidak bergantung pada _tile_.
 
-PDF disimpan di *bucket* privat dan disajikan backend lewat token acak 32 byte. Nomor penerima tidak pernah dicantumkan.
+PDF disimpan di _bucket_ privat dan disajikan backend lewat token acak 32 byte. Nomor penerima tidak pernah dicantumkan.
 
 **Urutan pengiriman:**
+
 1. `PUT /penerima` menormalkan nomor ke format `62…`, menyimpannya sementara, lalu mengembalikan pratinjau persis seperti pesan yang akan dikirim.
 2. Pengguna menekan **Kirim**. API mencatat persetujuan dan mengubah status ke `mengirim` secara atomik.
 3. Node `kirim_whatsapp` membaca penerima, memanggil Fonnte, lalu **menghapus barisnya**, baik berhasil maupun gagal.
 4. Log hanya menampilkan nomor yang disamarkan, misalnya `62812****403`.
 
-```
+```text
 POST https://api.fonnte.com/send
 Authorization: <FONNTE_TOKEN>
 target=62812xxxx&message=<pesan>&countryCode=62
 ```
 
 - Pesan memakai templat tetap berisi tautan laporan. Pengguna tidak bisa menulis isi bebas. Nama penerima dibatasi 40 karakter dan hanya berisi huruf, angka, spasi, titik, dan tanda petik.
-- **Jangan mencoba ulang otomatis** setelah *timeout*, karena pesan mungkin sudah terkirim. Tampilkan "Status belum pasti", dan biarkan pengguna yang memutuskan.
+- **Jangan mencoba ulang otomatis** setelah _timeout_, karena pesan mungkin sudah terkirim. Tampilkan "Status belum pasti", dan biarkan pengguna yang memutuskan.
 - Balasan Fonnte diperiksa dari field `status`, bukan hanya kode HTTP.
 
 ---
 
 ## 13. Keamanan, privasi, dan kuota
 
-| Risiko | Penanganan |
-|---|---|
-| Nomor tim dipakai mengirim spam | 1 pesan per sesi, 3 per pengunjung per hari, 50 total per hari (awal). `WA_MODE=daftar_izin` membatasi ke nomor tim bila disalahgunakan |
-| Kuota Gemini habis | 5 analisis per pengunjung per hari, 30 per IP, 300 total (awal). Setelah batas total tercapai, pakai rencana bawaan, bukan menolak |
-| Banyak orang berbagi IP kampus | Pengunjung dikenali dari id acak di browser. Batas per IP dibuat lebih longgar |
-| Instruksi jahat di brief | Brief maksimal 500 karakter dan diperlakukan sebagai data. LLM tidak punya akses ke *tool* aksi keluar |
-| Sesi orang lain dibuka | Token sesi 32 byte, hanya *hash*-nya yang disimpan |
-| Kunci bocor di repo publik | Semua rahasia di *environment variable*. Commit hanya `.env.example`. Aktifkan *secret scanning* GitHub |
-| Data pribadi masuk ke LLM | Nomor dan nama penerima tidak pernah dikirim ke Gemini. Isi kuota gratis dapat dipakai Google untuk meningkatkan produknya, jadi beri petunjuk "jangan tulis data pribadi" di form brief |
+| Risiko                          | Penanganan                                                                                                                                                                               |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nomor tim dipakai mengirim spam | 1 pesan per sesi, 3 per pengunjung per hari, 50 total per hari (awal). `WA_MODE=daftar_izin` membatasi ke nomor tim bila disalahgunakan                                                  |
+| Kuota Gemini habis              | 5 analisis per pengunjung per hari, 30 per IP, 300 total (awal). Setelah batas total tercapai, pakai rencana bawaan, bukan menolak                                                       |
+| Banyak orang berbagi IP kampus  | Pengunjung dikenali dari id acak di browser. Batas per IP dibuat lebih longgar                                                                                                           |
+| Instruksi jahat di brief        | Brief maksimal 500 karakter dan diperlakukan sebagai data. LLM tidak punya akses ke _tool_ aksi keluar                                                                                   |
+| Sesi orang lain dibuka          | Token sesi 32 byte, hanya _hash_-nya yang disimpan                                                                                                                                       |
+| Kunci bocor di repo publik      | Semua rahasia di _environment variable_. Commit hanya `.env.example`. Aktifkan _secret scanning_ GitHub                                                                                  |
+| Data pribadi masuk ke LLM       | Nomor dan nama penerima tidak pernah dikirim ke Gemini. Isi kuota gratis dapat dipakai Google untuk meningkatkan produknya, jadi beri petunjuk "jangan tulis data pribadi" di form brief |
 
 - IP dan id pengunjung disimpan sebagai HMAC dengan `SECRET_KEY`.
 - CORS hanya mengizinkan domain Vercel milik tim dan `localhost`.
-- Akun demo memakai satu akun dari *environment variable* dengan kuota 30 analisis per hari. Semua fitur tetap bisa dipakai tanpa login.
-- *Dump* database turunan OSM tidak dimasukkan ke repo.
+- Akun demo memakai satu akun dari _environment variable_ dengan kuota 30 analisis per hari. Semua fitur tetap bisa dipakai tanpa login.
+- _Dump_ database turunan OSM tidak dimasukkan ke repo.
 
 ---
 
 ## 14. Penanganan kegagalan
 
-| Kejadian | Perilaku |
-|---|---|
-| Gemini lambat atau gagal | Pindah model, lalu rencana bawaan (bagian 8.5) |
-| *Tool* analisis gagal | Ulangi sekali. Kalau tetap gagal, sesi `gagal` dengan tombol "Coba lagi" yang melanjutkan dari *checkpoint* |
-| Database terputus | *Pool* menyambung ulang. `/sehat` membalas 503 |
-| Server *restart* di tengah analisis | Saat menyala, sesi `menganalisis` atau `membuat_laporan` dilanjutkan dari *checkpoint* |
-| Server *restart* saat `mengirim` | Tidak dilanjutkan otomatis. Ditandai "Status belum pasti" |
-| PDF gagal | Hasil tetap tampil di layar, dengan tombol buat ulang |
-| WhatsApp gagal | Tampilkan alasannya dan tombol unduh PDF |
-| SSE terputus | Sambung ulang dengan `Last-Event-ID` |
+| Kejadian                            | Perilaku                                                                                                    |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Gemini lambat atau gagal            | Pindah model, lalu rencana bawaan (bagian 8.5)                                                              |
+| _Tool_ analisis gagal               | Ulangi sekali. Kalau tetap gagal, sesi `gagal` dengan tombol "Coba lagi" yang melanjutkan dari _checkpoint_ |
+| Database terputus                   | _Pool_ menyambung ulang. `/sehat` membalas 503                                                              |
+| Server _restart_ di tengah analisis | Saat menyala, sesi `menganalisis` atau `membuat_laporan` dilanjutkan dari _checkpoint_                      |
+| Server _restart_ saat `mengirim`    | Tidak dilanjutkan otomatis. Ditandai "Status belum pasti"                                                   |
+| PDF gagal                           | Hasil tetap tampil di layar, dengan tombol buat ulang                                                       |
+| WhatsApp gagal                      | Tampilkan alasannya dan tombol unduh PDF                                                                    |
+| SSE terputus                        | Sambung ulang dengan `Last-Event-ID`                                                                        |
 
-Semua *tool* analisis hanya membaca data, jadi aman diulang.
+Semua _tool_ analisis hanya membaca data, jadi aman diulang.
 
-**Anggaran waktu (target ≤ 45 detik dari Jalankan sampai hasil):** loop LLM dan *tool* 25 detik, *tool* yang belum dipanggil 5 detik, penjelasan 8 detik, omzet 2 detik, cadangan 5 detik.
+**Anggaran waktu (target ≤ 45 detik dari Jalankan sampai hasil):** loop LLM dan _tool_ 25 detik, _tool_ yang belum dipanggil 5 detik, penjelasan 8 detik, omzet 2 detik, cadangan 5 detik.
 
 ---
 
 ## 15. Pengujian
 
-| Tingkat | Alat | Cakupan |
-|---|---|---|
-| Unit | pytest | `inti/`: bobot, Faktor Kompetitor, Huff, label, parser brief |
-| Data | pytest + database | Total penduduk grid = total BPS (±1%), satu objek satu Faktor, ketiga status ada, nilai 0–100 |
-| Graf | pytest, LLM tiruan | Tiga gerbang berhenti, tidak ada efek samping sebelum persetujuan |
-| E2E | Playwright | Skenario demo PRD bagian 13, dengan LLM hidup dan mati |
+| Tingkat | Alat               | Cakupan                                                                                       |
+| ------- | ------------------ | --------------------------------------------------------------------------------------------- |
+| Unit    | pytest             | `inti/`: bobot, Faktor Kompetitor, Huff, label, parser brief                                  |
+| Data    | pytest + database  | Total penduduk grid = total BPS (±1%), satu objek satu Faktor, ketiga status ada, nilai 0–100 |
+| Graf    | pytest, LLM tiruan | Tiga gerbang berhenti, tidak ada efek samping sebelum persetujuan                             |
+| E2E     | Playwright         | Skenario demo PRD bagian 13, dengan LLM hidup dan mati                                        |
 
 ### Syarat terima PRD
 
-| PRD | Uji |
-|---|---|
-| F1 | Brief tanpa jenis → `BRIEF_KURANG`. "Laundry" → `JENIS_TIDAK_DIDUKUNG`. Dramaga → `DI_LUAR_WILAYAH`. Badan sungai → `LAHAN_TIDAK_LAYAK` |
-| F2 | "Target mahasiswa" dan "target keluarga, buka malam" memberi bobot berbeda. Sebelum Jalankan, tidak ada `tool_mulai` untuk *tool* analisis |
-| F3 | Setiap angka di `PanelSkor` ada di kejadian `tool_selesai`. Alternatif berada di dalam kota, skornya lebih tinggi, dan tidak `tidak_layak` |
-| F4 | Modal Rp30 juta dan Rp300 juta memberi rentang berbeda. Laporan ditolak 409 sebelum asumsi disetujui |
-| F5 | Batal → 0 panggilan Fonnte. Klik Kirim dua kali → tepat 1 panggilan. Baris penerima terhapus |
-| Stabilitas | Alur demo lulus 5 kali berturut-turut di URL produksi, sekali lagi dengan `LLM_MODE=mati` |
+| PRD        | Uji                                                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| F1         | Brief tanpa jenis → `BRIEF_KURANG`. "Laundry" → `JENIS_TIDAK_DIDUKUNG`. Dramaga → `DI_LUAR_WILAYAH`. Badan sungai → `LAHAN_TIDAK_LAYAK`    |
+| F2         | "Target mahasiswa" dan "target keluarga, buka malam" memberi bobot berbeda. Sebelum Jalankan, tidak ada `tool_mulai` untuk _tool_ analisis |
+| F3         | Setiap angka di `PanelSkor` ada di kejadian `tool_selesai`. Alternatif berada di dalam kota, skornya lebih tinggi, dan tidak `tidak_layak` |
+| F4         | Modal Rp30 juta dan Rp300 juta memberi rentang berbeda. Laporan ditolak 409 sebelum asumsi disetujui                                       |
+| F5         | Batal → 0 panggilan Fonnte. Klik Kirim dua kali → tepat 1 panggilan. Baris penerima terhapus                                               |
+| Stabilitas | Alur demo lulus 5 kali berturut-turut di URL produksi, sekali lagi dengan `LLM_MODE=mati`                                                  |
 
 ### Uji validasi skor
 
-`etl/validasi/` menjalankan rancangan PRD 9.3: *leave-one-out*, pembanding per kecamatan 5:1, pembagian 70/30 dengan *seed* tetap, AUC, dan *bootstrap* 95% (2.000 ulangan). Data uji hanya dibuka sekali.
+`etl/validasi/` menjalankan rancangan PRD 9.3: _leave-one-out_, pembanding per kecamatan 5:1, pembagian 70/30 dengan _seed_ tetap, AUC, dan _bootstrap_ 95% (2.000 ulangan). Data uji hanya dibuka sekali.
 
-Hasil *ablation* wajib memuat baris **"tanpa Faktor Kompetitor"** di samping skor penuh. Alasannya ada di bagian 18.
+Hasil _ablation_ wajib memuat baris **"tanpa Faktor Kompetitor"** di samping skor penuh. Alasannya ada di bagian 18.
 
 ---
 
 ## 16. Deployment
 
-| Bagian | Tempat | Catatan |
-|---|---|---|
-| Frontend | Vercel | *Root directory* `frontend/` |
-| Backend | Railway | Dockerfile dengan Pango untuk WeasyPrint, 1 *instance*, 1 *worker* |
-| Database | Supabase | Pakai *session pooler*, bukan *transaction pooler* |
-| Cek rutin | Layanan *uptime* gratis | Panggil `/sehat` tiap 5 menit. `/sehat` menjalankan kueri, sehingga proyek Supabase gratis tidak dianggap menganggur |
+| Bagian    | Tempat                  | Catatan                                                                                                              |
+| --------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Frontend  | Vercel                  | _Root directory_ `frontend/`                                                                                         |
+| Backend   | Railway                 | Dockerfile dengan Pango untuk WeasyPrint, 1 _instance_, 1 _worker_                                                   |
+| Database  | Supabase                | Pakai _session pooler_, bukan _transaction pooler_                                                                   |
+| Cek rutin | Layanan _uptime_ gratis | Panggil `/sehat` tiap 5 menit. `/sehat` menjalankan kueri, sehingga proyek Supabase gratis tidak dianggap menganggur |
 
-Cukup satu *worker*, karena tugas agen berjalan di dalam proses.
+Cukup satu _worker_, karena tugas agen berjalan di dalam proses.
 
-```
+```text
 # backend
 DATABASE_URL=            SECRET_KEY=              CORS_ORIGINS=
 GEMINI_API_KEY=          LLM_MODEL_UTAMA=gemini-3.8-flash
@@ -778,9 +780,9 @@ DEMO_USER=               DEMO_PASSWORD_HASH=
 NEXT_PUBLIC_API_URL=     NEXT_PUBLIC_MAP_STYLE=https://tiles.openfreemap.org/styles/liberty
 ```
 
-**CI (GitHub Actions):** *lint*, cek tipe, pytest, vitest, dan *build* di setiap *pull request*.
+**CI (GitHub Actions):** _lint_, cek tipe, pytest, vitest, dan _build_ di setiap _pull request_.
 
-**Pembekuan 6 Januari:** beri tag `lomba-final`, matikan *auto-deploy* di Vercel dan Railway, simpan cadangan database, dan pastikan video direkam dari commit yang sama. Setelah itu, `LLM_MODE`, `WA_MODE`, dan kuota sebaiknya hanya disentuh untuk perawatan. Tanyakan ke panitia kalau ragu apakah suatu perubahan diperbolehkan.
+**Pembekuan 6 Januari:** beri tag `lomba-final`, matikan _auto-deploy_ di Vercel dan Railway, simpan cadangan database, dan pastikan video direkam dari commit yang sama. Setelah itu, `LLM_MODE`, `WA_MODE`, dan kuota sebaiknya hanya disentuh untuk perawatan. Tanyakan ke panitia kalau ragu apakah suatu perubahan diperbolehkan.
 
 ---
 
@@ -788,19 +790,19 @@ NEXT_PUBLIC_API_URL=     NEXT_PUBLIC_MAP_STYLE=https://tiles.openfreemap.org/sty
 
 Kontrak API dan bentuk JSON di bagian 8–10 disepakati lebih dulu. Dengan begitu frontend bisa mulai memakai data tiruan.
 
-| Tanggal | Backend & data | Agen AI | Frontend | Dokumen & QA |
-|---|---|---|---|---|
-| 23–24 Des | Repo, skema, ETL 01–02 | Kerangka graf dengan 3 gerbang | Kerangka halaman, peta, data tiruan | Daftar lomba, cek OSM satu kecamatan |
-| 25–26 Des | ETL 03–07 | `brief.py`, `rencana.py`, parser aturan | `FormBrief`, `KartuRencana`, `LogTool` | CSV kampus/sekolah, sampel validasi |
-| 27–28 Des | *Tool* analisis, `/blok` | Loop *function calling*, SSE | `PanelSkor`, alternatif, Peta Blok | Uji F1–F3, README |
-| 29–30 Des | Huff, PDF | Gerbang asumsi, model cadangan | `KartuAsumsi`, templat laporan | Uji F4, draf proposal |
-| 31 Des–1 Jan | Kuota, uji validasi | WhatsApp, gerbang aksi | `KartuAksi`, tampilan ponsel | Uji F5, survei harga |
-| 2–4 Jan | Perbaikan, **rilis 4 Jan** | Uji `LLM_MODE=mati` | Perapian, poster | E2E 5 kali berturut-turut |
-| 5–6 Jan | Pembekuan | Cadangan | Poster final | Video, proposal, pengumpulan |
+| Tanggal      | Backend & data             | Agen AI                                 | Frontend                               | Dokumen & QA                         |
+| ------------ | -------------------------- | --------------------------------------- | -------------------------------------- | ------------------------------------ |
+| 23–24 Des    | Repo, skema, ETL 01–02     | Kerangka graf dengan 3 gerbang          | Kerangka halaman, peta, data tiruan    | Daftar lomba, cek OSM satu kecamatan |
+| 25–26 Des    | ETL 03–07                  | `brief.py`, `rencana.py`, parser aturan | `FormBrief`, `KartuRencana`, `LogTool` | CSV kampus/sekolah, sampel validasi  |
+| 27–28 Des    | _Tool_ analisis, `/blok`   | Loop _function calling_, SSE            | `PanelSkor`, alternatif, Peta Blok     | Uji F1–F3, README                    |
+| 29–30 Des    | Huff, PDF                  | Gerbang asumsi, model cadangan          | `KartuAsumsi`, templat laporan         | Uji F4, draf proposal                |
+| 31 Des–1 Jan | Kuota, uji validasi        | WhatsApp, gerbang aksi                  | `KartuAksi`, tampilan ponsel           | Uji F5, survei harga                 |
+| 2–4 Jan      | Perbaikan, **rilis 4 Jan** | Uji `LLM_MODE=mati`                     | Perapian, poster                       | E2E 5 kali berturut-turut            |
+| 5–6 Jan      | Pembekuan                  | Cadangan                                | Poster final                           | Video, proposal, pengumpulan         |
 
-**Rilis ke Vercel dan Railway sejak 24 Desember** walaupun masih kosong, supaya masalah *deploy* tidak muncul di hari terakhir.
+**Rilis ke Vercel dan Railway sejak 24 Desember** walaupun masih kosong, supaya masalah _deploy_ tidak muncul di hari terakhir.
 
-**Kalau terlambat, pangkas dengan urutan ini:** lapisan Jenis Usaha terbaik → akun demo → kedai makanan. Tiga gerbang, log *tool call*, dan rencana bawaan tidak boleh dipangkas.
+**Kalau terlambat, pangkas dengan urutan ini:** lapisan Jenis Usaha terbaik → akun demo → kedai makanan. Tiga gerbang, log _tool call_, dan rencana bawaan tidak boleh dipangkas.
 
 ---
 
@@ -810,24 +812,24 @@ Kontrak API dan bentuk JSON di bagian 8–10 disepakati lebih dulu. Dengan begit
 
 Spec ini mengikuti rumus PRD v1.2. Perhitungan awal dengan data OSM 23 Desember menunjukkan dua hal yang perlu diperiksa ulang setelah ETL selesai. Batas kota masih diperkirakan dari sebaran objek, jadi angkanya berupa rentang.
 
-| Temuan | Akibat | Cara menangani di kode |
-|---|---|---|
+| Temuan                                                                                        | Akibat                                                                                       | Cara menangani di kode                                                                                          |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | 47–66% sel tidak punya coffee shop dalam 500 m, dan 76–89% coffee shop berada di atas P2 = 80 | Faktor Kompetitor bisa memberi kawasan kafe nilai lebih rendah (20) daripada sel kosong (40) | P1, P2, nilai sel kosong (40), dan nilai jenuh (20) disimpan di `tm.parameter`. Tinjau saat kalibrasi 2 Januari |
-| Kepadatan coffee shop saja sudah menghasilkan AUC 0,92–0,95 terhadap sel tanpa coffee shop | AUC skor penuh tidak bisa dibaca sebagai bukti untuk Faktor lain | Laporkan juga AUC tanpa Faktor Kompetitor |
-| Data uji 30% dari 30 toko hanya 9 toko | AUC perlu sekitar 0,71 agar batas bawah selang kepercayaan > 0,5 | Kumpulkan sampel lebih dari 30 kalau waktu memungkinkan |
-| Skor dua Jenis Usaha memakai bobot berbeda | Selisih kecil di Peta Blok kurang bermakna | Aturan "setara" < 5 poin, dan kartu Blok juga menampilkan Peringkat Kota |
+| Kepadatan coffee shop saja sudah menghasilkan AUC 0,92–0,95 terhadap sel tanpa coffee shop    | AUC skor penuh tidak bisa dibaca sebagai bukti untuk Faktor lain                             | Laporkan juga AUC tanpa Faktor Kompetitor                                                                       |
+| Data uji 30% dari 30 toko hanya 9 toko                                                        | AUC perlu sekitar 0,71 agar batas bawah selang kepercayaan > 0,5                             | Kumpulkan sampel lebih dari 30 kalau waktu memungkinkan                                                         |
+| Skor dua Jenis Usaha memakai bobot berbeda                                                    | Selisih kecil di Peta Blok kurang bermakna                                                   | Aturan "setara" < 5 poin, dan kartu Blok juga menampilkan Peringkat Kota                                        |
 
 ### Nilai yang masih harus diputuskan
 
-| Nilai | Usulan awal | Penanggung jawab | Batas |
-|---|---|---|---|
-| Pengeluaran makanan dan minuman jadi per kapita | Belum ada, ambil dari BPS | Backend & data | 28 Des |
-| Porsi belanja dan porsi Populasi Siang | 10% / 40% dan 30% | Backend & data | 30 Des |
-| Ambang modal dan nilai A | Ambang PRD, 0,6 / 1,0 / 1,6 | Dokumen & QA | 1 Jan |
-| Ambang Status Lahan dan lebar *buffer* | 50% / 10%, 10 m / 3 m / 6 m | Backend & data | 28 Des |
-| P1 dan P2 | 60 / 80 | Backend & data | 2 Jan |
-| Batas kuota | 5 / 30 / 300 analisis per hari | Agen AI | 1 Jan |
-| Nama anggota per peran | — | Ketua tim | 23 Des |
+| Nilai                                           | Usulan awal                    | Penanggung jawab | Batas  |
+| ----------------------------------------------- | ------------------------------ | ---------------- | ------ |
+| Pengeluaran makanan dan minuman jadi per kapita | Belum ada, ambil dari BPS      | Backend & data   | 28 Des |
+| Porsi belanja dan porsi Populasi Siang          | 10% / 40% dan 30%              | Backend & data   | 30 Des |
+| Ambang modal dan nilai A                        | Ambang PRD, 0,6 / 1,0 / 1,6    | Dokumen & QA     | 1 Jan  |
+| Ambang Status Lahan dan lebar _buffer_          | 50% / 10%, 10 m / 3 m / 6 m    | Backend & data   | 28 Des |
+| P1 dan P2                                       | 60 / 80                        | Backend & data   | 2 Jan  |
+| Batas kuota                                     | 5 / 30 / 300 analisis per hari | Agen AI          | 1 Jan  |
+| Nama anggota per peran                          | —                              | Ketua tim        | 23 Des |
 
 ### Yang sudah diuji
 

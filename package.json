@@ -1,0 +1,18 @@
+{
+  "name": "titikmulai",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pemeriksaan dokumen dan konfigurasi repo TitikMulai",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "lint": "markdownlint-cli2",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "markdownlint-cli2": "0.25.0",
+    "prettier": "3.10.3"
+  }
+}

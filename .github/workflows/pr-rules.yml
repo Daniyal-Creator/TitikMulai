@@ -1,0 +1,44 @@
+name: Aturan PR
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-rules-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-rules:
+    name: Judul dan isi PR
+    runs-on: ubuntu-latest
+    # Teks PR dilewatkan lewat env agar karakter shell di dalamnya tidak dieksekusi.
+    env:
+      PR_TITLE: ${{ github.event.pull_request.title }}
+      PR_BODY: ${{ github.event.pull_request.body }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      TITLE_PATTERN: "^(feat|fix|refactor|test|docs|chore|perf|style|ci|build|revert): [a-z0-9].+"
+      AUTOMATED_SIGNATURE_PATTERN: "(co-authored-by:.*(claude|anthropic|copilot|cursor|openai|chatgpt|gemini|codex))|generated with"
+    steps:
+      - name: Judul mengikuti format jenis dan deskripsi
+        run: |
+          if ! printf '%s' "$PR_TITLE" | grep -Eq "$TITLE_PATTERN"; then
+            echo "::error::Judul PR harus berformat 'jenis: deskripsi'. Lihat CONTRIBUTING.md."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Tanpa tanda tangan otomatis di commit dan isi PR
+        run: |
+          commit_messages=$(git log --format=%B "$BASE_SHA..$HEAD_SHA")
+          if printf '%s\n%s' "$commit_messages" "$PR_BODY" | grep -Eiq "$AUTOMATED_SIGNATURE_PATTERN"; then
+            echo "::error::Commit atau isi PR memuat tanda tangan otomatis. Hapus barisnya; lihat CONTRIBUTING.md."
+            exit 1
+          fi
