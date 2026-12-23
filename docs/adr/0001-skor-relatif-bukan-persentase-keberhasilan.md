@@ -1,0 +1,3 @@
+# Skor kecocokan relatif, bukan persentase keberhasilan
+
+Ide awal TitikMulai adalah memprediksi "persentase keberhasilan" usaha di suatu titik. Kami memutuskan keluaran utamanya adalah Skor Kecocokan Lokasi 0–100 (ditulis "78/100", bukan "78%") yang relatif terhadap titik lain di Kota Bogor, karena tidak ada data historis usaha yang berhasil atau gagal per titik untuk mendukung angka peluang. Akibatnya, kata "prediksi keberhasilan" tidak boleh muncul di UI, poster, maupun pitch, dan pertanyaan juri "seberapa akurat?" dijawab dengan transparansi per faktor serta uji validasi, bukan angka akurasi.
