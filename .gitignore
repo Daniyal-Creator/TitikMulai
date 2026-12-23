@@ -1,0 +1,13 @@
+# Dependensi dan hasil build
+node_modules/
+.next/
+.venv/
+__pycache__/
+
+# Rahasia: hanya .env.example yang boleh di-commit
+.env
+.env.*
+!.env.example
+
+# Hasil unduhan ETL (lihat docs/TECH-SPEC.md bagian 3)
+etl/mentah/

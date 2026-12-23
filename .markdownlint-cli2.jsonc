@@ -1,0 +1,12 @@
+{
+  "globs": ["**/*.md"],
+  "gitignore": true,
+  // Template PR sengaja dimulai dari heading tingkat dua.
+  "ignores": [".github/pull_request_template.md"],
+  "config": {
+    // Paragraf ditulis satu baris panjang; pemenggalan diserahkan ke editor.
+    "MD013": false,
+    // Keterangan diagram memang ditulis miring dan bukan heading.
+    "MD036": false,
+  },
+}
