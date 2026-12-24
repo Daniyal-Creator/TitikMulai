@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #f2f0e9;
+  --black: #010101;
+  --white: #ffffff;
+  --blue-start: #457ca4;
+  --blue-end: #8dacc7;
+  --orange: #ee8b55;
+  --muted: #8a8a85;
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-black: var(--black);
+  --color-white: var(--white);
+  --color-blue-start: var(--blue-start);
+  --color-blue-end: var(--blue-end);
+  --color-orange: var(--orange);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-script: var(--font-pinyon-script), cursive;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--cream);
+  color: var(--black);
+  font-family: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Swiper base tweaks */
+.tm-swiper .swiper-wrapper {
+  align-items: flex-start;
+}
