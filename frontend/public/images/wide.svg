@@ -1,0 +1,9 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0.5" y2="1">
+    <stop offset="0%" stop-color="#7fa0bc"/><stop offset="100%" stop-color="#4a6f8f"/></linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <ellipse cx="600" cy="720" rx="700" ry="220" fill="#5f86a3" opacity="0.7"/>
+  <rect x="300" y="280" width="260" height="360" rx="16" fill="#3f6483" opacity="0.5"/>
+  <rect x="620" y="220" width="300" height="420" rx="16" fill="#3f6483" opacity="0.4"/>
+  <text x="600" y="430" font-family="Georgia,serif" font-size="40" fill="#f2f0e9" text-anchor="middle">Peta &amp; Area Bogor</text>
+</svg>

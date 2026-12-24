@@ -1,0 +1,8 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0.3" y2="1">
+    <stop offset="0%" stop-color="#d8d2c8"/><stop offset="100%" stop-color="#9a9488"/></linearGradient></defs>
+  <rect width="800" height="1000" fill="url(#g)"/>
+  <rect x="90" y="520" width="620" height="340" rx="20" fill="#8a857a" opacity="0.45"/>
+  <circle cx="560" cy="260" r="130" fill="#cfc8bc" opacity="0.7"/>
+  <text x="400" y="520" font-family="Georgia,serif" font-size="36" fill="#f2f0e9" text-anchor="middle">Foto Area</text>
+</svg>
