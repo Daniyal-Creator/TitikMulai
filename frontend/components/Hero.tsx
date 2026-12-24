@@ -7,15 +7,23 @@ function Badge() {
   return (
     <div className="absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-1/2">
       <div className="relative flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-sm sm:h-32 sm:w-32">
-        <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full animate-[spin_18s_linear_infinite] motion-reduce:animate-none">
+        <svg
+          viewBox="0 0 200 200"
+          className="absolute inset-0 h-full w-full animate-[spin_18s_linear_infinite] motion-reduce:animate-none"
+        >
           <defs>
-            <path id="badgeCircle" d="M 100, 100 m -75, 0 a 75,75 0 1,1 150,0 a 75,75 0 1,1 -150,0" />
+            <path
+              id="badgeCircle"
+              d="M 100, 100 m -75, 0 a 75,75 0 1,1 150,0 a 75,75 0 1,1 -150,0"
+            />
           </defs>
           <text fontSize="22" letterSpacing="6" fill="#010101">
             <textPath href="#badgeCircle">{text}</textPath>
           </text>
         </svg>
-        <span className="font-serif text-[22px] tracking-tight text-black sm:text-[26px]">TM</span>
+        <span className="font-serif text-[22px] tracking-tight text-black sm:text-[26px]">
+          TM
+        </span>
       </div>
     </div>
   );
@@ -52,12 +60,28 @@ export function Hero() {
               <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/20" />
             </div>
             {/* concave top */}
-            <svg className="pointer-events-none absolute -top-px left-0 w-full" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0,0 L1440,0 L1440,0 C1200,90 240,90 0,0 Z" fill="#F2F0E9" />
+            <svg
+              className="pointer-events-none absolute -top-px left-0 w-full"
+              viewBox="0 0 1440 90"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M0,0 L1440,0 L1440,0 C1200,90 240,90 0,0 Z"
+                fill="#F2F0E9"
+              />
             </svg>
             {/* concave bottom */}
-            <svg className="pointer-events-none absolute -bottom-px left-0 w-full" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0,90 L0,90 C240,0 1200,0 1440,90 L1440,90 Z" fill="#F2F0E9" />
+            <svg
+              className="pointer-events-none absolute -bottom-px left-0 w-full"
+              viewBox="0 0 1440 90"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M0,90 L0,90 C240,0 1200,0 1440,90 L1440,90 Z"
+                fill="#F2F0E9"
+              />
             </svg>
           </div>
 

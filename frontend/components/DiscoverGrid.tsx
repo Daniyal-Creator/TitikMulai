@@ -8,13 +8,18 @@ export function DiscoverGrid() {
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-xs font-medium tracking-[0.2em] text-muted uppercase">Contoh Analisis</p>
+            <p className="text-xs font-medium tracking-[0.2em] text-muted uppercase">
+              Contoh Analisis
+            </p>
             <h2 className="mt-4 font-serif text-[42px] leading-[1.1] tracking-tight text-black sm:text-[58px]">
-              <span className="font-script text-[1.2em]">L</span>ihat gambaran lokasinya
+              <span className="font-script text-[1.2em]">L</span>ihat gambaran
+              lokasinya
             </h2>
           </div>
           <p className="max-w-[420px] text-[15px] leading-7 text-muted">
-            Contoh bagaimana hasil analisis ditampilkan: skor, label, peringkat kota, dan estimasi omzet. Semua kartu di bawah adalah <span className="text-black font-medium">contoh data</span>.
+            Contoh bagaimana hasil analisis ditampilkan: skor, label, peringkat
+            kota, dan estimasi omzet. Semua kartu di bawah adalah{" "}
+            <span className="text-black font-medium">contoh data</span>.
           </p>
         </div>
 
@@ -47,7 +52,9 @@ export function DiscoverGrid() {
                       <MapPin size={14} className="text-orange" />
                       {item.area}
                     </p>
-                    <h3 className="mt-2 font-serif text-[30px] leading-[1.15] text-black">{item.name}</h3>
+                    <h3 className="mt-2 font-serif text-[30px] leading-[1.15] text-black">
+                      {item.name}
+                    </h3>
                   </div>
                   <span className="mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/20 text-black transition group-hover:bg-black group-hover:text-white">
                     <ArrowUpRight size={18} />
@@ -65,8 +72,12 @@ export function DiscoverGrid() {
                       <p className="mt-1 text-[12px] text-muted">{item.rank}</p>
                     </div>
                     <div className="text-right">
-                      <p className="font-serif text-[28px] leading-none text-black">{item.revenue}</p>
-                      <p className="mt-1 text-[11px] text-muted">Estimasi omzet (contoh)</p>
+                      <p className="font-serif text-[28px] leading-none text-black">
+                        {item.revenue}
+                      </p>
+                      <p className="mt-1 text-[11px] text-muted">
+                        Estimasi omzet (contoh)
+                      </p>
                     </div>
                   </div>
                 </div>

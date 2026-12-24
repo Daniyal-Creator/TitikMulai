@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Instrument_Serif, Pinyon_Script } from "next/font/google";
+import {
+  Instrument_Sans,
+  Instrument_Serif,
+  Pinyon_Script,
+} from "next/font/google";
 import "./globals.css";
 
 const instrumentSans = Instrument_Sans({

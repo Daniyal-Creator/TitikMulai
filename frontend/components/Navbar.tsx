@@ -11,11 +11,17 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 bg-cream/95 backdrop-blur-sm">
       <div className="mx-auto flex h-20 max-w-[1320px] items-center justify-between px-5 sm:px-8">
-        <Link href="#beranda" className="font-serif text-[28px] tracking-tight text-black">
+        <Link
+          href="#beranda"
+          className="font-serif text-[28px] tracking-tight text-black"
+        >
           TitikMulai
         </Link>
 
-        <nav className="hidden items-center gap-10 md:flex" aria-label="Navigasi utama">
+        <nav
+          className="hidden items-center gap-10 md:flex"
+          aria-label="Navigasi utama"
+        >
           {navItems.map((item) => (
             <a
               key={item.href}

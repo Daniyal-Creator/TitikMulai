@@ -22,14 +22,17 @@ function applyCardStyles(swiper: SwiperType) {
     const p = (slideEl as HTMLElement & { progress?: number }).progress ?? 0;
     const ap = Math.abs(p);
     const card = slideEl.querySelector<HTMLElement>("[data-card]");
-    const innerActive = slideEl.querySelector<HTMLElement>("[data-inner='active']");
+    const innerActive = slideEl.querySelector<HTMLElement>(
+      "[data-inner='active']",
+    );
     const innerSide = slideEl.querySelector<HTMLElement>("[data-inner='side']");
     const innerFar = slideEl.querySelector<HTMLElement>("[data-inner='far']");
     if (!card || !innerActive || !innerSide || !innerFar) return;
 
     const width = 217 + 65 * (1 - Math.min(ap, 1));
     const shift = clamp(p, -1, 1) * 32.5;
-    const height = ap <= 1 ? lerp(385, 280, ap) : lerp(280, 185, Math.min(ap - 1, 1));
+    const height =
+      ap <= 1 ? lerp(385, 280, ap) : lerp(280, 185, Math.min(ap - 1, 1));
 
     card.style.width = `${width}px`;
     card.style.height = `${height}px`;
@@ -63,16 +66,21 @@ export function ApproachCarousel() {
     <section id="cara-kerja" className="bg-cream py-20 sm:py-28">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
         <div className="mx-auto max-w-[760px] text-center">
-          <p className="text-xs font-medium tracking-[0.2em] text-muted uppercase">Cara Kerja</p>
+          <p className="text-xs font-medium tracking-[0.2em] text-muted uppercase">
+            Cara Kerja
+          </p>
           <h2 className="mt-4 font-serif text-[42px] leading-[1.1] tracking-tight text-black sm:text-[58px]">
-            The <span className="font-script text-[1.15em]">TitikMulai</span> Approach
+            The <span className="font-script text-[1.15em]">TitikMulai</span>{" "}
+            Approach
           </h2>
           <p className="mx-auto mt-5 max-w-[680px] text-[15px] leading-7 sm:text-[16px]">
             <span className="text-black">
-              Dari brief sampai laporan, agen bekerja mengikuti rencana yang kamu setujui.
+              Dari brief sampai laporan, agen bekerja mengikuti rencana yang
+              kamu setujui.
             </span>{" "}
             <span className="text-muted">
-              Setiap angka bisa ditelusuri, dan keputusan penting tetap di tanganmu.
+              Setiap angka bisa ditelusuri, dan keputusan penting tetap di
+              tanganmu.
             </span>
           </p>
         </div>
@@ -90,9 +98,12 @@ export function ApproachCarousel() {
           onSetTransition={(s, duration) => {
             s.slides.forEach((slideEl) => {
               const card = slideEl.querySelector<HTMLElement>("[data-card]");
-              const inners = slideEl.querySelectorAll<HTMLElement>("[data-inner]");
+              const inners =
+                slideEl.querySelectorAll<HTMLElement>("[data-inner]");
               if (card) card.style.transitionDuration = `${duration}ms`;
-              inners.forEach((el) => (el.style.transitionDuration = `${duration}ms`));
+              inners.forEach(
+                (el) => (el.style.transitionDuration = `${duration}ms`),
+              );
             });
           }}
           slidesPerView="auto"
@@ -106,47 +117,94 @@ export function ApproachCarousel() {
           style={{ paddingBottom: 10 }}
         >
           {items.map((slide, idx) => (
-            <SwiperSlide key={`${slide.id}-${idx}`} style={{ width: SLOT, height: 400 }}>
+            <SwiperSlide
+              key={`${slide.id}-${idx}`}
+              style={{ width: SLOT, height: 400 }}
+            >
               <div className="relative h-full w-full">
                 <div
                   data-card
                   className="absolute left-1/2 top-0 overflow-hidden"
-                  style={{ width: 217, height: 280, transform: "translateX(-50%)", willChange: "transform,width,height" }}
+                  style={{
+                    width: 217,
+                    height: 280,
+                    transform: "translateX(-50%)",
+                    willChange: "transform,width,height",
+                  }}
                 >
                   {/* Active (center) */}
-                  <div data-inner="active" className="absolute inset-0 rounded-[20px] transition-opacity" style={{ opacity: 0 }}>
-                    <Image src={slide.image} alt={slide.title} fill className="object-cover" />
+                  <div
+                    data-inner="active"
+                    className="absolute inset-0 rounded-[20px] transition-opacity"
+                    style={{ opacity: 0 }}
+                  >
+                    <Image
+                      src={slide.image}
+                      alt={slide.title}
+                      fill
+                      className="object-cover"
+                    />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
                     <div className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm ring-1 ring-white/40">
                       <ArrowUpRight size={18} />
                     </div>
                     <div className="absolute inset-x-0 bottom-0 p-6 text-white">
-                      <p className="text-[11px] tracking-[0.16em] uppercase text-white/70">{slide.step}</p>
-                      <h3 className="mt-2 font-serif text-[30px] leading-[1.1]">{slide.title}</h3>
-                      <p className="mt-3 text-[13px] leading-6 text-white/80">{slide.description}</p>
+                      <p className="text-[11px] tracking-[0.16em] uppercase text-white/70">
+                        {slide.step}
+                      </p>
+                      <h3 className="mt-2 font-serif text-[30px] leading-[1.1]">
+                        {slide.title}
+                      </h3>
+                      <p className="mt-3 text-[13px] leading-6 text-white/80">
+                        {slide.description}
+                      </p>
                     </div>
                   </div>
 
                   {/* Side */}
-                  <div data-inner="side" className="absolute inset-0 rounded-[20px] bg-white transition-opacity" style={{ opacity: 1 }}>
+                  <div
+                    data-inner="side"
+                    className="absolute inset-0 rounded-[20px] bg-white transition-opacity"
+                    style={{ opacity: 1 }}
+                  >
                     <div className="p-3">
                       <div className="relative h-[140px] w-[109px] overflow-hidden rounded-[14px]">
-                        <Image src={slide.image} alt={slide.title} fill className="object-cover" />
+                        <Image
+                          src={slide.image}
+                          alt={slide.title}
+                          fill
+                          className="object-cover"
+                        />
                       </div>
                     </div>
                     <div className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-black/20 text-black">
                       <ArrowUpRight size={16} />
                     </div>
                     <div className="px-5 pb-5 pt-1">
-                      <p className="text-[11px] tracking-[0.14em] uppercase text-muted">{slide.step}</p>
-                      <h3 className="mt-2 font-serif text-[24px] leading-[1.15] text-black">{slide.title}</h3>
-                      <p className="mt-2 text-[13px] leading-6 text-muted">{slide.description}</p>
+                      <p className="text-[11px] tracking-[0.14em] uppercase text-muted">
+                        {slide.step}
+                      </p>
+                      <h3 className="mt-2 font-serif text-[24px] leading-[1.15] text-black">
+                        {slide.title}
+                      </h3>
+                      <p className="mt-2 text-[13px] leading-6 text-muted">
+                        {slide.description}
+                      </p>
                     </div>
                   </div>
 
                   {/* Far */}
-                  <div data-inner="far" className="absolute inset-0 overflow-hidden rounded-[20px] transition-opacity" style={{ opacity: 0 }}>
-                    <Image src={slide.image} alt={slide.title} fill className="object-cover" />
+                  <div
+                    data-inner="far"
+                    className="absolute inset-0 overflow-hidden rounded-[20px] transition-opacity"
+                    style={{ opacity: 0 }}
+                  >
+                    <Image
+                      src={slide.image}
+                      alt={slide.title}
+                      fill
+                      className="object-cover"
+                    />
                   </div>
                 </div>
               </div>
