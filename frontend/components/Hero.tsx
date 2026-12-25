@@ -1,12 +1,88 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Store, Wallet, Users } from "lucide-react";
-import { heroContent, briefFormFields } from "@/src/data/landing";
+import LogoBadge from "/public/logo.png";
+import HeroImage from "/public/hero-image.jpg";
+
+// scatterimage
+import scatter1 from "/public/heroImages/carwashImage.jpg";
+import scatter2 from "/public/heroImages/coffeShopImage.jpg";
+import scatter3 from "/public/heroImages/minimartImage.jpg";
+import scatter4 from "/public/heroImages/umkmImage.jpg";
+
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { heroContent } from "@/src/data/landing";
+
+const scatterCards = [
+  {
+    id: "tl",
+    src: scatter1,
+    alt: "Contoh area usaha",
+    className: "left-[-2%] top-[8%] h-[150px] w-[120px] sm:h-[190px] sm:w-[150px] lg:left-[1%] lg:top-[10%]",
+    start: { x: -70, y: -40, rotate: -10 },
+    end: { x: 0, y: 0, rotate: -4 },
+  },
+  {
+    id: "tr",
+    src: scatter2,
+    alt: "Contoh suasana lokasi",
+    className: "right-[-2%] top-[10%] h-[140px] w-[120px] sm:h-[180px] sm:w-[150px] lg:right-[1%] lg:top-[8%]",
+    start: { x: 70, y: -35, rotate: 10 },
+    end: { x: 0, y: 0, rotate: 4 },
+  },
+  {
+    id: "bl",
+    src: scatter3,
+    alt: "Contoh titik lokasi",
+    className: "bottom-[10%] left-[-1%] h-[130px] w-[120px] sm:h-[170px] sm:w-[150px] lg:bottom-[12%] lg:left-[2%]",
+    start: { x: -65, y: 55, rotate: -8 },
+    end: { x: 0, y: 0, rotate: -3 },
+  },
+  {
+    id: "br",
+    src: scatter4,
+    alt: "Contoh area sekitar",
+    className: "bottom-[8%] right-[-1%] h-[130px] w-[150px] sm:h-[170px] sm:w-[190px] lg:bottom-[10%] lg:right-[2%]",
+    start: { x: 65, y: 60, rotate: 8 },
+    end: { x: 0, y: 0, rotate: 3 },
+  },
+];
+
+function ScatterCard({
+  card,
+  progress,
+  reduce,
+}: {
+  card: (typeof scatterCards)[number];
+  progress: ReturnType<typeof useScroll>["scrollYProgress"];
+  reduce: boolean;
+}) {
+  const x = useTransform(progress, [0, 0.45], [reduce ? 0 : card.start.x, card.end.x]);
+  const y = useTransform(progress, [0, 0.45], [reduce ? 0 : card.start.y, card.end.y]);
+  const rotate = useTransform(
+    progress,
+    [0, 0.45],
+    [reduce ? 0 : card.start.rotate, card.end.rotate],
+  );
+  const scale = useTransform(progress, [0, 0.45], [reduce ? 1 : 0.96, 1]);
+
+  return (
+    <motion.div
+      style={{ x, y, rotate, scale }}
+      className={`pointer-events-none absolute z-20 hidden overflow-hidden rounded-[16px] border-4 border-white bg-white shadow-[0_10px_30px_rgba(0,0,0,0.10)] md:block ${card.className}`}
+      aria-hidden="true"
+    >
+      <Image src={card.src} alt={card.alt} fill className="object-cover" sizes="200px" />
+    </motion.div>
+  );
+}
 
 function Badge() {
   const text = heroContent.badge.repeat(2);
   return (
-    <div className="absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-1/2">
+    <div className="absolute left-1/2 top-0 z-30 -translate-x-1/2">
       <div className="relative flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-sm sm:h-32 sm:w-32">
         <svg
           viewBox="0 0 200 200"
@@ -19,11 +95,14 @@ function Badge() {
             />
           </defs>
           <text fontSize="22" letterSpacing="6" fill="#010101">
-            <textPath href="#badgeCircle">{text}</textPath>
           </text>
         </svg>
         <span className="font-serif text-[22px] tracking-tight text-black sm:text-[26px]">
-          TM
+          <Image
+            src={LogoBadge}
+            alt=""
+            fill
+          />
         </span>
       </div>
     </div>
@@ -31,6 +110,13 @@ function Badge() {
 }
 
 export function Hero() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const reduce = useReducedMotion() ?? false;
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+
   return (
     <section id="beranda" className="bg-cream pt-10 sm:pt-14">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
@@ -46,8 +132,13 @@ export function Hero() {
           </p>
         </div>
 
-        <div className="relative mx-auto mt-12 max-w-[1240px] pb-28 sm:mt-16 sm:pb-32">
+        <div ref={ref} className="relative mx-auto mt-12 max-w-[1240px] pb-28 sm:mt-16 sm:pb-32">
           <Badge />
+
+          {scatterCards.map((card) => (
+            <ScatterCard key={card.id} card={card} progress={scrollYProgress} reduce={reduce} />
+          ))}
+
           {/* Photo with concave top/bottom */}
           <div className="relative overflow-hidden rounded-[8px]">
             <Link
@@ -56,7 +147,7 @@ export function Hero() {
               aria-label="Mulai mencoba TitikMulai"
             >
               <Image
-                src="/images/hero.svg"
+                src={HeroImage}
                 alt="Ilustrasi area kota Bogor sebagai konteks analisis lokasi"
                 fill
                 priority
@@ -94,77 +185,6 @@ export function Hero() {
               />
             </svg>
           </div>
-
-          {/* Form card */}
-          {/* <div className="absolute bottom-0 left-1/2 z-20 w-[calc(100%-2rem)] max-w-[980px] -translate-x-1/2 translate-y-6">
-            <div className="rounded-[24px] bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.06)] sm:p-7">
-              <div className="grid gap-5 md:grid-cols-2">
-                <label className="block">
-                  <span className="mb-2 flex items-center gap-3 text-sm font-medium text-black">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F6E7A8] text-black/80">
-                      <Store size={18} />
-                    </span>
-                    {briefFormFields.brief.label}
-                  </span>
-                  <input
-                    type="text"
-                    placeholder={briefFormFields.brief.placeholder}
-                    className="w-full rounded-full border border-black/10 bg-cream/40 px-5 py-3.5 text-sm text-black outline-none placeholder:text-black/35 focus:border-black/30"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="mb-2 flex items-center gap-3 text-sm font-medium text-black">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#D9E8F5] text-black/80">
-                      <Users size={18} />
-                    </span>
-                    {briefFormFields.jenisUsaha.label}
-                  </span>
-                  <select className="w-full appearance-none rounded-full border border-black/10 bg-cream/40 px-5 py-3.5 text-sm text-black outline-none focus:border-black/30">
-                    {briefFormFields.jenisUsaha.options.map((opt) => (
-                      <option key={opt} value={opt}>{opt}</option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="block">
-                  <span className="mb-2 flex items-center gap-3 text-sm font-medium text-black">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8DDF3] text-black/80">
-                      <Wallet size={18} />
-                    </span>
-                    {briefFormFields.modal.label}
-                  </span>
-                  <input
-                    type="text"
-                    placeholder={briefFormFields.modal.placeholder}
-                    className="w-full rounded-full border border-black/10 bg-cream/40 px-5 py-3.5 text-sm text-black outline-none placeholder:text-black/35 focus:border-black/30"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="mb-2 flex items-center gap-3 text-sm font-medium text-black">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#DCEFE3] text-black/80">
-                      <MapPin size={18} />
-                    </span>
-                    {briefFormFields.lokasi.label}
-                  </span>
-                  <input
-                    type="text"
-                    placeholder={briefFormFields.lokasi.placeholder}
-                    className="w-full rounded-full border border-black/10 bg-cream/40 px-5 py-3.5 text-sm text-black outline-none placeholder:text-black/35 focus:border-black/30"
-                  />
-                </label>
-              </div>
-
-              <button
-                type="button"
-                className="mt-6 w-full rounded-full bg-black px-6 py-4 text-sm font-medium tracking-wide text-white transition hover:bg-black/85"
-              >
-                {heroContent.cta}
-              </button>
-              <p className="mt-3 text-center text-xs text-muted">{heroContent.note}</p>
-            </div>
-          </div> */}
         </div>
       </div>
     </section>

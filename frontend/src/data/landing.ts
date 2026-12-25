@@ -1,3 +1,11 @@
+import type { StaticImageData } from "next/image";
+
+import writeBriefImage from "@/public/swiperWorkflowImage/writeBriefImage.jpg";
+import planningAgentImage from "@/public/swiperWorkflowImage/planningAgentImage.jpg";
+import analysScoreImage from "@/public/swiperWorkflowImage/analysScoreImage.jpg";
+import estimatePriceImage from "@/public/swiperWorkflowImage/estimatePriceImage.jpg";
+import sendMessageImage from "@/public/swiperWorkflowImage/sendMessageImage.jpg";
+
 export const navItems = [
   { label: "Beranda", href: "#beranda" },
   { label: "Cara Kerja", href: "#cara-kerja" },
@@ -41,7 +49,7 @@ export type CarouselSlide = {
   step: string;
   title: string;
   description: string;
-  image: string;
+  image: string | StaticImageData;
 };
 
 export const approachSlides: CarouselSlide[] = [
@@ -51,7 +59,7 @@ export const approachSlides: CarouselSlide[] = [
     title: "Tulis Brief & Pilih Titik",
     description:
       "Ceritakan rencana usahamu dan pilih titik di Kota Bogor. Titik di luar wilayah atau lahan tidak layak akan ditolak dengan alasan yang jelas.",
-    image: "/images/portrait.svg",
+    image: writeBriefImage,
   },
   {
     id: "rencana",
@@ -59,7 +67,7 @@ export const approachSlides: CarouselSlide[] = [
     title: "Rencana Agen & Persetujuan",
     description:
       "Agen menyusun rencana analisis—bobot, radius, dan filter—beserta alasannya. Kamu bisa ubah lalu jalankan saat sudah setuju.",
-    image: "/images/wide.svg",
+    image: planningAgentImage,
   },
   {
     id: "analisis",
@@ -67,7 +75,7 @@ export const approachSlides: CarouselSlide[] = [
     title: "Analisis & Skor Lokasi",
     description:
       "Lihat Skor Kecocokan Lokasi 0–100, rincian per faktor, 3 titik alternatif, dan peta blok. Setiap angka bisa ditelusuri ke sumbernya.",
-    image: "/images/square.svg",
+    image: analysScoreImage,
   },
   {
     id: "omzet",
@@ -75,7 +83,7 @@ export const approachSlides: CarouselSlide[] = [
     title: "Estimasi Omzet & Persetujuan Asumsi",
     description:
       "Agen menghitung rentang omzet (pesimis, moderat, optimis). Kamu bisa mengubah asumsi sebelum hasil dikunci.",
-    image: "/images/portrait.svg",
+    image: estimatePriceImage,
   },
   {
     id: "laporan",
@@ -83,7 +91,7 @@ export const approachSlides: CarouselSlide[] = [
     title: "Laporan & Kirim WhatsApp",
     description:
       "Laporan PDF siap dibagikan. Pesan WhatsApp ke penerima yang kamu pilih hanya terkirim setelah kamu menekan Kirim.",
-    image: "/images/report.svg",
+    image: sendMessageImage,
   },
 ];
 
@@ -97,7 +105,7 @@ export type AnalysisCard = {
   label: string;
   rank: string;
   revenue: string;
-  image: string;
+  image: string | StaticImageData;
 };
 
 export const analysisExamples: AnalysisCard[] = [
@@ -108,7 +116,7 @@ export const analysisExamples: AnalysisCard[] = [
     badgeType: "Coffee shop",
     badgeStatus: "Layak",
     score: "74/100",
-    label: "Cocok",
+    label: "",
     rank: "Lebih cocok dari 71% titik lain",
     revenue: "Rp18–32 juta/bulan",
     image: "/images/square.svg",
@@ -120,7 +128,7 @@ export const analysisExamples: AnalysisCard[] = [
     badgeType: "Coffee shop",
     badgeStatus: "Layak",
     score: "81/100",
-    label: "Cocok",
+    label: "",
     rank: "Lebih cocok dari 84% titik lain",
     revenue: "Rp22–40 juta/bulan",
     image: "/images/portrait.svg",
@@ -132,7 +140,7 @@ export const analysisExamples: AnalysisCard[] = [
     badgeType: "Kedai makanan",
     badgeStatus: "Layak bersyarat",
     score: "58/100",
-    label: "Cocok dengan catatan",
+    label: "",
     rank: "Lebih cocok dari 55% titik lain",
     revenue: "Rp15–28 juta/bulan",
     image: "/images/wide.svg",
@@ -144,7 +152,7 @@ export const analysisExamples: AnalysisCard[] = [
     badgeType: "Kedai makanan",
     badgeStatus: "Layak",
     score: "67/100",
-    label: "Cocok",
+    label: "",
     rank: "Lebih cocok dari 63% titik lain",
     revenue: "Rp12–24 juta/bulan",
     image: "/images/square.svg",
@@ -156,7 +164,7 @@ export const analysisExamples: AnalysisCard[] = [
     badgeType: "Coffee shop",
     badgeStatus: "Layak",
     score: "69/100",
-    label: "Cocok",
+    label: "",
     rank: "Lebih cocok dari 66% titik lain",
     revenue: "Rp16–30 juta/bulan",
     image: "/images/portrait.svg",
@@ -168,7 +176,7 @@ export const analysisExamples: AnalysisCard[] = [
     badgeType: "Kedai makanan",
     badgeStatus: "Layak bersyarat",
     score: "52/100",
-    label: "Cocok dengan catatan",
+    label: "",
     rank: "Lebih cocok dari 48% titik lain",
     revenue: "Rp10–20 juta/bulan",
     image: "/images/wide.svg",
@@ -226,28 +234,28 @@ export const featureItems = [
     title: "Brief & Pilih Titik",
     description:
       "Tulis rencana usaha dengan bahasa sehari-hari, lalu pilih titik di peta Kota Bogor. Titik di luar wilayah atau lahan tidak layak ditolak dengan penjelasan yang jelas.",
-    image: "/images/wide.svg",
+    image: writeBriefImage,
   },
   {
     num: "02",
     title: "Rencana Agen + 3 Gerbang",
     description:
       "Agen mengurai brief jadi rencana analisis yang bisa kamu ubah. Tiga gerbang persetujuan menjaga keputusan penting tetap di tanganmu.",
-    image: "/images/portrait.svg",
+    image: planningAgentImage,
   },
   {
     num: "03",
     title: "Skor, Peta Blok & Titik Alternatif",
     description:
       "Dapatkan Skor Kecocokan Lokasi 0–100, rincian 6 faktor, peta status lahan per blok, dan 3 titik alternatif yang lebih cocok di sekitarmu.",
-    image: "/images/square.svg",
+    image: analysScoreImage,
   },
   {
     num: "04",
     title: "Estimasi Omzet & Laporan WhatsApp",
     description:
       "Lihat rentang omzet dengan asumsi yang bisa diubah, lalu buat laporan PDF dan kirim ke penerima pilihanmu lewat WhatsApp setelah setuju.",
-    image: "/images/report.svg",
+    image: estimatePriceImage,
   },
 ];
 
@@ -258,7 +266,7 @@ export type ShowcaseSlide = {
   title: string;
   body: string;
   meta: string;
-  image: string;
+  image: string | StaticImageData;
 };
 
 export const showcaseSlides: ShowcaseSlide[] = [
@@ -287,7 +295,7 @@ export const showcaseSlides: ShowcaseSlide[] = [
     title: "Estimasi Omzet Bulanan",
     body: "“Rentang omzet: Rp18–32 juta/bulan (pesimis–optimis). Asumsi: daya tarik sedang, porsi siang 30%, belanja sesuai kategori.”",
     meta: "Contoh pratinjau laporan",
-    image: "/images/square.svg",
+    image: estimatePriceImage,
   },
   {
     id: "checklist",
@@ -358,8 +366,8 @@ export const footerContent = {
     },
   ],
   cta: "Coba analisis lokasi pertamamu.",
-  contactLabel: "Dokumentasi proyek",
-  contactValue: "TitikMulai — Kota Bogor",
+  contactLabel: "",
+  contactValue: "TitikMulai — Usaha Anda",
   copyright: "© 2026 TitikMulai. Semua hak cipta dilindungi.",
   note: "Skor kecocokan bersifat relatif, bukan prediksi keberhasilan usaha.",
 };
