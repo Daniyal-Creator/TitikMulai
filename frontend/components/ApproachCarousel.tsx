@@ -95,17 +95,21 @@ export function ApproachCarousel() {
         </Reveal>
       </div>
 
-      <div className="mt-12 overflow-hidden sm:mt-16">
-        <Swiper
-          onSwiper={(s) => {
-            swiperRef.current = s;
-            requestAnimationFrame(() => sync(s));
-          }}
-          onSetTranslate={sync}
-          onProgress={sync}
-          onSlideChange={(s) => setActive(s.realIndex % total)}
+      <Reveal delay={0.1} y={20}>
+        <div className="mt-12 overflow-hidden sm:mt-16">
+          <Swiper
+            onSwiper={(s) => {
+              swiperRef.current = s;
+              requestAnimationFrame(() => sync(s));
+            }}
+            onSetTranslate={sync}
+            onProgress={sync}
+            onSlideChange={(s) => setActive(s.realIndex % total)}
           onSetTransition={(s, duration) => {
-            s.slides.forEach((slideEl) => {
+            const slides = s.slides;
+            if (!slides) return;
+            for (let i = 0; i < slides.length; i += 1) {
+              const slideEl = slides[i] as HTMLElement;
               const card = slideEl.querySelector<HTMLElement>("[data-card]");
               const inners =
                 slideEl.querySelectorAll<HTMLElement>("[data-inner]");
@@ -113,62 +117,62 @@ export function ApproachCarousel() {
               inners.forEach(
                 (el) => (el.style.transitionDuration = `${duration}ms`),
               );
-            });
+            }
           }}
-          slidesPerView="auto"
-          centeredSlides
-          loop
-          speed={500}
-          spaceBetween={0}
-          watchSlidesProgress
-          slideToClickedSlide
-          className="tm-swiper !overflow-visible"
-          style={{ paddingBottom: 10 }}
-        >
-          {items.map((slide, idx) => (
-            <SwiperSlide
-              key={`${slide.id}-${idx}`}
-              style={{ width: SLOT, height: 400 }}
-            >
-              <div className="relative h-full w-full">
-                <div
-                  data-card
-                  className="absolute left-1/2 top-0 overflow-hidden"
-                  style={{
-                    width: 217,
-                    height: 280,
-                    transform: "translateX(-50%)",
-                    willChange: "transform,width,height",
-                  }}
-                >
-                  {/* Active (center) */}
+            slidesPerView="auto"
+            centeredSlides
+            loop
+            speed={500}
+            spaceBetween={0}
+            watchSlidesProgress
+            slideToClickedSlide
+            className="tm-swiper !overflow-visible"
+            style={{ paddingBottom: 10 }}
+          >
+            {items.map((slide, idx) => (
+              <SwiperSlide
+                key={`${slide.id}-${idx}`}
+                style={{ width: SLOT, height: 400 }}
+              >
+                <div className="relative h-full w-full">
                   <div
-                    data-inner="active"
-                    className="absolute inset-0 rounded-[20px] transition-opacity"
-                    style={{ opacity: 0 }}
+                    data-card
+                    className="absolute left-1/2 top-0 overflow-hidden"
+                    style={{
+                      width: 217,
+                      height: 280,
+                      transform: "translateX(-50%)",
+                      willChange: "transform,width,height",
+                    }}
                   >
-                    <Image
-                      src={slide.image}
-                      alt={slide.title}
-                      fill
-                      className="object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                    <div className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm ring-1 ring-white/40">
-                      <ArrowUpRight size={18} />
+                    {/* Active (center) */}
+                    <div
+                      data-inner="active"
+                      className="absolute inset-0 rounded-[20px] transition-opacity"
+                      style={{ opacity: 0 }}
+                    >
+                      <Image
+                        src={slide.image}
+                        alt={slide.title}
+                        fill
+                        className="object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                      <div className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm ring-1 ring-white/40">
+                        <ArrowUpRight size={18} />
+                      </div>
+                      <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+                        <p className="text-[11px] tracking-[0.16em] uppercase text-white/70">
+                          {slide.step}
+                        </p>
+                        <h3 className="mt-2 font-serif text-[30px] leading-[1.1]">
+                          {slide.title}
+                        </h3>
+                        <p className="mt-3 text-[13px] leading-6 text-white/80">
+                          {slide.description}
+                        </p>
+                      </div>
                     </div>
-                    <div className="absolute inset-x-0 bottom-0 p-6 text-white">
-                      <p className="text-[11px] tracking-[0.16em] uppercase text-white/70">
-                        {slide.step}
-                      </p>
-                      <h3 className="mt-2 font-serif text-[30px] leading-[1.1]">
-                        {slide.title}
-                      </h3>
-                      <p className="mt-3 text-[13px] leading-6 text-white/80">
-                        {slide.description}
-                      </p>
-                    </div>
-                  </div>
 
                     {/* Side */}
                     <div
