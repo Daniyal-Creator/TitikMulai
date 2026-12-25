@@ -1,6 +1,5 @@
 import { Target, SlidersHorizontal, ShieldCheck, Send } from "lucide-react";
 import { whyPoints } from "@/src/data/landing";
-import TravelImage from "/public/pemandangan.jpg";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 import { CountUp } from "@/components/CountUp";
 import { ParallaxImage } from "@/components/ParallaxImage";
@@ -94,13 +93,13 @@ export function TravelSection() {
         </Stagger>
       </div>
 
-      {/* <ParallaxImage
-        src={TravelImage}
+      <ParallaxImage
+        src="/images/wide.svg"
         alt="Ilustrasi peta dan area Kota Bogor"
         containerClassName="relative mt-0 h-[260px] sm:h-[340px] md:h-[420px] overflow-hidden"
         className="object-cover object-center"
         overlayClassName="absolute inset-0 bg-gradient-to-b from-blue-end/30 via-transparent to-blue-end/10"
-      /> */}
+      />
     </section>
   );
 }

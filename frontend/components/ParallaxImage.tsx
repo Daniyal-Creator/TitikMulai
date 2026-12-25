@@ -1,6 +1,6 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import { useRef } from "react";
 import {
   motion,
@@ -10,7 +10,7 @@ import {
 } from "motion/react";
 
 type Props = {
-  src: string | StaticImageData;
+  src: string;
   alt: string;
   className?: string;
   containerClassName: string;

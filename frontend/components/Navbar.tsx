@@ -49,12 +49,15 @@ export function Navbar() {
         </nav>
 
         <div className="hidden md:flex">
-          <a
-            href="#beranda"
-            className="rounded-full bg-white px-6 py-2.5 text-sm font-medium text-black transition duration-200 hover:bg-cream active:scale-[0.98]"
-          >
-            Coba Analisis
-          </a>
+          <div className="flex items-center rounded-full bg-black p-1.5 pl-5">
+            <span className="mr-4 text-sm text-white/70">Kota Bogor</span>
+            <a
+              href="#beranda"
+              className="rounded-full bg-white px-6 py-2.5 text-sm font-medium text-black transition duration-200 hover:bg-cream active:scale-[0.98]"
+            >
+              Coba Analisis
+            </a>
+          </div>
         </div>
 
         <button

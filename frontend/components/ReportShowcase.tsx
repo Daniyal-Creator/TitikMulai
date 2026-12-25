@@ -45,7 +45,7 @@ export function ReportShowcase() {
             <div className="relative overflow-hidden rounded-[28px]">
               <div className="relative h-[520px] sm:h-[560px] md:h-[620px]">
                 <Image
-                  src={ReportImage}
+                  src="/images/hero.svg"
                   alt="Latar pratinjau laporan analisis lokasi"
                   fill
                   className="object-cover"
@@ -57,10 +57,7 @@ export function ReportShowcase() {
                 <div className="w-full max-w-[560px] rounded-[24px] bg-white p-5 shadow-lg sm:p-7">
                   <Swiper
                     onSwiper={(s) => (mainRef.current = s)}
-                    onSlideChange={(s) => {
-                      setActive(s.realIndex);
-                      chipsRef.current?.slideTo(s.realIndex);
-                    }}
+                    onSlideChange={(s) => setActive(s.realIndex)}
                     slidesPerView={1}
                     loop
                     speed={450}
