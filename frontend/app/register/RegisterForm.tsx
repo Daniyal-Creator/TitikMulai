@@ -34,7 +34,10 @@ function validatePassword(value: string): string | undefined {
   return undefined;
 }
 
-function validateConfirmPassword(value: string, password: string): string | undefined {
+function validateConfirmPassword(
+  value: string,
+  password: string,
+): string | undefined {
   if (!value.trim()) return "Konfirmasi kata sandi wajib diisi.";
   if (value !== password) return "Konfirmasi kata sandi tidak sama.";
   return undefined;
@@ -91,7 +94,8 @@ export function RegisterForm() {
             value={name}
             onChange={(e) => {
               setName(e.target.value);
-              if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+              if (errors.name)
+                setErrors((prev) => ({ ...prev, name: undefined }));
             }}
             aria-invalid={errors.name ? "true" : "false"}
             aria-describedby={errors.name ? "name-error" : undefined}
@@ -99,7 +103,11 @@ export function RegisterForm() {
           />
         </div>
         {errors.name ? (
-          <p id="name-error" role="alert" className="mt-2 text-[13px] leading-5 text-[#C45C4C]">
+          <p
+            id="name-error"
+            role="alert"
+            className="mt-2 text-[13px] leading-5 text-[#C45C4C]"
+          >
             {errors.name}
           </p>
         ) : null}
@@ -124,7 +132,8 @@ export function RegisterForm() {
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
-              if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+              if (errors.email)
+                setErrors((prev) => ({ ...prev, email: undefined }));
             }}
             aria-invalid={errors.email ? "true" : "false"}
             aria-describedby={errors.email ? "email-error" : undefined}
@@ -132,7 +141,11 @@ export function RegisterForm() {
           />
         </div>
         {errors.email ? (
-          <p id="email-error" role="alert" className="mt-2 text-[13px] leading-5 text-[#C45C4C]">
+          <p
+            id="email-error"
+            role="alert"
+            className="mt-2 text-[13px] leading-5 text-[#C45C4C]"
+          >
             {errors.email}
           </p>
         ) : null}
@@ -156,7 +169,8 @@ export function RegisterForm() {
             value={password}
             onChange={(e) => {
               setPassword(e.target.value);
-              if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }));
+              if (errors.password)
+                setErrors((prev) => ({ ...prev, password: undefined }));
             }}
             aria-invalid={errors.password ? "true" : "false"}
             aria-describedby={errors.password ? "password-error" : undefined}
@@ -166,7 +180,9 @@ export function RegisterForm() {
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             className="absolute right-0 top-1/2 -translate-y-1/2 rounded p-1 text-muted transition-colors hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
-            aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+            aria-label={
+              showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
+            }
             aria-pressed={showPassword}
           >
             {showPassword ? (
@@ -177,7 +193,11 @@ export function RegisterForm() {
           </button>
         </div>
         {errors.password ? (
-          <p id="password-error" role="alert" className="mt-2 text-[13px] leading-5 text-[#C45C4C]">
+          <p
+            id="password-error"
+            role="alert"
+            className="mt-2 text-[13px] leading-5 text-[#C45C4C]"
+          >
             {errors.password}
           </p>
         ) : null}
@@ -205,7 +225,9 @@ export function RegisterForm() {
                 setErrors((prev) => ({ ...prev, confirmPassword: undefined }));
             }}
             aria-invalid={errors.confirmPassword ? "true" : "false"}
-            aria-describedby={errors.confirmPassword ? "confirm-password-error" : undefined}
+            aria-describedby={
+              errors.confirmPassword ? "confirm-password-error" : undefined
+            }
             className="w-full border-0 border-b border-black/15 bg-transparent py-3 pl-8 pr-10 text-[15px] text-black placeholder:text-muted/70 outline-none transition-colors focus:border-black focus-visible:shadow-[0_1px_0_0_#010101]"
           />
           <button
@@ -213,7 +235,9 @@ export function RegisterForm() {
             onClick={() => setShowConfirmPassword((v) => !v)}
             className="absolute right-0 top-1/2 -translate-y-1/2 rounded p-1 text-muted transition-colors hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
             aria-label={
-              showConfirmPassword ? "Sembunyikan konfirmasi kata sandi" : "Tampilkan konfirmasi kata sandi"
+              showConfirmPassword
+                ? "Sembunyikan konfirmasi kata sandi"
+                : "Tampilkan konfirmasi kata sandi"
             }
             aria-pressed={showConfirmPassword}
           >

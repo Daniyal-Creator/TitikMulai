@@ -28,12 +28,7 @@ export type TitikKoordinat = {
 };
 
 export type FaktorKunci =
-  | "aktivitas"
-  | "kompetitor"
-  | "penduduk"
-  | "daya_beli"
-  | "akses"
-  | "magnet";
+  "aktivitas" | "kompetitor" | "penduduk" | "daya_beli" | "akses" | "magnet";
 
 export type FaktorSkor = {
   kunci: FaktorKunci;

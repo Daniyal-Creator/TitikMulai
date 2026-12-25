@@ -29,7 +29,12 @@ const menu = [
     href: "/dashboard",
     icon: PlusCircle,
   },
-  { key: "laporan", label: "Laporan", href: "/dashboard/laporan", icon: FileText },
+  {
+    key: "laporan",
+    label: "Laporan",
+    href: "/dashboard/laporan",
+    icon: FileText,
+  },
 ] as const;
 
 export function SidebarAnalisis({
@@ -124,7 +129,9 @@ export function SidebarAnalisis({
                 </span>
                 {!collapsed && (
                   <span className="min-w-0">
-                    <span className="block truncate text-[#1A1A1A]">{s.nama}</span>
+                    <span className="block truncate text-[#1A1A1A]">
+                      {s.nama}
+                    </span>
                     <span className="block truncate text-[11px] text-[#8C8C88]">
                       {s.waktu} · Contoh
                     </span>

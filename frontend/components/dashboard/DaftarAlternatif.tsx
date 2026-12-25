@@ -12,12 +12,18 @@ type Props = {
 
 function badgeStatus(status: TitikAlternatif["statusLahan"]) {
   const map = {
-    layak: { label: "Layak", cls: "bg-[#EDF7F0] text-[#2E7D4F] border-[#D7EBDD]" },
+    layak: {
+      label: "Layak",
+      cls: "bg-[#EDF7F0] text-[#2E7D4F] border-[#D7EBDD]",
+    },
     bersyarat: {
       label: "Layak bersyarat",
       cls: "bg-[#FFF8E7] text-[#8A6508] border-[#F2E3A8]",
     },
-    tidak_layak: { label: "Tidak layak", cls: "bg-[#FDECEC] text-[#B54A3C] border-[#F2D2CF]" },
+    tidak_layak: {
+      label: "Tidak layak",
+      cls: "bg-[#FDECEC] text-[#B54A3C] border-[#F2D2CF]",
+    },
   } as const;
   return map[status];
 }
@@ -32,8 +38,12 @@ export function DaftarAlternatif({ items, visible }: Props) {
         <div className="flex items-center gap-2">
           <MapPin size={15} className="text-[#F5821F]" aria-hidden="true" />
           <div>
-            <p className="text-[13px] font-medium text-[#1A1A1A]">Titik Alternatif</p>
-            <p className="text-[11px] text-[#8C8C88]">3 saran di sekitar (contoh data)</p>
+            <p className="text-[13px] font-medium text-[#1A1A1A]">
+              Titik Alternatif
+            </p>
+            <p className="text-[11px] text-[#8C8C88]">
+              3 saran di sekitar (contoh data)
+            </p>
           </div>
         </div>
         <button
@@ -62,7 +72,10 @@ export function DaftarAlternatif({ items, visible }: Props) {
               {(items ?? []).map((item) => {
                 const badge = badgeStatus(item.statusLahan);
                 return (
-                  <tr key={item.id} className="border-t border-[#F0F0EE] align-top">
+                  <tr
+                    key={item.id}
+                    className="border-t border-[#F0F0EE] align-top"
+                  >
                     <td className="px-4 py-3 text-[#1A1A1A]">
                       <div className="font-medium">{item.nama}</div>
                       <div className="mt-0.5 text-[11px] text-[#8C8C88]">
@@ -70,8 +83,12 @@ export function DaftarAlternatif({ items, visible }: Props) {
                       </div>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      <span className="font-medium text-[#1A1A1A]">{formatSkor(item.skor)}</span>
-                      <span className="ml-1 text-[#8C8C88]">· {item.label}</span>
+                      <span className="font-medium text-[#1A1A1A]">
+                        {formatSkor(item.skor)}
+                      </span>
+                      <span className="ml-1 text-[#8C8C88]">
+                        · {item.label}
+                      </span>
                     </td>
                     <td className="px-4 py-3 text-[#5C5C59]">{item.alasan}</td>
                     <td className="px-4 py-3">

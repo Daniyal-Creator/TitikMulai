@@ -10,13 +10,20 @@ type StatCardsProps = {
 export function StatCards({ sesi, visible }: StatCardsProps) {
   if (!visible) return null;
 
-  const kompetitor = sesi.faktor?.find((f) => f.kunci === "kompetitor")?.nilaiMentah;
-  const populasiSiang = sesi.faktor?.find((f) => f.kunci === "aktivitas")?.nilaiMentah;
+  const kompetitor = sesi.faktor?.find(
+    (f) => f.kunci === "kompetitor",
+  )?.nilaiMentah;
+  const populasiSiang = sesi.faktor?.find(
+    (f) => f.kunci === "aktivitas",
+  )?.nilaiMentah;
 
   const cards = [
     {
       label: "Skor Kecocokan",
-      value: sesi.skor != null ? `${formatSkor(sesi.skor)} · ${sesi.labelSkor ?? ""}` : "-",
+      value:
+        sesi.skor != null
+          ? `${formatSkor(sesi.skor)} · ${sesi.labelSkor ?? ""}`
+          : "-",
       sub: "Contoh data",
       icon: BarChart3,
       iconBg: "bg-[#4CAF7A]",
@@ -40,7 +47,8 @@ export function StatCards({ sesi, visible }: StatCardsProps) {
     },
     {
       label: "Populasi Siang",
-      value: populasiSiang != null ? `${formatAngka(populasiSiang)} orang` : "-",
+      value:
+        populasiSiang != null ? `${formatAngka(populasiSiang)} orang` : "-",
       sub: "Estimasi (contoh)",
       icon: Users,
       iconBg: "bg-[#E07A9A]",

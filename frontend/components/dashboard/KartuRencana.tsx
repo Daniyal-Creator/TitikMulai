@@ -22,7 +22,9 @@ export function KartuRencana({ rencana, onJalankan }: Props) {
           <p className="text-[11px] font-medium tracking-[0.06em] text-[#8C8C88] uppercase">
             Persetujuan Rencana
           </p>
-          <h3 className="mt-1 text-[14px] font-semibold text-[#1A1A1A]">Rencana analisis</h3>
+          <h3 className="mt-1 text-[14px] font-semibold text-[#1A1A1A]">
+            Rencana analisis
+          </h3>
         </div>
         <span className="rounded-full bg-[#FFF3E8] px-2 py-1 text-[10px] font-medium text-[#C96A1A]">
           Menunggu keputusan
@@ -42,7 +44,8 @@ export function KartuRencana({ rencana, onJalankan }: Props) {
               <li key={p.kunci} className="flex gap-2">
                 <span className="mt-0.5 text-[#F5821F]">•</span>
                 <span>
-                  <span className="font-medium text-[#1A1A1A]">{p.kunci}</span> {p.dari}% → {p.ke}% — {p.alasan}
+                  <span className="font-medium text-[#1A1A1A]">{p.kunci}</span>{" "}
+                  {p.dari}% → {p.ke}% — {p.alasan}
                 </span>
               </li>
             ))}
@@ -63,7 +66,9 @@ export function KartuRencana({ rencana, onJalankan }: Props) {
                 onChange={(e) => setRadius(Number(e.target.value))}
                 className="w-full accent-[#F5821F]"
               />
-              <span className="w-16 text-right font-medium text-[#1A1A1A]">{radius} m</span>
+              <span className="w-16 text-right font-medium text-[#1A1A1A]">
+                {radius} m
+              </span>
             </label>
           ) : (
             <p className="font-medium text-[#1A1A1A]">{radius} m</p>
@@ -81,7 +86,11 @@ export function KartuRencana({ rencana, onJalankan }: Props) {
           onClick={() => onJalankan(current)}
           className="inline-flex items-center gap-2 rounded-full bg-[#F5821F] px-4 py-2.5 text-[13px] font-medium text-white transition hover:bg-[#E47518] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
         >
-          {editing ? <Check size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+          {editing ? (
+            <Check size={14} aria-hidden="true" />
+          ) : (
+            <Play size={14} aria-hidden="true" />
+          )}
           {editing ? "Simpan & Jalankan" : "Jalankan"}
         </button>
         <button

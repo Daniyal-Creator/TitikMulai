@@ -68,11 +68,17 @@ export function TopBarAnalisis({
                 }}
                 className="flex w-full items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[13px] text-[#1A1A1A] hover:bg-[#F7F7F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
               >
-                <Search size={14} className="text-[#8C8C88]" aria-hidden="true" />
+                <Search
+                  size={14}
+                  className="text-[#8C8C88]"
+                  aria-hidden="true"
+                />
                 <span className="truncate">{p.nama}</span>
               </button>
             ))}
-            <p className="px-3 py-1.5 text-[11px] text-[#8C8C88]">Contoh data tempat</p>
+            <p className="px-3 py-1.5 text-[11px] text-[#8C8C88]">
+              Contoh data tempat
+            </p>
           </div>
         )}
       </div>
@@ -83,7 +89,9 @@ export function TopBarAnalisis({
         disabled={!canDownload}
         className="inline-flex h-10 flex-none items-center gap-2 rounded-[10px] border border-[#ECECEA] bg-white px-4 text-[13px] font-medium text-[#1A1A1A] transition hover:bg-[#F7F7F6] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
         aria-disabled={!canDownload}
-        title={canDownload ? "Unduh laporan" : "Tersedia setelah persetujuan aksi"}
+        title={
+          canDownload ? "Unduh laporan" : "Tersedia setelah persetujuan aksi"
+        }
       >
         <Download size={15} aria-hidden="true" />
         <span className="hidden sm:inline">Unduh laporan</span>

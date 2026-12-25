@@ -10,7 +10,13 @@ type Props = {
   onPindah: () => void;
 };
 
-export function DialogTitikDitolak({ open, namaTitik, alasan, onClose, onPindah }: Props) {
+export function DialogTitikDitolak({
+  open,
+  namaTitik,
+  alasan,
+  onClose,
+  onPindah,
+}: Props) {
   if (!open) return null;
   return (
     <div
@@ -26,8 +32,12 @@ export function DialogTitikDitolak({ open, namaTitik, alasan, onClose, onPindah 
               <AlertTriangle size={18} aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-[15px] font-semibold text-[#1A1A1A]">Titik tidak bisa dianalisis</h2>
-              <p className="mt-1 text-[12px] text-[#8C8C88]">{namaTitik} · Contoh data</p>
+              <h2 className="text-[15px] font-semibold text-[#1A1A1A]">
+                Titik tidak bisa dianalisis
+              </h2>
+              <p className="mt-1 text-[12px] text-[#8C8C88]">
+                {namaTitik} · Contoh data
+              </p>
             </div>
           </div>
           <button

@@ -20,7 +20,9 @@ export function KartuAksi({ onKirim, onBatal, statusKirim = "idle" }: Props) {
           <p className="text-[11px] font-medium tracking-[0.06em] text-[#8C8C88] uppercase">
             Persetujuan Aksi
           </p>
-          <h3 className="mt-1 text-[14px] font-semibold text-[#1A1A1A]">Kirim Laporan Lokasi</h3>
+          <h3 className="mt-1 text-[14px] font-semibold text-[#1A1A1A]">
+            Kirim Laporan Lokasi
+          </h3>
         </div>
         <span className="rounded-full bg-[#FFF3E8] px-2 py-1 text-[10px] font-medium text-[#C96A1A]">
           Butuh persetujuan
@@ -28,12 +30,15 @@ export function KartuAksi({ onKirim, onBatal, statusKirim = "idle" }: Props) {
       </div>
 
       <p className="mt-2 text-[12px] leading-5 text-[#5C5C59]">
-        Pratinjau pesan (contoh). Tidak ada pesan yang dikirim sebelum kamu menekan <span className="font-medium text-[#1A1A1A]">Kirim</span>.
+        Pratinjau pesan (contoh). Tidak ada pesan yang dikirim sebelum kamu
+        menekan <span className="font-medium text-[#1A1A1A]">Kirim</span>.
       </p>
 
       <div className="mt-3 space-y-3">
         <label className="block">
-          <span className="mb-1 block text-[12px] text-[#8C8C88]">Nama penerima</span>
+          <span className="mb-1 block text-[12px] text-[#8C8C88]">
+            Nama penerima
+          </span>
           <input
             value={nama}
             onChange={(e) => setNama(e.target.value)}
@@ -42,7 +47,9 @@ export function KartuAksi({ onKirim, onBatal, statusKirim = "idle" }: Props) {
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-[12px] text-[#8C8C88]">Nomor WhatsApp</span>
+          <span className="mb-1 block text-[12px] text-[#8C8C88]">
+            Nomor WhatsApp
+          </span>
           <input
             value={nomor}
             onChange={(e) => setNomor(e.target.value)}
@@ -56,14 +63,15 @@ export function KartuAksi({ onKirim, onBatal, statusKirim = "idle" }: Props) {
       <div className="mt-3 rounded-[10px] bg-[#F7F7F6] p-3 text-[12px] leading-5 text-[#5C5C59]">
         <p className="font-medium text-[#1A1A1A]">Pratinjau</p>
         <p className="mt-1">
-          Halo {nama || "[nama]"}, ini Laporan Lokasi TitikMulai (contoh). Skor 62/100 (Cocok) untuk coffee shop.
-          Tautan laporan: [contoh]
+          Halo {nama || "[nama]"}, ini Laporan Lokasi TitikMulai (contoh). Skor
+          62/100 (Cocok) untuk coffee shop. Tautan laporan: [contoh]
         </p>
       </div>
 
       {statusKirim === "selesai" ? (
         <p className="mt-3 rounded-[10px] bg-[#EDF7F0] px-3 py-2 text-[12px] text-[#2E7D4F]">
-          Status contoh: pesan terkirim (simulasi UI, tidak ada pengiriman nyata).
+          Status contoh: pesan terkirim (simulasi UI, tidak ada pengiriman
+          nyata).
         </p>
       ) : (
         <div className="mt-4 flex items-center gap-2">

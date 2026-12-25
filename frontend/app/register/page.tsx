@@ -56,7 +56,10 @@ export default function RegisterPage() {
         </main>
 
         <footer className="relative z-10 px-5 pb-6 text-center text-[12px] text-muted/70 sm:px-8">
-          <p>© {new Date().getFullYear()} TitikMulai. Analisis lokasi F&B di Kota Bogor.</p>
+          <p>
+            © {new Date().getFullYear()} TitikMulai. Analisis lokasi F&B di Kota
+            Bogor.
+          </p>
         </footer>
       </div>
     </div>

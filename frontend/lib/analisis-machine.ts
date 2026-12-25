@@ -1,5 +1,13 @@
-import { createHasilPesan, createRencanaPesan, contohTitikTidakLayak } from "./analisis-mock";
-import type { SesiAnalisis, StatusSesi, TitikKoordinat } from "./analisis-types";
+import {
+  createHasilPesan,
+  createRencanaPesan,
+  contohTitikTidakLayak,
+} from "./analisis-mock";
+import type {
+  SesiAnalisis,
+  StatusSesi,
+  TitikKoordinat,
+} from "./analisis-types";
 
 export function labelStatus(status: StatusSesi): string {
   const map: Record<StatusSesi, string> = {
@@ -17,7 +25,9 @@ export function labelStatus(status: StatusSesi): string {
   return map[status];
 }
 
-export function statusTone(status: StatusSesi): "netral" | "proses" | "siap" | "selesai" | "gagal" {
+export function statusTone(
+  status: StatusSesi,
+): "netral" | "proses" | "siap" | "selesai" | "gagal" {
   if (status === "gagal") return "gagal";
   if (status === "selesai") return "selesai";
   if (

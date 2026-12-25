@@ -13,8 +13,12 @@ export function PanelSkor({ faktor, visible }: PanelSkorProps) {
     <div className="w-full max-w-[420px] rounded-[14px] border border-[#ECECEA] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-[13px] font-medium text-[#1A1A1A]">Rincian 6 Faktor</p>
-          <p className="mt-0.5 text-[11px] text-[#8C8C88]">Kontribusi ke skor (contoh data)</p>
+          <p className="text-[13px] font-medium text-[#1A1A1A]">
+            Rincian 6 Faktor
+          </p>
+          <p className="mt-0.5 text-[11px] text-[#8C8C88]">
+            Kontribusi ke skor (contoh data)
+          </p>
         </div>
         <span className="inline-flex items-center gap-1 rounded-full bg-[#F7F7F6] px-2 py-1 text-[10px] text-[#8C8C88]">
           <Info size={11} aria-hidden="true" />
@@ -45,7 +49,9 @@ export function PanelSkor({ faktor, visible }: PanelSkorProps) {
                 style={{ width: `${Math.max(0, Math.min(100, f.persentil))}%` }}
               />
             </div>
-            <p className="mt-1 text-[10px] text-[#8C8C88]">Sumber: {f.sumber}</p>
+            <p className="mt-1 text-[10px] text-[#8C8C88]">
+              Sumber: {f.sumber}
+            </p>
           </div>
         ))}
       </div>

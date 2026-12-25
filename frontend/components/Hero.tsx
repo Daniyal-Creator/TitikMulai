@@ -12,7 +12,12 @@ import scatter3 from "/public/heroImages/minimartImage.jpg";
 import scatter4 from "/public/heroImages/umkmImage.jpg";
 
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import { heroContent } from "@/src/data/landing";
 
 const scatterCards = [
@@ -20,7 +25,8 @@ const scatterCards = [
     id: "tl",
     src: scatter1,
     alt: "Contoh area usaha",
-    className: "left-[-2%] top-[8%] h-[150px] w-[120px] sm:h-[190px] sm:w-[150px] lg:left-[1%] lg:top-[10%]",
+    className:
+      "left-[-2%] top-[8%] h-[150px] w-[120px] sm:h-[190px] sm:w-[150px] lg:left-[1%] lg:top-[10%]",
     start: { x: -70, y: -40, rotate: -10 },
     end: { x: 0, y: 0, rotate: -4 },
   },
@@ -28,7 +34,8 @@ const scatterCards = [
     id: "tr",
     src: scatter2,
     alt: "Contoh suasana lokasi",
-    className: "right-[-2%] top-[10%] h-[140px] w-[120px] sm:h-[180px] sm:w-[150px] lg:right-[1%] lg:top-[8%]",
+    className:
+      "right-[-2%] top-[10%] h-[140px] w-[120px] sm:h-[180px] sm:w-[150px] lg:right-[1%] lg:top-[8%]",
     start: { x: 70, y: -35, rotate: 10 },
     end: { x: 0, y: 0, rotate: 4 },
   },
@@ -36,7 +43,8 @@ const scatterCards = [
     id: "bl",
     src: scatter3,
     alt: "Contoh titik lokasi",
-    className: "bottom-[10%] left-[-1%] h-[130px] w-[120px] sm:h-[170px] sm:w-[150px] lg:bottom-[12%] lg:left-[2%]",
+    className:
+      "bottom-[10%] left-[-1%] h-[130px] w-[120px] sm:h-[170px] sm:w-[150px] lg:bottom-[12%] lg:left-[2%]",
     start: { x: -65, y: 55, rotate: -8 },
     end: { x: 0, y: 0, rotate: -3 },
   },
@@ -44,7 +52,8 @@ const scatterCards = [
     id: "br",
     src: scatter4,
     alt: "Contoh area sekitar",
-    className: "bottom-[8%] right-[-1%] h-[130px] w-[150px] sm:h-[170px] sm:w-[190px] lg:bottom-[10%] lg:right-[2%]",
+    className:
+      "bottom-[8%] right-[-1%] h-[130px] w-[150px] sm:h-[170px] sm:w-[190px] lg:bottom-[10%] lg:right-[2%]",
     start: { x: 65, y: 60, rotate: 8 },
     end: { x: 0, y: 0, rotate: 3 },
   },
@@ -59,8 +68,16 @@ function ScatterCard({
   progress: ReturnType<typeof useScroll>["scrollYProgress"];
   reduce: boolean;
 }) {
-  const x = useTransform(progress, [0, 0.45], [reduce ? 0 : card.start.x, card.end.x]);
-  const y = useTransform(progress, [0, 0.45], [reduce ? 0 : card.start.y, card.end.y]);
+  const x = useTransform(
+    progress,
+    [0, 0.45],
+    [reduce ? 0 : card.start.x, card.end.x],
+  );
+  const y = useTransform(
+    progress,
+    [0, 0.45],
+    [reduce ? 0 : card.start.y, card.end.y],
+  );
   const rotate = useTransform(
     progress,
     [0, 0.45],
@@ -74,7 +91,13 @@ function ScatterCard({
       className={`pointer-events-none absolute z-20 hidden overflow-hidden rounded-[16px] border-4 border-white bg-white shadow-[0_10px_30px_rgba(0,0,0,0.10)] md:block ${card.className}`}
       aria-hidden="true"
     >
-      <Image src={card.src} alt={card.alt} fill className="object-cover" sizes="200px" />
+      <Image
+        src={card.src}
+        alt={card.alt}
+        fill
+        className="object-cover"
+        sizes="200px"
+      />
     </motion.div>
   );
 }
@@ -94,15 +117,10 @@ function Badge() {
               d="M 100, 100 m -75, 0 a 75,75 0 1,1 150,0 a 75,75 0 1,1 -150,0"
             />
           </defs>
-          <text fontSize="22" letterSpacing="6" fill="#010101">
-          </text>
+          <text fontSize="22" letterSpacing="6" fill="#010101"></text>
         </svg>
         <span className="font-serif text-[22px] tracking-tight text-black sm:text-[26px]">
-          <Image
-            src={LogoBadge}
-            alt=""
-            fill
-          />
+          <Image src={LogoBadge} alt="" fill />
         </span>
       </div>
     </div>
@@ -132,11 +150,19 @@ export function Hero() {
           </p>
         </div>
 
-        <div ref={ref} className="relative mx-auto mt-12 max-w-[1240px] pb-28 sm:mt-16 sm:pb-32">
+        <div
+          ref={ref}
+          className="relative mx-auto mt-12 max-w-[1240px] pb-28 sm:mt-16 sm:pb-32"
+        >
           <Badge />
 
           {scatterCards.map((card) => (
-            <ScatterCard key={card.id} card={card} progress={scrollYProgress} reduce={reduce} />
+            <ScatterCard
+              key={card.id}
+              card={card}
+              progress={scrollYProgress}
+              reduce={reduce}
+            />
           ))}
 
           {/* Photo with concave top/bottom */}

@@ -14,7 +14,8 @@ type Props = {
 function hitungOmzet(asumsi: AsumsiOmzet, base: HasilOmzet): HasilOmzet {
   // Mock sederhana: skala omzet berdasarkan porsi siang dan belanja/orang.
   const faktor = (asumsi.porsiSiang / 0.3) * (asumsi.belanjaPerOrang / 120000);
-  const clamp = (n: number) => Math.max(5000000, Math.round(n / 100000) * 100000);
+  const clamp = (n: number) =>
+    Math.max(5000000, Math.round(n / 100000) * 100000);
   const moderat = clamp(base.moderat * faktor);
   const pesimis = clamp(moderat * 0.72);
   const optimis = clamp(moderat * 1.28);
@@ -36,7 +37,9 @@ export function KartuAsumsi({ asumsi, omzet, onSetujui }: Props) {
           <p className="text-[11px] font-medium tracking-[0.06em] text-[#8C8C88] uppercase">
             Persetujuan Asumsi
           </p>
-          <h3 className="mt-1 text-[14px] font-semibold text-[#1A1A1A]">Estimasi omzet</h3>
+          <h3 className="mt-1 text-[14px] font-semibold text-[#1A1A1A]">
+            Estimasi omzet
+          </h3>
         </div>
         <span className="rounded-full bg-[#FFF3E8] px-2 py-1 text-[10px] font-medium text-[#C96A1A]">
           Cek asumsi
@@ -49,9 +52,14 @@ export function KartuAsumsi({ asumsi, omzet, onSetujui }: Props) {
           { label: "Moderat", value: hasil.moderat },
           { label: "Optimis", value: hasil.optimis },
         ].map((item) => (
-          <div key={item.label} className="rounded-[10px] bg-[#F7F7F6] px-3 py-2">
+          <div
+            key={item.label}
+            className="rounded-[10px] bg-[#F7F7F6] px-3 py-2"
+          >
             <p className="text-[10px] text-[#8C8C88]">{item.label}</p>
-            <p className="mt-1 text-[12px] font-semibold text-[#1A1A1A]">{formatRupiah(item.value)}</p>
+            <p className="mt-1 text-[12px] font-semibold text-[#1A1A1A]">
+              {formatRupiah(item.value)}
+            </p>
           </div>
         ))}
       </div>
@@ -62,14 +70,22 @@ export function KartuAsumsi({ asumsi, omzet, onSetujui }: Props) {
       <div className="mt-4 space-y-3 text-[12px]">
         <div className="rounded-[10px] border border-[#ECECEA] p-3">
           <p className="text-[#8C8C88]">Daya tarik bawaan (dari modal)</p>
-          <p className="mt-1 font-medium text-[#1A1A1A] capitalize">{local.dayaTarik}</p>
-          <p className="mt-1 text-[11px] text-[#8C8C88]">Contoh: modal Rp150 juta → toko sedang.</p>
+          <p className="mt-1 font-medium text-[#1A1A1A] capitalize">
+            {local.dayaTarik}
+          </p>
+          <p className="mt-1 text-[11px] text-[#8C8C88]">
+            Contoh: modal Rp150 juta → toko sedang.
+          </p>
         </div>
 
         <label className="block">
           <div className="flex items-center justify-between">
-            <span className="text-[#5C5C59]">Porsi Populasi Siang jadi pembeli</span>
-            <span className="font-medium text-[#1A1A1A]">{Math.round(local.porsiSiang * 100)}%</span>
+            <span className="text-[#5C5C59]">
+              Porsi Populasi Siang jadi pembeli
+            </span>
+            <span className="font-medium text-[#1A1A1A]">
+              {Math.round(local.porsiSiang * 100)}%
+            </span>
           </div>
           <input
             type="range"
@@ -77,7 +93,12 @@ export function KartuAsumsi({ asumsi, omzet, onSetujui }: Props) {
             max={60}
             step={5}
             value={Math.round(local.porsiSiang * 100)}
-            onChange={(e) => setLocal((p) => ({ ...p, porsiSiang: Number(e.target.value) / 100 }))}
+            onChange={(e) =>
+              setLocal((p) => ({
+                ...p,
+                porsiSiang: Number(e.target.value) / 100,
+              }))
+            }
             className="mt-2 w-full accent-[#F5821F]"
           />
         </label>
@@ -85,7 +106,9 @@ export function KartuAsumsi({ asumsi, omzet, onSetujui }: Props) {
         <label className="block">
           <div className="flex items-center justify-between">
             <span className="text-[#5C5C59]">Belanja per orang/bulan</span>
-            <span className="font-medium text-[#1A1A1A]">{formatRupiah(local.belanjaPerOrang)}</span>
+            <span className="font-medium text-[#1A1A1A]">
+              {formatRupiah(local.belanjaPerOrang)}
+            </span>
           </div>
           <input
             type="range"
@@ -93,7 +116,12 @@ export function KartuAsumsi({ asumsi, omzet, onSetujui }: Props) {
             max={240000}
             step={10000}
             value={local.belanjaPerOrang}
-            onChange={(e) => setLocal((p) => ({ ...p, belanjaPerOrang: Number(e.target.value) }))}
+            onChange={(e) =>
+              setLocal((p) => ({
+                ...p,
+                belanjaPerOrang: Number(e.target.value),
+              }))
+            }
             className="mt-2 w-full accent-[#F5821F]"
           />
         </label>

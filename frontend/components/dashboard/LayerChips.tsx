@@ -29,7 +29,9 @@ export function LayerChips({ active, onToggle, onOpenMenu }: LayerChipsProps) {
       >
         <Menu size={16} aria-hidden="true" />
       </button>
-      <span className="mr-1 flex-none text-[12px] text-[#8C8C88]">Lapisan:</span>
+      <span className="mr-1 flex-none text-[12px] text-[#8C8C88]">
+        Lapisan:
+      </span>
       {LAYERS.map((layer) => {
         const isOn = active.has(layer.key);
         return (

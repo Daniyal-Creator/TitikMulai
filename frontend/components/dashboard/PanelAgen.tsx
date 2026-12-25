@@ -1,8 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Maximize2, Minimize2, MessageSquare } from "lucide-react";
-import type { AsumsiOmzet, HasilOmzet, RencanaAgen, SesiAnalisis } from "@/lib/analisis-types";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Maximize2,
+  Minimize2,
+  MessageSquare,
+} from "lucide-react";
+import type {
+  AsumsiOmzet,
+  HasilOmzet,
+  RencanaAgen,
+  SesiAnalisis,
+} from "@/lib/analisis-types";
 import { labelStatus, statusTone } from "@/lib/analisis-machine";
 import { CONTOH_BRIEF } from "@/lib/analisis-mock";
 import { FormBrief } from "./FormBrief";
@@ -37,8 +50,13 @@ function statusBadge(status: SesiAnalisis["status"]) {
             ? "bg-[#EEF5FA] text-[#457CA4] border-[#D7E6F1]"
             : "bg-[#F7F7F6] text-[#6B6B68] border-[#ECECEA]";
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-medium ${cls}`}>
-      <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-medium ${cls}`}
+    >
+      <span
+        className="h-1.5 w-1.5 rounded-full bg-current"
+        aria-hidden="true"
+      />
       {labelStatus(status)}
     </span>
   );
@@ -71,8 +89,12 @@ export function PanelAgen({
               <MessageSquare size={16} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="text-[13px] font-medium text-[#1A1A1A]">Panel agen</p>
-              <p className="truncate text-[11px] text-[#8C8C88]">{labelStatus(sesi.status)} · Ketuk untuk buka</p>
+              <p className="text-[13px] font-medium text-[#1A1A1A]">
+                Panel agen
+              </p>
+              <p className="truncate text-[11px] text-[#8C8C88]">
+                {labelStatus(sesi.status)} · Ketuk untuk buka
+              </p>
             </div>
           </div>
           <button
@@ -97,7 +119,10 @@ export function PanelAgen({
           >
             Panel agen
           </span>
-          <span className="mt-1 h-2 w-2 rounded-full bg-[#C96A1A]" aria-label="Status aktif" />
+          <span
+            className="mt-1 h-2 w-2 rounded-full bg-[#C96A1A]"
+            aria-label="Status aktif"
+          />
         </div>
       </aside>
     );
@@ -113,7 +138,9 @@ export function PanelAgen({
     >
       <div className="flex h-14 items-center justify-between gap-3 border-b border-[#ECECEA] px-4">
         <div className="min-w-0">
-          <p className="truncate text-[14px] font-semibold text-[#1A1A1A]">{sesi.nama}</p>
+          <p className="truncate text-[14px] font-semibold text-[#1A1A1A]">
+            {sesi.nama}
+          </p>
           <div className="mt-1">{statusBadge(sesi.status)}</div>
         </div>
         <div className="flex items-center gap-1">
@@ -142,11 +169,16 @@ export function PanelAgen({
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
         {sesi.pesan.length === 0 && sesi.status === "belum_ada" && (
           <div className="rounded-[14px] border border-dashed border-[#DCDCD9] bg-[#FAFAF9] p-4">
-            <p className="text-[13px] font-medium text-[#1A1A1A]">Mulai analisis</p>
-            <p className="mt-2 text-[12px] leading-6 text-[#5C5C59]">
-              Pilih titik di peta, lalu kirim brief usaha. Agen akan menyusun rencana dan menunggu persetujuanmu sebelum analisis berjalan.
+            <p className="text-[13px] font-medium text-[#1A1A1A]">
+              Mulai analisis
             </p>
-            <p className="mt-2 text-[11px] text-[#8C8C88]">Semua fitur bisa dipakai tanpa masuk. Contoh data.</p>
+            <p className="mt-2 text-[12px] leading-6 text-[#5C5C59]">
+              Pilih titik di peta, lalu kirim brief usaha. Agen akan menyusun
+              rencana dan menunggu persetujuanmu sebelum analisis berjalan.
+            </p>
+            <p className="mt-2 text-[11px] text-[#8C8C88]">
+              Semua fitur bisa dipakai tanpa masuk. Contoh data.
+            </p>
           </div>
         )}
 
@@ -154,11 +186,14 @@ export function PanelAgen({
           {sesi.pesan.map((pesan) => {
             if (pesan.peran === "pengguna") {
               const long = pesan.isi.length > 90;
-              const text = !expanded && long ? `${pesan.isi.slice(0, 90)}...` : pesan.isi;
+              const text =
+                !expanded && long ? `${pesan.isi.slice(0, 90)}...` : pesan.isi;
               return (
                 <div key={pesan.id} className="flex justify-end">
                   <div className="max-w-[88%] rounded-[16px] rounded-br-[6px] bg-[#F7F7F6] px-4 py-3">
-                    <p className="text-[13px] leading-6 text-[#1A1A1A]">{text}</p>
+                    <p className="text-[13px] leading-6 text-[#1A1A1A]">
+                      {text}
+                    </p>
                     {long && (
                       <button
                         type="button"
@@ -168,7 +203,9 @@ export function PanelAgen({
                         {expanded ? "Sembunyikan" : "Selengkapnya"}
                       </button>
                     )}
-                    <p className="mt-2 text-[10px] text-[#8C8C88]">{pesan.waktu}</p>
+                    <p className="mt-2 text-[10px] text-[#8C8C88]">
+                      {pesan.waktu}
+                    </p>
                   </div>
                 </div>
               );
@@ -179,7 +216,9 @@ export function PanelAgen({
                 <p className="text-[10px] font-medium tracking-[0.06em] text-[#8C8C88] uppercase">
                   {pesan.judul ?? "Agen"}
                 </p>
-                <p className="mt-2 text-[13px] leading-6 text-[#5C5C59]">{pesan.isi}</p>
+                <p className="mt-2 text-[13px] leading-6 text-[#5C5C59]">
+                  {pesan.isi}
+                </p>
                 <p className="mt-2 text-[10px] text-[#8C8C88]">{pesan.waktu}</p>
               </div>
             );
@@ -191,7 +230,9 @@ export function PanelAgen({
 
           {sesi.status === "menganalisis" && (
             <div className="rounded-[14px] border border-[#D7E6F1] bg-[#F7FAFC] px-4 py-3">
-              <p className="text-[13px] font-medium text-[#1A1A1A]">Analisis sedang berjalan</p>
+              <p className="text-[13px] font-medium text-[#1A1A1A]">
+                Analisis sedang berjalan
+              </p>
               <p className="mt-1 text-[12px] leading-5 text-[#5C5C59]">
                 Agen memanggil tool sesuai rencana. Lihat log di area peta.
               </p>
@@ -199,20 +240,36 @@ export function PanelAgen({
           )}
 
           {sesi.status === "menunggu_asumsi" && sesi.asumsi && sesi.omzet && (
-            <KartuAsumsi asumsi={sesi.asumsi} omzet={sesi.omzet} onSetujui={onSetujuiAsumsi} />
+            <KartuAsumsi
+              asumsi={sesi.asumsi}
+              omzet={sesi.omzet}
+              onSetujui={onSetujuiAsumsi}
+            />
           )}
 
-          {(sesi.status === "menunggu_aksi" || sesi.status === "mengirim" || sesi.status === "selesai") && (
+          {(sesi.status === "menunggu_aksi" ||
+            sesi.status === "mengirim" ||
+            sesi.status === "selesai") && (
             <KartuAksi
               onKirim={onKirim}
               onBatal={onBatalAksi}
-              statusKirim={sesi.status === "selesai" ? "selesai" : sesi.status === "mengirim" ? "mengirim" : "idle"}
+              statusKirim={
+                sesi.status === "selesai"
+                  ? "selesai"
+                  : sesi.status === "mengirim"
+                    ? "mengirim"
+                    : "idle"
+              }
             />
           )}
         </div>
       </div>
 
-      <FormBrief onSubmit={onSubmitBrief} disabled={!canSubmitBrief} contoh={CONTOH_BRIEF} />
+      <FormBrief
+        onSubmit={onSubmitBrief}
+        disabled={!canSubmitBrief}
+        contoh={CONTOH_BRIEF}
+      />
     </aside>
   );
 }

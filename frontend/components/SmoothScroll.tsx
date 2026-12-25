@@ -12,9 +12,19 @@ function AnchorScroll() {
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      )
+        return;
       const target = e.target as HTMLElement | null;
-      const anchor = target?.closest?.("a[href^='#'], a[href^='/#']") as HTMLAnchorElement | null;
+      const anchor = target?.closest?.(
+        "a[href^='#'], a[href^='/#']",
+      ) as HTMLAnchorElement | null;
       if (!anchor) return;
 
       const url = new URL(anchor.href, window.location.href);

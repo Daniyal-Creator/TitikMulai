@@ -3,10 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import { MapPinOff } from "lucide-react";
-import type { LayerPeta, SesiAnalisis, TitikKoordinat } from "@/lib/analisis-types";
+import type {
+  LayerPeta,
+  SesiAnalisis,
+  TitikKoordinat,
+} from "@/lib/analisis-types";
 
 // Pakai worker URL absolut agar stabil di Next/Turbopack.
-const mlVersion = (maplibregl as unknown as { version?: string }).version ?? "6.23.1";
+const mlVersion =
+  (maplibregl as unknown as { version?: string }).version ?? "6.23.1";
 maplibregl.setWorkerUrl(
   `https://unpkg.com/maplibre-gl@${mlVersion}/dist/maplibre-gl-worker.mjs`,
 );
@@ -172,7 +177,10 @@ export function PetaUtama({ sesi, activeLayers, onPickPoint }: PetaUtamaProps) {
         attributionControl: {},
       });
 
-      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+      map.addControl(
+        new maplibregl.NavigationControl({ showCompass: false }),
+        "top-right",
+      );
       map.on("load", () => {
         setReady(true);
         // layers sumber contoh
@@ -232,7 +240,10 @@ export function PetaUtama({ sesi, activeLayers, onPickPoint }: PetaUtamaProps) {
             features: [
               {
                 type: "Feature",
-                properties: { status: "tidak_layak", nama: "Badan air (Contoh)" },
+                properties: {
+                  status: "tidak_layak",
+                  nama: "Badan air (Contoh)",
+                },
                 geometry: {
                   type: "Polygon",
                   coordinates: [
@@ -248,7 +259,10 @@ export function PetaUtama({ sesi, activeLayers, onPickPoint }: PetaUtamaProps) {
               },
               {
                 type: "Feature",
-                properties: { status: "bersyarat", nama: "Area bersyarat (Contoh)" },
+                properties: {
+                  status: "bersyarat",
+                  nama: "Area bersyarat (Contoh)",
+                },
                 geometry: {
                   type: "Polygon",
                   coordinates: [
@@ -418,7 +432,11 @@ export function PetaUtama({ sesi, activeLayers, onPickPoint }: PetaUtamaProps) {
       });
 
       map.on("click", (e: maplibregl.MapMouseEvent) => {
-        onPickPoint({ lat: e.lngLat.lat, lon: e.lngLat.lng, nama: "Titik dipilih di peta" });
+        onPickPoint({
+          lat: e.lngLat.lat,
+          lon: e.lngLat.lng,
+          nama: "Titik dipilih di peta",
+        });
       });
 
       mapRef.current = map;
@@ -445,18 +463,32 @@ export function PetaUtama({ sesi, activeLayers, onPickPoint }: PetaUtamaProps) {
     markersRef.current = [];
 
     if (sesi.titik) {
-      const main = new maplibregl.Marker({ element: markerEl("main"), anchor: "center" })
+      const main = new maplibregl.Marker({
+        element: markerEl("main"),
+        anchor: "center",
+      })
         .setLngLat([sesi.titik.lon, sesi.titik.lat])
         .addTo(map);
       markersRef.current.push(main);
-      map.easeTo({ center: [sesi.titik.lon, sesi.titik.lat], zoom: Math.max(map.getZoom(), 14), duration: 600 });
+      map.easeTo({
+        center: [sesi.titik.lon, sesi.titik.lat],
+        zoom: Math.max(map.getZoom(), 14),
+        duration: 600,
+      });
     }
 
     if (activeLayers.has("titik_alternatif") && sesi.alternatif) {
       for (const alt of sesi.alternatif) {
-        const m = new maplibregl.Marker({ element: markerEl("alt"), anchor: "center" })
+        const m = new maplibregl.Marker({
+          element: markerEl("alt"),
+          anchor: "center",
+        })
           .setLngLat([alt.lon, alt.lat])
-          .setPopup(new maplibregl.Popup({ offset: 10 }).setText(`${alt.nama} — ${alt.skor}/100`))
+          .setPopup(
+            new maplibregl.Popup({ offset: 10 }).setText(
+              `${alt.nama} — ${alt.skor}/100`,
+            ),
+          )
           .addTo(map);
         markersRef.current.push(m);
       }
@@ -468,7 +500,8 @@ export function PetaUtama({ sesi, activeLayers, onPickPoint }: PetaUtamaProps) {
     const map = mapRef.current;
     if (!map || !ready) return;
     const setVis = (id: string, on: boolean) => {
-      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+      if (map.getLayer(id))
+        map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
     };
     setVis("layer-kompetitor", activeLayers.has("kompetitor"));
     setVis("layer-aktivitas", activeLayers.has("pusat_aktivitas"));
@@ -481,8 +514,14 @@ export function PetaUtama({ sesi, activeLayers, onPickPoint }: PetaUtamaProps) {
     return (
       <div className="flex h-full min-h-[420px] items-center justify-center bg-[#F0EFEB] p-8">
         <div className="max-w-sm rounded-[16px] border border-[#ECECEA] bg-white p-6 text-center shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
-          <MapPinOff size={28} className="mx-auto text-[#8C8C88]" aria-hidden="true" />
-          <p className="mt-3 text-[14px] font-medium text-[#1A1A1A]">Peta tidak tersedia</p>
+          <MapPinOff
+            size={28}
+            className="mx-auto text-[#8C8C88]"
+            aria-hidden="true"
+          />
+          <p className="mt-3 text-[14px] font-medium text-[#1A1A1A]">
+            Peta tidak tersedia
+          </p>
           <p className="mt-2 text-[13px] leading-6 text-[#8C8C88]">
             {error} Kamu masih bisa melihat panel hasil dan log analisis.
           </p>
@@ -498,22 +537,34 @@ export function PetaUtama({ sesi, activeLayers, onPickPoint }: PetaUtamaProps) {
         © OpenStreetMap contributors · OpenFreeMap
       </div>
       <div className="pointer-events-none absolute left-3 top-3 rounded-[10px] bg-white/92 px-3 py-2 text-[11px] text-[#5C5C59] shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
-        Klik peta untuk memilih titik. <span className="text-[#8C8C88]">Contoh peta</span>
+        Klik peta untuk memilih titik.{" "}
+        <span className="text-[#8C8C88]">Contoh peta</span>
       </div>
 
       <div className="absolute right-3 top-14 rounded-[12px] border border-[#ECECEA] bg-white/95 p-3 shadow-[0_2px_10px_rgba(0,0,0,0.06)]">
-        <p className="text-[11px] font-medium text-[#1A1A1A]">Monitor area (contoh)</p>
+        <p className="text-[11px] font-medium text-[#1A1A1A]">
+          Monitor area (contoh)
+        </p>
         <div className="mt-2 space-y-1.5 text-[11px] text-[#5C5C59]">
           <div className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-sm border border-[#D3543A] bg-[#E86A4B]/50" aria-hidden="true" />
+            <span
+              className="h-3 w-3 rounded-sm border border-[#D3543A] bg-[#E86A4B]/50"
+              aria-hidden="true"
+            />
             <span>Ramai</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-sm border border-[#D89A1E] bg-[#F2B94B]/60" aria-hidden="true" />
+            <span
+              className="h-3 w-3 rounded-sm border border-[#D89A1E] bg-[#F2B94B]/60"
+              aria-hidden="true"
+            />
             <span>Sedang</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-sm border border-[#5E8FB2] bg-[#7AA7C7]/60" aria-hidden="true" />
+            <span
+              className="h-3 w-3 rounded-sm border border-[#5E8FB2] bg-[#7AA7C7]/60"
+              aria-hidden="true"
+            />
             <span>Sepi</span>
           </div>
         </div>

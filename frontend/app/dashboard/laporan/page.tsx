@@ -15,9 +15,13 @@ export default function LaporanPlaceholderPage() {
           Placeholder laporan
         </h1>
         <p className="mt-3 text-[14px] leading-7 text-[#5C5C59]">
-          Halaman ini disiapkan sebagai placeholder. Daftar dan detail Laporan Lokasi akan ditampilkan di sini saat alur backend dan penyimpanan laporan sudah terhubung.
+          Halaman ini disiapkan sebagai placeholder. Daftar dan detail Laporan
+          Lokasi akan ditampilkan di sini saat alur backend dan penyimpanan
+          laporan sudah terhubung.
         </p>
-        <p className="mt-3 text-[13px] text-[#8C8C88]">Contoh data / belum ada data nyata.</p>
+        <p className="mt-3 text-[13px] text-[#8C8C88]">
+          Contoh data / belum ada data nyata.
+        </p>
         <Link
           href="/dashboard"
           className="mt-6 inline-flex items-center rounded-full bg-[#F5821F] px-4 py-2.5 text-[13px] font-medium text-white hover:bg-[#E47518] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"

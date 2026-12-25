@@ -154,7 +154,10 @@ export function ReportShowcase() {
               {showcaseSlides.map((slide, idx) => {
                 const isActive = idx === active;
                 return (
-                  <SwiperSlide key={slide.id} className="!w-[240px] sm:!w-[280px]">
+                  <SwiperSlide
+                    key={slide.id}
+                    className="!w-[240px] sm:!w-[280px]"
+                  >
                     <button
                       type="button"
                       onClick={() => goTo(idx)}
