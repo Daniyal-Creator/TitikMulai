@@ -20,14 +20,17 @@ export function DiscoverGrid() {
               </h2>
             </div>
             <p className="max-w-[420px] text-[15px] leading-7 text-muted">
-              Contoh bagaimana hasil analisis ditampilkan: skor, label, peringkat
-              kota, dan estimasi omzet. Semua kartu di bawah adalah{" "}
+              Contoh bagaimana hasil analisis ditampilkan: skor, label,
+              peringkat kota, dan estimasi omzet. Semua kartu di bawah adalah{" "}
               <span className="text-black font-medium">contoh data</span>.
             </p>
           </div>
         </Reveal>
 
-        <Stagger className="mt-12 grid gap-x-7 gap-y-10 md:grid-cols-2 lg:grid-cols-3" stagger={0.08}>
+        <Stagger
+          className="mt-12 grid gap-x-7 gap-y-10 md:grid-cols-2 lg:grid-cols-3"
+          stagger={0.08}
+        >
           {analysisExamples.map((item) => (
             <StaggerItem key={item.id}>
               <article className="group transition-transform duration-300 hover:-translate-y-1">
@@ -72,9 +75,13 @@ export function DiscoverGrid() {
                         <div className="flex items-center gap-2 text-[13px] text-black">
                           <Star size={14} className="fill-orange text-orange" />
                           <span className="font-medium">{item.score}</span>
-                          <span className="text-muted">A{"\u00B7"} {item.label}</span>
+                          <span className="text-muted">
+                            A{"\u00B7"} {item.label}
+                          </span>
                         </div>
-                        <p className="mt-1 text-[12px] text-muted">{item.rank}</p>
+                        <p className="mt-1 text-[12px] text-muted">
+                          {item.rank}
+                        </p>
                       </div>
                       <div className="text-right">
                         <p className="font-serif text-[28px] leading-none text-black">

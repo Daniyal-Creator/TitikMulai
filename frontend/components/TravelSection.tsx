@@ -78,11 +78,17 @@ export function TravelSection() {
         </Reveal>
 
         {/* Mobile/tablet: no empty cells */}
-        <Stagger className="mt-12 grid grid-cols-1 gap-0 sm:grid-cols-2 lg:hidden" stagger={0.08}>
+        <Stagger
+          className="mt-12 grid grid-cols-1 gap-0 sm:grid-cols-2 lg:hidden"
+          stagger={0.08}
+        >
           {mobileItems.map((item, idx) => renderCard(item, idx))}
         </Stagger>
         {/* Desktop: checkerboard with empty cells */}
-        <Stagger className="mt-12 hidden grid-cols-4 gap-0 lg:grid" stagger={0.08}>
+        <Stagger
+          className="mt-12 hidden grid-cols-4 gap-0 lg:grid"
+          stagger={0.08}
+        >
           {whyPoints.map((item, idx) => renderCard(item, idx))}
         </Stagger>
       </div>

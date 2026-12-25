@@ -16,8 +16,16 @@ export function ImageReveal({ children, className, delay = 0 }: Props) {
   return (
     <motion.div
       className={className}
-      initial={{ clipPath: "inset(12% 12% 12% 12% round 20px)", scale: 1.02, opacity: 0.7 }}
-      whileInView={{ clipPath: "inset(0% 0% 0% 0% round 20px)", scale: 1, opacity: 1 }}
+      initial={{
+        clipPath: "inset(12% 12% 12% 12% round 20px)",
+        scale: 1.02,
+        opacity: 0.7,
+      }}
+      whileInView={{
+        clipPath: "inset(0% 0% 0% 0% round 20px)",
+        scale: 1,
+        opacity: 1,
+      }}
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
     >

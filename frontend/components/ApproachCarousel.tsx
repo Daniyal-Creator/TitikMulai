@@ -67,7 +67,10 @@ export function ApproachCarousel() {
   };
 
   return (
-    <section id="cara-kerja" className="relative overflow-hidden bg-cream py-20 sm:py-28">
+    <section
+      id="cara-kerja"
+      className="relative overflow-hidden bg-cream py-20 sm:py-28"
+    >
       <div className="pointer-events-none absolute left-1/2 top-24 -translate-x-1/2 select-none font-serif text-[180px] leading-none text-black/[0.03] sm:text-[260px]">
         {String((active % total) + 1).padStart(2, "0")}
       </div>
@@ -105,20 +108,20 @@ export function ApproachCarousel() {
             onSetTranslate={sync}
             onProgress={sync}
             onSlideChange={(s) => setActive(s.realIndex % total)}
-          onSetTransition={(s, duration) => {
-            const slides = s.slides;
-            if (!slides) return;
-            for (let i = 0; i < slides.length; i += 1) {
-              const slideEl = slides[i] as HTMLElement;
-              const card = slideEl.querySelector<HTMLElement>("[data-card]");
-              const inners =
-                slideEl.querySelectorAll<HTMLElement>("[data-inner]");
-              if (card) card.style.transitionDuration = `${duration}ms`;
-              inners.forEach(
-                (el) => (el.style.transitionDuration = `${duration}ms`),
-              );
-            }
-          }}
+            onSetTransition={(s, duration) => {
+              const slides = s.slides;
+              if (!slides) return;
+              for (let i = 0; i < slides.length; i += 1) {
+                const slideEl = slides[i] as HTMLElement;
+                const card = slideEl.querySelector<HTMLElement>("[data-card]");
+                const inners =
+                  slideEl.querySelectorAll<HTMLElement>("[data-inner]");
+                if (card) card.style.transitionDuration = `${duration}ms`;
+                inners.forEach(
+                  (el) => (el.style.transitionDuration = `${duration}ms`),
+                );
+              }
+            }}
             slidesPerView="auto"
             centeredSlides
             loop

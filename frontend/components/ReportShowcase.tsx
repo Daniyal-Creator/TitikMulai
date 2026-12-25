@@ -31,8 +31,8 @@ export function ReportShowcase() {
               sendiri.
             </h2>
             <p className="mx-auto mt-5 max-w-[640px] text-[15px] leading-7 text-muted">
-              Lihat contoh isi laporan dan pesan WhatsApp. Ini hanya pratinjau — tidak
-              ada pesan terkirim tanpa Persetujuan Aksi.
+              Lihat contoh isi laporan dan pesan WhatsApp. Ini hanya pratinjau —
+              tidak ada pesan terkirim tanpa Persetujuan Aksi.
             </p>
           </div>
         </Reveal>
@@ -165,7 +165,9 @@ export function ReportShowcase() {
                     <p className="truncate text-sm font-medium text-black">
                       {slide.chip}
                     </p>
-                    <p className="truncate text-xs text-muted">{slide.chipSub}</p>
+                    <p className="truncate text-xs text-muted">
+                      {slide.chipSub}
+                    </p>
                   </div>
                 </button>
               );

@@ -12,7 +12,8 @@ function parseParts(value: string) {
   // Split into numeric and non-numeric parts so "6 / 68" animates both numbers.
   const parts = value.split(/(\d+)/);
   return parts.map((part) => {
-    if (/^\d+$/.test(part)) return { type: "number" as const, value: parseInt(part, 10) };
+    if (/^\d+$/.test(part))
+      return { type: "number" as const, value: parseInt(part, 10) };
     return { type: "text" as const, value: part };
   });
 }

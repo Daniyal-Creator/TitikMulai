@@ -3,7 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import { heroContent } from "@/src/data/landing";
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
@@ -91,8 +96,16 @@ function ScatterCard({
 }) {
   const x = useTransform(progress, [0, 0.45], [card.start.x, card.end.x]);
   const y = useTransform(progress, [0, 0.45], [card.start.y, card.end.y]);
-  const rotate = useTransform(progress, [0, 0.45], [card.start.rotate, card.end.rotate]);
-  const scale = useTransform(progress, [0, 0.45], [card.start.scale, card.end.scale]);
+  const rotate = useTransform(
+    progress,
+    [0, 0.45],
+    [card.start.rotate, card.end.rotate],
+  );
+  const scale = useTransform(
+    progress,
+    [0, 0.45],
+    [card.start.scale, card.end.scale],
+  );
   const opacity = useTransform(progress, [0, 0.15, 0.45], [0.35, 0.72, 0.95]);
 
   if (reduce) return null;
@@ -103,7 +116,13 @@ function ScatterCard({
       style={{ x, y, rotate, scale, opacity }}
       aria-hidden="true"
     >
-      <Image src={card.src} alt={card.alt} fill className="object-cover" sizes="280px" />
+      <Image
+        src={card.src}
+        alt={card.alt}
+        fill
+        className="object-cover"
+        sizes="280px"
+      />
       <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-black/10" />
     </motion.div>
   );
@@ -127,15 +146,23 @@ export function Hero() {
   const headlineY = useTransform(scrollYProgress, [0, 0.6], [0, -40]);
   const headlineOpacity = useTransform(scrollYProgress, [0, 0.35], [1, 0.92]);
 
-  const textInitial = reduce ? false : { opacity: 0, y: 28, filter: "blur(8px)" };
+  const textInitial = reduce
+    ? false
+    : { opacity: 0, y: 28, filter: "blur(8px)" };
   const textAnimate = { opacity: 1, y: 0, filter: "blur(0px)" };
 
   return (
-    <section ref={sectionRef} id="beranda" className="bg-cream pt-10 sm:pt-14 overflow-clip">
+    <section
+      ref={sectionRef}
+      id="beranda"
+      className="bg-cream pt-10 sm:pt-14 overflow-clip"
+    >
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
         <motion.div
           className="mx-auto max-w-[980px] text-center"
-          style={reduce ? undefined : { y: headlineY, opacity: headlineOpacity }}
+          style={
+            reduce ? undefined : { y: headlineY, opacity: headlineOpacity }
+          }
         >
           <motion.p
             className="font-script text-[52px] leading-none text-black sm:text-[76px] md:text-[96px]"
@@ -155,7 +182,9 @@ export function Hero() {
           </motion.h1>
           <motion.p
             className="mx-auto mt-6 max-w-[720px] text-[15px] leading-7 text-muted sm:text-[17px]"
-            initial={reduce ? false : { opacity: 0, y: 20, filter: "blur(6px)" }}
+            initial={
+              reduce ? false : { opacity: 0, y: 20, filter: "blur(6px)" }
+            }
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ duration: 0.8, delay: 0.32, ease: easeOut }}
           >
@@ -203,7 +232,10 @@ export function Hero() {
               <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/25" />
 
               {/* product-signature pin pulse */}
-              <div className="absolute left-[58%] top-[46%] z-10 hidden sm:block" aria-hidden="true">
+              <div
+                className="absolute left-[58%] top-[46%] z-10 hidden sm:block"
+                aria-hidden="true"
+              >
                 <span className="relative flex h-5 w-5">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange/70 motion-reduce:hidden" />
                   <span className="relative inline-flex h-5 w-5 rounded-full border-2 border-white bg-orange shadow" />
@@ -223,7 +255,10 @@ export function Hero() {
               preserveAspectRatio="none"
               aria-hidden="true"
             >
-              <path d="M0,0 L1440,0 L1440,0 C1200,90 240,90 0,0 Z" fill="#F2F0E9" />
+              <path
+                d="M0,0 L1440,0 L1440,0 C1200,90 240,90 0,0 Z"
+                fill="#F2F0E9"
+              />
             </svg>
             <svg
               className="pointer-events-none absolute -bottom-px left-0 w-full"
@@ -231,7 +266,10 @@ export function Hero() {
               preserveAspectRatio="none"
               aria-hidden="true"
             >
-              <path d="M0,90 L0,90 C240,0 1200,0 1440,90 L1440,90 Z" fill="#F2F0E9" />
+              <path
+                d="M0,90 L0,90 C240,0 1200,0 1440,90 L1440,90 Z"
+                fill="#F2F0E9"
+              />
             </svg>
           </motion.div>
 
@@ -242,7 +280,9 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 1.1, ease: easeOut }}
           >
             <span className="h-px w-10 bg-black/15" />
-            <span className="text-[11px] tracking-[0.2em] uppercase">Scroll untuk melihat analisis</span>
+            <span className="text-[11px] tracking-[0.2em] uppercase">
+              Scroll untuk melihat analisis
+            </span>
             <span className="h-px w-10 bg-black/15" />
           </motion.div>
         </div>

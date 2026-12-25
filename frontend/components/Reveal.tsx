@@ -45,7 +45,13 @@ export function Reveal({
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y, x, scale, filter: blur ? `blur(${blur}px)` : "none" }}
+      initial={{
+        opacity: 0,
+        y,
+        x,
+        scale,
+        filter: blur ? `blur(${blur}px)` : "none",
+      }}
       whileInView={{ opacity: 1, y: 0, x: 0, scale: 1, filter: "blur(0px)" }}
       viewport={{ once, amount }}
       transition={{ duration, delay, ease: [0.22, 1, 0.36, 1] }}

@@ -5,7 +5,11 @@ import { motion, useScroll, useSpring, useReducedMotion } from "motion/react";
 export function ScrollProgress() {
   const reduce = useReducedMotion() ?? false;
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 30, mass: 0.2 });
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    mass: 0.2,
+  });
 
   if (reduce) return null;
 

@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring, useReducedMotion } from "motion/react";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useReducedMotion,
+} from "motion/react";
 
 export function CustomCursor() {
   const reduce = useReducedMotion() ?? false;
@@ -34,7 +39,9 @@ export function CustomCursor() {
     const onOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
-      const interactive = target.closest("a, button, [role='button'], input, select, textarea");
+      const interactive = target.closest(
+        "a, button, [role='button'], input, select, textarea",
+      );
       setHovering(Boolean(interactive));
     };
     const onLeave = () => setVisible(false);
@@ -66,7 +73,9 @@ export function CustomCursor() {
             width: hovering ? 44 : 14,
             height: hovering ? 44 : 14,
             opacity: visible ? 1 : 0,
-            backgroundColor: hovering ? "rgba(238,139,85,0.12)" : "rgba(1,1,1,0.85)",
+            backgroundColor: hovering
+              ? "rgba(238,139,85,0.12)"
+              : "rgba(1,1,1,0.85)",
             borderColor: hovering ? "rgba(238,139,85,0.7)" : "rgba(1,1,1,0)",
           }}
           transition={{ type: "spring", stiffness: 260, damping: 22 }}
@@ -80,7 +89,10 @@ export function CustomCursor() {
         aria-hidden="true"
       >
         <motion.div
-          animate={{ opacity: visible ? (hovering ? 0 : 1) : 0, scale: hovering ? 0 : 1 }}
+          animate={{
+            opacity: visible ? (hovering ? 0 : 1) : 0,
+            scale: hovering ? 0 : 1,
+          }}
           transition={{ duration: 0.15 }}
           className="h-1.5 w-1.5 rounded-full bg-orange"
         />

@@ -18,7 +18,10 @@ export default function LoginPage() {
           className="pointer-events-none absolute inset-x-0 top-[32%] z-0 h-[52%] -translate-y-1/2 overflow-hidden sm:top-[34%] sm:h-[58%] lg:top-[36%] lg:h-[64%]"
           aria-hidden="true"
         >
-          <div className="h-full w-[200%]" style={{ animation: "tm-flow-left 26s linear infinite" }}>
+          <div
+            className="h-full w-[200%]"
+            style={{ animation: "tm-flow-left 26s linear infinite" }}
+          >
             <AudioWave className="h-full w-full" />
           </div>
         </div>

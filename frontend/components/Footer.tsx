@@ -9,7 +9,9 @@ export function Footer() {
         <Reveal>
           <div className="grid gap-12 lg:grid-cols-[1fr_2fr] lg:gap-8">
             <div className="max-w-[340px]">
-              <p className="font-serif text-[40px] tracking-tight">TitikMulai</p>
+              <p className="font-serif text-[40px] tracking-tight">
+                TitikMulai
+              </p>
               <p className="mt-5 text-[15px] leading-7 text-white/65">
                 {footerContent.brand}
               </p>
@@ -33,7 +35,9 @@ export function Footer() {
             <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
               {footerContent.columns.map((col) => (
                 <div key={col.title}>
-                  <h3 className="text-sm font-medium text-white">{col.title}</h3>
+                  <h3 className="text-sm font-medium text-white">
+                    {col.title}
+                  </h3>
                   <ul className="mt-5 space-y-3">
                     {col.links.map((link) => (
                       <li key={link.label}>
@@ -109,4 +113,3 @@ export function Footer() {
     </footer>
   );
 }
-
