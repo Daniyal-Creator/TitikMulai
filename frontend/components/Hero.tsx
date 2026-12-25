@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { MapPin, Store, Wallet, Users } from "lucide-react";
 import { heroContent, briefFormFields } from "@/src/data/landing";
 
@@ -49,16 +50,25 @@ export function Hero() {
           <Badge />
           {/* Photo with concave top/bottom */}
           <div className="relative overflow-hidden rounded-[8px]">
-            <div className="relative h-[420px] sm:h-[520px] md:h-[620px]">
+            <Link
+              href="/login"
+              className="group relative block h-[420px] sm:h-[520px] md:h-[620px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+              aria-label="Mulai mencoba TitikMulai"
+            >
               <Image
                 src="/images/hero.svg"
                 alt="Ilustrasi area kota Bogor sebagai konteks analisis lokasi"
                 fill
                 priority
-                className="object-cover"
+                className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
               />
               <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/20" />
-            </div>
+              <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors duration-300 group-hover:bg-black/60 group-focus-visible:bg-black/60">
+                <span className="rounded-full border border-cream/40 bg-black/20 px-7 py-3 font-sans text-sm font-medium tracking-[0.14em] text-cream uppercase opacity-0 translate-y-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0">
+                  Mulai Mencoba
+                </span>
+              </div>
+            </Link>
             {/* concave top */}
             <svg
               className="pointer-events-none absolute -top-px left-0 w-full"
