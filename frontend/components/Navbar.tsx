@@ -1,15 +1,30 @@
-"use client";
+﻿"use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { navItems } from "@/src/data/landing";
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const reduce = useReducedMotion() ?? false;
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-50 bg-cream/95 backdrop-blur-sm">
+    <motion.header
+      className={`sticky top-0 z-50 backdrop-blur-sm transition-[background-color,box-shadow] duration-300 ${scrolled ? "bg-cream/96 shadow-[0_1px_0_rgba(1,1,1,0.06)]" : "bg-cream/90"}`}
+      initial={reduce ? false : { opacity: 0, y: -12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="mx-auto flex h-20 max-w-[1320px] items-center justify-between px-5 sm:px-8">
         <Link
           href="#beranda"
@@ -38,7 +53,7 @@ export function Navbar() {
             <span className="mr-4 text-sm text-white/70">Kota Bogor</span>
             <a
               href="#beranda"
-              className="rounded-full bg-white px-6 py-2.5 text-sm font-medium text-black transition hover:bg-cream"
+              className="rounded-full bg-white px-6 py-2.5 text-sm font-medium text-black transition duration-200 hover:bg-cream active:scale-[0.98]"
             >
               Coba Analisis
             </a>
@@ -57,33 +72,39 @@ export function Navbar() {
         </button>
       </div>
 
-      {open && (
-        <nav
-          id="mobile-nav"
-          className="border-t border-black/10 bg-cream px-5 py-5 md:hidden"
-          aria-label="Navigasi mobile"
-        >
-          <div className="flex flex-col gap-4">
-            {navItems.map((item) => (
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.nav
+            id="mobile-nav"
+            className="border-t border-black/10 bg-cream px-5 py-5 md:hidden overflow-hidden"
+            aria-label="Navigasi mobile"
+            initial={reduce ? { opacity: 1 } : { height: 0, opacity: 0 }}
+            animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+            exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="flex flex-col gap-4">
+              {navItems.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="text-base text-black/80"
+                  onClick={() => setOpen(false)}
+                >
+                  {item.label}
+                </a>
+              ))}
               <a
-                key={item.href}
-                href={item.href}
-                className="text-base text-black/80"
+                href="#beranda"
+                className="mt-2 inline-flex items-center justify-center rounded-full bg-black px-6 py-3 text-sm font-medium text-white"
                 onClick={() => setOpen(false)}
               >
-                {item.label}
+                Coba Analisis
               </a>
-            ))}
-            <a
-              href="#beranda"
-              className="mt-2 inline-flex items-center justify-center rounded-full bg-black px-6 py-3 text-sm font-medium text-white"
-              onClick={() => setOpen(false)}
-            >
-              Coba Analisis
-            </a>
-          </div>
-        </nav>
-      )}
-    </header>
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </motion.header>
   );
 }
