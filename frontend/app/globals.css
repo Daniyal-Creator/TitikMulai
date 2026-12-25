@@ -53,3 +53,23 @@ body {
 .tm-swiper .swiper-wrapper {
   align-items: flex-start;
 }
+
+@keyframes tm-wave-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes tm-wave-float-alt {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(10px);
+  }
+}

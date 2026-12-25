@@ -18,8 +18,11 @@ function lerp(a: number, b: number, t: number) {
 }
 
 function applyCardStyles(swiper: SwiperType) {
-  swiper.slides.forEach((slideEl) => {
-    const p = (slideEl as HTMLElement & { progress?: number }).progress ?? 0;
+  const slides = swiper.slides;
+  if (!slides) return;
+  for (let i = 0; i < slides.length; i += 1) {
+    const slideEl = slides[i] as HTMLElement & { progress?: number };
+    const p = slideEl.progress ?? 0;
     const ap = Math.abs(p);
     const card = slideEl.querySelector<HTMLElement>("[data-card]");
     const innerActive = slideEl.querySelector<HTMLElement>(
@@ -27,7 +30,7 @@ function applyCardStyles(swiper: SwiperType) {
     );
     const innerSide = slideEl.querySelector<HTMLElement>("[data-inner='side']");
     const innerFar = slideEl.querySelector<HTMLElement>("[data-inner='far']");
-    if (!card || !innerActive || !innerSide || !innerFar) return;
+    if (!card || !innerActive || !innerSide || !innerFar) continue;
 
     const width = 217 + 65 * (1 - Math.min(ap, 1));
     const shift = clamp(p, -1, 1) * 32.5;
@@ -48,7 +51,7 @@ function applyCardStyles(swiper: SwiperType) {
     innerActive.style.pointerEvents = activeOp > 0.6 ? "auto" : "none";
     innerSide.style.pointerEvents = sideOp > 0.6 ? "auto" : "none";
     innerFar.style.pointerEvents = "none";
-  });
+  }
 }
 
 export function ApproachCarousel() {
@@ -96,7 +99,10 @@ export function ApproachCarousel() {
           onProgress={sync}
           onSlideChange={(s) => setActive(s.realIndex % total)}
           onSetTransition={(s, duration) => {
-            s.slides.forEach((slideEl) => {
+            const slides = s.slides;
+            if (!slides) return;
+            for (let i = 0; i < slides.length; i += 1) {
+              const slideEl = slides[i] as HTMLElement;
               const card = slideEl.querySelector<HTMLElement>("[data-card]");
               const inners =
                 slideEl.querySelectorAll<HTMLElement>("[data-inner]");
@@ -104,7 +110,7 @@ export function ApproachCarousel() {
               inners.forEach(
                 (el) => (el.style.transitionDuration = `${duration}ms`),
               );
-            });
+            }
           }}
           slidesPerView="auto"
           centeredSlides
