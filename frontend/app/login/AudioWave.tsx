@@ -109,7 +109,9 @@ export function AudioWave({ className }: AudioWaveProps) {
       </g>
 
       {/* Pita 4 - oranye aksen */}
-      <g style={{ animation: "tm-wave-float-alt 15s ease-in-out infinite 0.5s" }}>
+      <g
+        style={{ animation: "tm-wave-float-alt 15s ease-in-out infinite 0.5s" }}
+      >
         <path
           d="M-20 200 C 120 190, 220 40, 400 70 C 580 100, 620 300, 800 180 C 980 60, 1040 160, 1180 130 C 1320 100, 1400 140, 1460 135 L 1460 170 C 1400 175, 1320 140, 1180 170 C 1040 200, 980 105, 800 225 C 620 345, 580 150, 400 120 C 220 90, 120 240, -20 250 Z"
           fill="url(#aw-orange)"
