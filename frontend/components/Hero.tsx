@@ -1,50 +1,8 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
-import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { heroContent } from "@/src/data/landing";
-
-const easeOut = [0.22, 1, 0.36, 1] as const;
-
-const scatterCards = [
-  {
-    src: "/images/portrait.svg",
-    alt: "",
-    className:
-      "left-[-4%] top-[10%] h-[120px] w-[92px] sm:left-[-1%] sm:top-[8%] sm:h-[170px] sm:w-[132px] md:left-[2%] md:top-[2%] md:h-[230px] md:w-[180px]",
-    start: { x: -90, y: -50, rotate: -16, scale: 0.88 },
-    end: { x: 0, y: 0, rotate: -6, scale: 1 },
-    mobile: true,
-  },
-  {
-    src: "/images/square.svg",
-    alt: "",
-    className:
-      "right-[-4%] top-[12%] h-[108px] w-[108px] sm:right-[-1%] sm:top-[8%] sm:h-[155px] sm:w-[155px] md:right-[3%] md:top-[4%] md:h-[210px] md:w-[210px]",
-    start: { x: 100, y: -40, rotate: 14, scale: 0.9 },
-    end: { x: 0, y: 0, rotate: 6, scale: 1 },
-    mobile: true,
-  },
-  {
-    src: "/images/wide.svg",
-    alt: "",
-    className:
-      "hidden md:block md:bottom-[14%] md:left-[5%] md:h-[170px] md:w-[280px]",
-    start: { x: -120, y: 120, rotate: 10, scale: 0.9 },
-    end: { x: 0, y: 0, rotate: -3, scale: 1 },
-    mobile: false,
-  },
-  {
-    src: "/images/report.svg",
-    alt: "",
-    className:
-      "hidden md:block md:bottom-[12%] md:right-[5%] md:h-[220px] md:w-[170px]",
-    start: { x: 130, y: 140, rotate: -14, scale: 0.9 },
-    end: { x: 0, y: 0, rotate: 4, scale: 1 },
-    mobile: false,
-  },
-];
+import { MapPin, Store, Wallet, Users } from "lucide-react";
+import { heroContent, briefFormFields } from "@/src/data/landing";
 
 function Badge({ reduce }: { reduce: boolean }) {
   const text = heroContent.badge.repeat(2);
@@ -163,48 +121,20 @@ export function Hero() {
         </motion.div>
 
         <div className="relative mx-auto mt-12 max-w-[1240px] pb-28 sm:mt-16 sm:pb-32">
-          <Badge reduce={reduce} />
-
-          {scatterCards.map((card) => (
-            <ScatterCard
-              key={card.src}
-              card={card}
-              progress={scrollYProgress}
-              reduce={reduce}
-            />
-          ))}
-
-          <motion.div
-            ref={photoRef}
-            className="relative z-10 overflow-hidden rounded-[8px]"
-            initial={reduce ? false : { opacity: 0, scale: 1.05, y: 30 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 1.15, delay: 0.22, ease: easeOut }}
-            style={{ transformOrigin: "center bottom" }}
-          >
+          <Badge />
+          {/* Photo with concave top/bottom */}
+          <div className="relative overflow-hidden rounded-[8px]">
             <div className="relative h-[420px] sm:h-[520px] md:h-[620px]">
-              <motion.div
-                className="absolute inset-0"
-                style={reduce ? undefined : { y: parallaxY, scale: 1.1 }}
-              >
-                <Image
-                  src="/images/hero.svg"
-                  alt="Ilustrasi area kota Bogor sebagai konteks analisis lokasi"
-                  fill
-                  priority
-                  className="object-cover"
-                />
-              </motion.div>
-              <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/25" />
-
-              {/* product-signature pin pulse */}
-              <div className="absolute left-[58%] top-[46%] z-10 hidden sm:block" aria-hidden="true">
-                <span className="relative flex h-5 w-5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange/70 motion-reduce:hidden" />
-                  <span className="relative inline-flex h-5 w-5 rounded-full border-2 border-white bg-orange shadow" />
-                </span>
-              </div>
+              <Image
+                src="/images/hero.svg"
+                alt="Ilustrasi area kota Bogor sebagai konteks analisis lokasi"
+                fill
+                priority
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/20" />
             </div>
+            {/* concave top */}
             <svg
               className="pointer-events-none absolute -top-px left-0 w-full"
               viewBox="0 0 1440 90"
