@@ -45,7 +45,7 @@ export function ReportShowcase() {
             <div className="relative overflow-hidden rounded-[28px]">
               <div className="relative h-[520px] sm:h-[560px] md:h-[620px]">
                 <Image
-                  src={ReportImage}
+                  src="/images/hero.svg"
                   alt="Latar pratinjau laporan analisis lokasi"
                   fill
                   className="object-cover"
@@ -57,10 +57,7 @@ export function ReportShowcase() {
                 <div className="w-full max-w-[560px] rounded-[24px] bg-white p-5 shadow-lg sm:p-7">
                   <Swiper
                     onSwiper={(s) => (mainRef.current = s)}
-                    onSlideChange={(s) => {
-                      setActive(s.realIndex);
-                      chipsRef.current?.slideTo(s.realIndex);
-                    }}
+                    onSlideChange={(s) => setActive(s.realIndex)}
                     slidesPerView={1}
                     loop
                     speed={450}
@@ -143,50 +140,41 @@ export function ReportShowcase() {
 
         {/* Chips row */}
         <Reveal delay={0.15} y={16}>
-          <div className="mt-8">
-            <Swiper
-              onSwiper={(s) => (chipsRef.current = s)}
-              slidesPerView="auto"
-              spaceBetween={16}
-              grabCursor
-              className="!pb-2"
-            >
-              {showcaseSlides.map((slide, idx) => {
-                const isActive = idx === active;
-                return (
-                  <SwiperSlide key={slide.id} className="!w-[240px] sm:!w-[280px]">
-                    <button
-                      type="button"
-                      onClick={() => goTo(idx)}
-                      className={`flex w-full items-center gap-4 rounded-full border px-3 py-3 text-left transition ${
-                        isActive
-                          ? "border-black/20 bg-white shadow-sm"
-                          : "border-black/10 bg-transparent hover:bg-white/60"
-                      }`}
-                      aria-pressed={isActive}
-                      aria-label={`Tampilkan ${slide.chip}`}
-                    >
-                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-cream">
-                        <Image
-                          src={slide.image}
-                          alt=""
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-black">
-                          {slide.chip}
-                        </p>
-                        <p className="truncate text-xs text-muted">
-                          {slide.chipSub}
-                        </p>
-                      </div>
-                    </button>
-                  </SwiperSlide>
-                );
-              })}
-            </Swiper>
+          <div className="mt-8 flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {showcaseSlides.map((slide, idx) => {
+              const isActive = idx === active;
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => goTo(idx)}
+                  className={`flex min-w-[240px] items-center gap-4 rounded-full border px-3 py-3 text-left transition sm:min-w-[280px] ${
+                    isActive
+                      ? "border-black/20 bg-white shadow-sm"
+                      : "border-black/10 bg-transparent hover:bg-white/60"
+                  }`}
+                  aria-pressed={isActive}
+                  aria-label={`Tampilkan ${slide.chip}`}
+                >
+                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-cream">
+                    <Image
+                      src={slide.image}
+                      alt=""
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-black">
+                      {slide.chip}
+                    </p>
+                    <p className="truncate text-xs text-muted">
+                      {slide.chipSub}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </Reveal>
       </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff, Lock, UserRound } from "lucide-react";
 
@@ -27,7 +26,6 @@ function validatePassword(value: string): string | undefined {
 }
 
 export function LoginForm() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -48,9 +46,9 @@ export function LoginForm() {
     if (!isValid) return;
 
     // UI saja: tidak ada autentikasi sungguhan dan password tidak disimpan.
-    // Karena backend belum ada, arahkan ke dashboard setelah validasi form.
-    setStatusMessage("Mengarahkan ke dashboard...");
-    router.push("/dashboard");
+    setStatusMessage(
+      "Login belum tersedia untuk saat ini. Kamu tetap bisa melanjutkan sebagai tamu.",
+    );
   };
 
   return (
@@ -170,16 +168,13 @@ export function LoginForm() {
         </div>
       ) : null}
 
-      <div className="mt-5 space-y-2 text-center">
-        <p className="text-[14px] text-muted">
-          Belum punya akun?{" "}
-          <Link
-            href="/register"
-            className="font-medium text-black underline decoration-black/20 underline-offset-4 transition-colors hover:decoration-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
-          >
-            Daftar
-          </Link>
-        </p>
+      <div className="mt-5 text-center">
+        <Link
+          href="/"
+          className="text-[14px] text-muted underline decoration-black/20 underline-offset-4 transition-colors hover:text-black hover:decoration-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+        >
+          Lanjut tanpa masuk
+        </Link>
       </div>
     </form>
   );

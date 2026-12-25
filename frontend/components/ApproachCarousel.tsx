@@ -133,12 +133,12 @@ export function ApproachCarousel() {
             watchSlidesProgress
             slideToClickedSlide
             className="tm-swiper !overflow-visible"
-            style={{ paddingBottom: 40 }}
+            style={{ paddingBottom: 10 }}
           >
             {items.map((slide, idx) => (
               <SwiperSlide
                 key={`${slide.id}-${idx}`}
-                style={{ width: SLOT, height: 430 }}
+                style={{ width: SLOT, height: 400 }}
               >
                 <div className="relative h-full w-full">
                   <div
@@ -186,8 +186,8 @@ export function ApproachCarousel() {
                       className="absolute inset-0 rounded-[20px] bg-white transition-opacity"
                       style={{ opacity: 1 }}
                     >
-                      <div className="p-3 pb-0">
-                        <div className="relative h-[150px] w-full overflow-hidden rounded-[14px]">
+                      <div className="p-3">
+                        <div className="relative h-[140px] w-[109px] overflow-hidden rounded-[14px]">
                           <Image
                             src={slide.image}
                             alt={slide.title}
@@ -196,10 +196,10 @@ export function ApproachCarousel() {
                           />
                         </div>
                       </div>
-                      <div className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-black shadow-sm">
+                      <div className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-black/20 text-black">
                         <ArrowUpRight size={16} />
                       </div>
-                      <div className="px-5 pb-5 pt-4">
+                      <div className="px-5 pb-5 pt-1">
                         <p className="text-[11px] tracking-[0.14em] uppercase text-muted">
                           {slide.step}
                         </p>

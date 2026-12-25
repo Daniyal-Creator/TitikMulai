@@ -1,6 +1,5 @@
 ﻿import { footerContent } from "@/src/data/landing";
 import { Reveal } from "@/components/Reveal";
-import FooterImage from "/public/footerImage.jpg";
 import { ParallaxImage } from "@/components/ParallaxImage";
 
 export function Footer() {
@@ -65,12 +64,15 @@ export function Footer() {
                   {footerContent.cta}
                 </p>
                 <div className="mt-6 flex items-center gap-3">
+                  <div className="flex-1 rounded-full border border-white/20 px-5 py-3.5 text-sm text-white/45">
+                    Tulis brief usahamu di bagian atas
+                  </div>
                   <a
                     href="#beranda"
-                    className="rounded-full w-100 border bg-amber-50 border-white/20 px-5 py-3.5 text-sm text-black text-center"
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-black transition duration-200 hover:bg-cream hover:-translate-y-0.5 active:scale-[0.97]"
                     aria-label="Kembali ke form analisis"
                   >
-                    Mulai Analisis
+                    â†‘
                   </a>
                 </div>
               </div>
@@ -89,15 +91,15 @@ export function Footer() {
         <Reveal delay={0.1} y={20}>
           <div className="relative mt-12 overflow-hidden rounded-[24px]">
             <ParallaxImage
-              src={FooterImage}
+              src="/images/night.svg"
               alt="Suasana malam Kota Bogor"
               containerClassName="relative h-[260px] sm:h-[340px] md:h-[420px] overflow-hidden"
               className="object-cover"
-              overlayClassName="absolute inset-0 bg-black/70"
+              overlayClassName="absolute inset-0 bg-black/35"
             />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-center overflow-hidden">
-              <p className="translate-y-[1%] font-serif text-[18vw] leading-[0.85] tracking-tight text-white/90 md:text-[14vw]">
-                {/*  */}
+              <p className="translate-y-[18%] font-serif text-[18vw] leading-[0.85] tracking-tight text-white/90 md:text-[14vw]">
+                TITIKMULAI
               </p>
             </div>
           </div>

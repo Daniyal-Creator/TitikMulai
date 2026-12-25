@@ -21,7 +21,8 @@ export function DiscoverGrid() {
             </div>
             <p className="max-w-[420px] text-[15px] leading-7 text-muted">
               Contoh bagaimana hasil analisis ditampilkan: skor, label,
-              peringkat kota, dan estimasi omzet.
+              peringkat kota, dan estimasi omzet. Semua kartu di bawah adalah{" "}
+              <span className="text-black font-medium">contoh data</span>.
             </p>
           </div>
         </Reveal>
@@ -87,7 +88,7 @@ export function DiscoverGrid() {
                           {item.revenue}
                         </p>
                         <p className="mt-1 text-[11px] text-muted">
-                          Estimasi omzet
+                          Estimasi omzet (contoh)
                         </p>
                       </div>
                     </div>
@@ -97,6 +98,12 @@ export function DiscoverGrid() {
             </StaggerItem>
           ))}
         </Stagger>
+
+        <Reveal delay={0.05} y={10}>
+          <p className="mt-8 text-center text-xs text-muted">
+            *Contoh data untuk tampilan. Angka bukan hasil analisis nyata.
+          </p>
+        </Reveal>
       </div>
     </section>
   );
