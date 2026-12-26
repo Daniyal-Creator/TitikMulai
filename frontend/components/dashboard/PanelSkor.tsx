@@ -11,7 +11,7 @@ export function PanelSkor({ faktor, visible }: PanelSkorProps) {
   if (!visible || !faktor?.length) return null;
 
   return (
-    <div className="w-full max-w-[420px] rounded-[14px] border border-[#ECECEA] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+    <div className="w-full rounded-[14px] border border-[#ECECEA] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-[13px] font-medium text-[#1A1A1A]">

@@ -19,6 +19,7 @@ LANGKAH = [
     "hitung_akses",
     "klasifikasi_blok",
     "hitung_skor",
+    "cari_titik_alternatif",
 ]
 
 

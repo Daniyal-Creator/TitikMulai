@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from app.inti.alternatif import pilih_berjauhan
 from app.inti.skor import FAKTOR, label_skor, nilai_kompetitor, persentil, skor_total
 
 BOBOT = dict(zip(FAKTOR, (30, 20, 15, 15, 12, 8), strict=True))
@@ -56,3 +57,9 @@ def test_bobot_yang_salah_ditolak(bobot: dict[str, float]) -> None:
 )
 def test_label_memakai_skor_yang_dibulatkan(skor: float, label: str) -> None:
     assert label_skor(skor) == label
+
+
+def test_alternatif_dipilih_dari_skor_tertinggi_dan_tidak_berdekatan() -> None:
+    kandidat = [("a", 90, 0, 0), ("b", 89, 399, 0), ("c", 88, 400, 0), ("d", 70, 0, 900)]
+    assert [k[0] for k in pilih_berjauhan(kandidat, jumlah=3, jarak_m=400)] == ["a", "c", "d"]
+    assert [k[0] for k in pilih_berjauhan(kandidat, jumlah=2, jarak_m=400)] == ["a", "c"]

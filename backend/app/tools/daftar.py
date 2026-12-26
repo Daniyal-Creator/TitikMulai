@@ -10,6 +10,7 @@ from psycopg_pool import AsyncConnectionPool
 from app.agen.kejadian import catat
 from app.tools.cari_kompetitor import cari_kompetitor
 from app.tools.cari_pusat_aktivitas import cari_pusat_aktivitas
+from app.tools.cari_titik_alternatif import cari_titik_alternatif
 from app.tools.dasar import HasilTool, Konteks
 from app.tools.hitung_akses import hitung_akses
 from app.tools.hitung_skor import hitung_skor
@@ -25,6 +26,7 @@ TOOL: dict[str, Callable[..., Awaitable[HasilTool]]] = {
     "hitung_akses": hitung_akses,
     "klasifikasi_blok": klasifikasi_blok,
     "hitung_skor": hitung_skor,
+    "cari_titik_alternatif": cari_titik_alternatif,
 }
 
 PERCOBAAN = 2

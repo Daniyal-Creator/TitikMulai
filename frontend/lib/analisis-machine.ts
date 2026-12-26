@@ -148,6 +148,15 @@ function pesanDariServer(server: SesiServer): PesanAgen[] {
       isi: server.hasil.penjelasan,
       waktu: waktuStatus("menunggu_asumsi"),
     });
+    server.hasil.catatan.forEach((isi, i) =>
+      pesan.push({
+        id: `${server.id}-catatan-${i}`,
+        peran: "sistem",
+        judul: "Catatan keterbatasan",
+        isi,
+        waktu: waktuStatus("menunggu_asumsi"),
+      }),
+    );
   }
   return pesan;
 }
@@ -191,6 +200,17 @@ export function dariServer(
       kontribusi: f.kontribusi,
       sumber: f.sumber,
       estimasi: f.estimasi,
+    })),
+    alternatif: hasil?.alternatif.map((a) => ({
+      id: a.blok,
+      nama: a.nama,
+      lat: a.lat,
+      lon: a.lon,
+      skor: a.skor,
+      label: a.label,
+      alasan: a.alasan,
+      statusLahan: a.status,
+      jarakM: a.jarak_m,
     })),
     log: server.kejadian.reduce<LogToolEntry[]>(tambahLog, []),
     pesan: [

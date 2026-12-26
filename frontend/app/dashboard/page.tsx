@@ -31,6 +31,7 @@ import type {
   LayerPeta,
   RencanaAgen,
   SesiAnalisis,
+  TitikAlternatif,
   TitikKoordinat,
 } from "@/lib/analisis-types";
 
@@ -79,6 +80,8 @@ export default function DashboardPage() {
   const [mengirimBrief, setMengirimBrief] = useState(false);
   // Titik yang baru dipilih. Hasil lama tetap tampil sampai brief baru dikirim.
   const [titikBaru, setTitikBaru] = useState<TitikKoordinat | null>(null);
+  const [fokus, setFokus] = useState<TitikAlternatif | null>(null);
+  const [petaPenuh, setPetaPenuh] = useState(false);
   const aksesRef = useRef<SesiBaru | null>(null);
   const permintaanTitikRef = useRef(0);
 
@@ -181,6 +184,8 @@ export default function DashboardPage() {
       const akses = await buatSesi(brief, titik);
       aksesRef.current = akses;
       setTitikBaru(null);
+      setFokus(null);
+      setPetaPenuh(false);
       setSesi((prev) => ({
         ...createInitialSesi(),
         id: akses.id,
@@ -301,6 +306,7 @@ export default function DashboardPage() {
     );
   };
 
+  const sesiDiPeta = titikBaru ? { ...sesi, titik: titikBaru } : sesi;
   const canDownload =
     sesi.status === "menunggu_aksi" ||
     sesi.status === "mengirim" ||
@@ -347,26 +353,58 @@ export default function DashboardPage() {
             <div className="min-w-0 flex-1 p-3 md:p-4">
               <div className="relative h-full min-h-[420px] overflow-hidden rounded-[16px] border border-[#ECECEA] bg-[#F0EFEB] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                 <PetaUtama
-                  sesi={titikBaru ? { ...sesi, titik: titikBaru } : sesi}
+                  sesi={sesiDiPeta}
                   activeLayers={activeLayers}
                   onPickPoint={handlePickPoint}
+                  fokus={fokus}
                 />
 
-                {/* Hasil dan log di atas peta. Rincian Faktor bergulir bila tidak muat. */}
-                {(showResults || sesi.log.length > 0) && (
+                {showResults && petaPenuh && (
+                  <button
+                    type="button"
+                    onClick={() => setPetaPenuh(false)}
+                    className="absolute bottom-10 left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#1A1A1A] px-4 py-2.5 text-[13px] font-medium text-white shadow-md hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                  >
+                    Tampilkan hasil
+                  </button>
+                )}
+
+                {/* Selama analisis berjalan, hanya log yang tampil di atas peta. */}
+                {!showResults && sesi.log.length > 0 && (
+                  <div className="absolute inset-x-4 bottom-10 z-10 sm:inset-x-5">
+                    <LogTool items={sesi.log} visible />
+                  </div>
+                )}
+
+                {/* Hasil di atas peta. Bagian bawahnya bergulir bila tidak muat. */}
+                {showResults && !petaPenuh && (
                   <div className="pointer-events-none absolute inset-x-4 bottom-10 top-4 z-10 flex flex-col gap-3 sm:inset-x-5 sm:top-5 [&>*]:pointer-events-auto">
-                    <div className="flex-none empty:hidden">
-                      <StatCards sesi={sesi} visible={showResults} />
+                    <div className="flex-none">
+                      <StatCards sesi={sesi} visible />
                     </div>
-                    <div className="min-h-0 max-w-[420px] flex-initial overflow-y-auto rounded-[14px] empty:hidden">
-                      <PanelSkor faktor={sesi.faktor} visible={showResults} />
-                    </div>
-                    <div className="mt-auto grid flex-none grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-                      <DaftarAlternatif
-                        items={sesi.alternatif}
-                        visible={showResults && sesi.alternatif !== undefined}
-                      />
-                      <LogTool items={sesi.log} visible ringkas={showResults} />
+                    <button
+                      type="button"
+                      onClick={() => setPetaPenuh(true)}
+                      className="flex-none self-start rounded-full border border-[#DCDCD9] bg-white px-4 py-2 text-[12px] font-medium text-[#1A1A1A] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:bg-[#F7F7F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                    >
+                      Lihat peta
+                    </button>
+                    <div className="grid min-h-0 grid-cols-1 items-start gap-3 overflow-y-auto rounded-[14px] xl:grid-cols-2">
+                      <PanelSkor faktor={sesi.faktor} visible />
+                      <div className="grid grid-cols-1 gap-3">
+                        <DaftarAlternatif
+                          items={sesi.alternatif}
+                          visible={sesi.alternatif !== undefined}
+                          onLihat={(item) => {
+                            setFokus({ ...item });
+                            setPetaPenuh(true);
+                          }}
+                          onNilai={({ lat, lon, nama }) =>
+                            void handlePickPoint({ lat, lon, nama })
+                          }
+                        />
+                        <LogTool items={sesi.log} visible />
+                      </div>
                     </div>
                   </div>
                 )}

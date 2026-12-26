@@ -66,6 +66,7 @@ export type TitikAlternatif = {
   label: string;
   alasan: string;
   statusLahan: StatusLahan;
+  jarakM: number;
 };
 
 export type LogToolEntry = {

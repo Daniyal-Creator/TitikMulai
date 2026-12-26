@@ -2,7 +2,10 @@
 
 from typing import Any
 
-from app.tools.dasar import NAMA_JENIS
+from app.tools.dasar import NAMA_JENIS, RADIUS_KOMPETITOR_LUAS_M, RADIUS_KOMPETITOR_M, angka
+
+# Pencarian kompetitor kedua, hanya dijalankan bila yang pertama terlalu sedikit.
+KOMPETITOR_LUAS = "cari_kompetitor_luas"
 
 
 def jelaskan(hasil: dict[str, Any], jenis_usaha: str) -> str:
@@ -19,4 +22,30 @@ def jelaskan(hasil: dict[str, Any], jenis_usaha: str) -> str:
             f"Blok ini layak bersyarat karena {', '.join(hasil['blok']['penyebab'])}, "
             "jadi cek izin dan kondisinya di lapangan."
         )
+    if hasil["sudah_terbaik"]:
+        kalimat.append("Titik ini sudah yang terbaik di sekitarnya.")
+    else:
+        kalimat.append(
+            f"Ada {len(hasil['alternatif'])} titik lain di sekitar dengan skor lebih tinggi."
+        )
     return " ".join(kalimat)
+
+
+def catatan_keterbatasan(tool: dict[str, dict[str, Any]], radius_m: int) -> list[str]:
+    """Hal yang membuat hasil perlu dibaca lebih hati-hati."""
+    catatan = []
+    if luas := tool.get(KOMPETITOR_LUAS):
+        jenis = NAMA_JENIS[luas["jenis_usaha"]]
+        dekat = tool["cari_kompetitor"]["jumlah"]
+        tercatat = f"hanya mencatat {angka(dekat)}" if dekat else "belum mencatat"
+        catatan.append(
+            f"OpenStreetMap {tercatat} {jenis} dalam {angka(RADIUS_KOMPETITOR_M)} m, sedangkan "
+            f"dalam {angka(RADIUS_KOMPETITOR_LUAS_M)} m ada {angka(luas['jumlah'])}. Datanya bisa "
+            "belum lengkap, jadi hitung langsung pesaing di lapangan."
+        )
+    if tool["query_penduduk"]["dekat_batas_kota"]:
+        catatan.append(
+            f"Sebagian area dalam {angka(radius_m)} m berada di luar Kota Bogor. Penduduk di "
+            "sana tidak ikut dihitung, jadi angkanya bisa lebih rendah dari kenyataan."
+        )
+    return catatan

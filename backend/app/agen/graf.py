@@ -14,10 +14,10 @@ from psycopg_pool import AsyncConnectionPool
 
 from app.agen.brief import BriefTerurai
 from app.agen.kejadian import ubah_status
-from app.agen.penjelasan import jelaskan
+from app.agen.penjelasan import KOMPETITOR_LUAS, catatan_keterbatasan, jelaskan
 from app.agen.rencana import rencana_bawaan
 from app.tools.daftar import jalankan_tool
-from app.tools.dasar import RADIUS_KOMPETITOR_M, Konteks
+from app.tools.dasar import RADIUS_KOMPETITOR_LUAS_M, RADIUS_KOMPETITOR_M, Konteks
 
 
 class Keadaan(TypedDict, total=False):
@@ -51,17 +51,25 @@ def buat_graf(pool: AsyncConnectionPool, penyimpan: BaseCheckpointSaver) -> Comp
         return {"rencana": interrupt({"gerbang": "rencana"}), "hasil_tool": {}}
 
     def langkah_berikutnya(state: Keadaan) -> str | None:
-        return next((t for t in state["rencana"]["langkah"] if t not in state["hasil_tool"]), None)
+        hasil = state["hasil_tool"]
+        # Bila kompetitor terlalu sedikit, cari lebih jauh untuk memberi konteks.
+        if hasil.get("cari_kompetitor", {}).get("data_tipis") and KOMPETITOR_LUAS not in hasil:
+            return KOMPETITOR_LUAS
+        return next((t for t in state["rencana"]["langkah"] if t not in hasil), None)
 
     async def jalankan_langkah(state: Keadaan) -> Keadaan:
-        nama = langkah_berikutnya(state)
-        assert nama is not None  # noqa: S101 - dijaga oleh sisi graf
+        langkah = langkah_berikutnya(state)
+        assert langkah is not None  # noqa: S101 - dijaga oleh sisi graf
         rencana = state["rencana"]
-        masukan: dict[str, Any] = {}
-        if nama in {"query_penduduk", "cari_pusat_aktivitas"}:
-            masukan["radius_m"] = rencana["radius_analisis_m"]
-        elif nama == "cari_kompetitor":
-            masukan["radius_m"] = RADIUS_KOMPETITOR_M
+        radius = {
+            "query_penduduk": rencana["radius_analisis_m"],
+            "cari_pusat_aktivitas": rencana["radius_analisis_m"],
+            "cari_kompetitor": RADIUS_KOMPETITOR_M,
+            KOMPETITOR_LUAS: RADIUS_KOMPETITOR_LUAS_M,
+            "cari_titik_alternatif": rencana["radius_cari_m"],
+        }
+        nama = "cari_kompetitor" if langkah == KOMPETITOR_LUAS else langkah
+        masukan = {"radius_m": radius[langkah]} if langkah in radius else {}
         hasil = await jalankan_tool(
             pool,
             state["sesi_id"],
@@ -75,7 +83,7 @@ def buat_graf(pool: AsyncConnectionPool, penyimpan: BaseCheckpointSaver) -> Comp
                 radius_analisis_m=rencana["radius_analisis_m"],
             ),
         )
-        return {"hasil_tool": {**state["hasil_tool"], nama: hasil}}
+        return {"hasil_tool": {**state["hasil_tool"], langkah: hasil}}
 
     async def rangkum(state: Keadaan) -> Keadaan:
         t = state["hasil_tool"]
@@ -83,6 +91,9 @@ def buat_graf(pool: AsyncConnectionPool, penyimpan: BaseCheckpointSaver) -> Comp
             **t["hitung_skor"],
             "jumlah_kompetitor": t["cari_kompetitor"]["jumlah"],
             "blok": t["klasifikasi_blok"],
+            "alternatif": t["cari_titik_alternatif"]["alternatif"],
+            "sudah_terbaik": t["cari_titik_alternatif"]["sudah_terbaik"],
+            "catatan": catatan_keterbatasan(t, state["rencana"]["radius_analisis_m"]),
         }
         hasil["penjelasan"] = jelaskan(hasil, state["brief"]["jenis_usaha"])
         async with pool.connection() as koneksi:

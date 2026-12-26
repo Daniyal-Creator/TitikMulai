@@ -6,6 +6,7 @@ import { MapPinOff } from "lucide-react";
 import type {
   LayerPeta,
   SesiAnalisis,
+  TitikAlternatif,
   TitikKoordinat,
 } from "@/lib/analisis-types";
 import {
@@ -27,6 +28,8 @@ type PetaUtamaProps = {
   sesi: SesiAnalisis;
   activeLayers: Set<LayerPeta>;
   onPickPoint: (titik: TitikKoordinat) => void;
+  /** Titik Alternatif yang sedang disorot dari daftar. */
+  fokus: TitikAlternatif | null;
 };
 
 type BlokDipilih = { blok: Blok; lat: number; lon: number };
@@ -74,24 +77,27 @@ const LEGENDA: Partial<Record<LayerPeta, LegendaPeta>> = {
 const adaLapisanBlok = (layers: Set<LayerPeta>) =>
   layers.has("status_lahan") || layers.has("jenis_usaha_terbaik");
 
-function markerEl(kind: "main" | "alt" | "poi") {
+function markerEl(kind: "main" | "alt", nomor = 0) {
   const el = document.createElement("div");
   if (kind === "main") {
     el.className = "tm-marker-main";
     el.innerHTML =
       '<div style="width:18px;height:18px;border-radius:9999px;background:#FFFFFF;border:3px solid #F5821F;box-shadow:0 2px 8px rgba(0,0,0,0.25)"></div>';
-  } else if (kind === "alt") {
-    el.className = "tm-marker-alt";
-    el.innerHTML =
-      '<div style="width:14px;height:14px;border-radius:9999px;background:#FFFFFF;border:3px solid #457CA4;box-shadow:0 2px 6px rgba(0,0,0,0.2)"></div>';
   } else {
-    el.innerHTML =
-      '<div style="width:10px;height:10px;border-radius:9999px;background:#8C8C88;border:2px solid #FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,0.2)"></div>';
+    // Nomornya sama dengan urutan di daftar Titik Alternatif.
+    el.className =
+      "tm-marker-alt flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-[#457CA4] text-[12px] font-semibold text-white shadow-md";
+    el.textContent = String(nomor);
   }
   return el;
 }
 
-export function PetaUtama({ sesi, activeLayers, onPickPoint }: PetaUtamaProps) {
+export function PetaUtama({
+  sesi,
+  activeLayers,
+  onPickPoint,
+  fokus,
+}: PetaUtamaProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
@@ -268,23 +274,18 @@ export function PetaUtama({ sesi, activeLayers, onPickPoint }: PetaUtamaProps) {
         .setLngLat([sesi.titik.lon, sesi.titik.lat])
         .addTo(map);
       markersRef.current.push(main);
-      map.easeTo({
-        center: [sesi.titik.lon, sesi.titik.lat],
-        zoom: Math.max(map.getZoom(), 14),
-        duration: 600,
-      });
     }
 
     if (activeLayers.has("titik_alternatif") && sesi.alternatif) {
-      for (const alt of sesi.alternatif) {
+      for (const [i, alt] of sesi.alternatif.entries()) {
         const m = new maplibregl.Marker({
-          element: markerEl("alt"),
+          element: markerEl("alt", i + 1),
           anchor: "center",
         })
           .setLngLat([alt.lon, alt.lat])
           .setPopup(
             new maplibregl.Popup({ offset: 10 }).setText(
-              `${alt.nama} — ${alt.skor}/100`,
+              `${i + 1}. ${alt.nama}: ${alt.skor}/100`,
             ),
           )
           .addTo(map);
@@ -292,6 +293,30 @@ export function PetaUtama({ sesi, activeLayers, onPickPoint }: PetaUtamaProps) {
       }
     }
   }, [sesi.titik, sesi.alternatif, activeLayers]);
+
+  // Kamera hanya bergerak saat Titik atau hasilnya berubah, bukan saat lapisan diubah.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !sesi.titik) return;
+    const pusat: [number, number] = [sesi.titik.lon, sesi.titik.lat];
+    if (!sesi.alternatif?.length) {
+      map.easeTo({
+        center: pusat,
+        zoom: Math.max(map.getZoom(), 14),
+        duration: 600,
+      });
+      return;
+    }
+    const batas = new maplibregl.LngLatBounds(pusat, pusat);
+    for (const alt of sesi.alternatif) batas.extend([alt.lon, alt.lat]);
+    map.fitBounds(batas, { padding: 70, maxZoom: 15, duration: 600 });
+  }, [sesi.titik, sesi.alternatif]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !fokus) return;
+    map.flyTo({ center: [fokus.lon, fokus.lat], zoom: 16, duration: 800 });
+  }, [fokus]);
 
   // sync layer visibility
   useEffect(() => {

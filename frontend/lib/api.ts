@@ -73,6 +73,20 @@ const hasilSchema = z.object({
   peringkat_kota: z.number(),
   jumlah_kompetitor: z.number(),
   penjelasan: z.string(),
+  catatan: z.array(z.string()),
+  alternatif: z.array(
+    z.object({
+      blok: z.string(),
+      nama: z.string(),
+      lat: z.number(),
+      lon: z.number(),
+      jarak_m: z.number(),
+      skor: z.number(),
+      label: z.string(),
+      status: z.enum(["layak", "bersyarat"]),
+      alasan: z.string(),
+    }),
+  ),
   faktor: z.array(
     z.object({
       kunci: faktorKunciSchema,

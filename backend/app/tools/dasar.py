@@ -8,6 +8,7 @@ from psycopg.rows import dict_row
 from pydantic import BaseModel
 
 RADIUS_KOMPETITOR_M = 500
+RADIUS_KOMPETITOR_LUAS_M = 2000
 
 
 @dataclass(frozen=True)

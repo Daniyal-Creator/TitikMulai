@@ -10,14 +10,25 @@ from fastapi.testclient import TestClient
 from kota_uji import PARAMETER, lokasi
 
 BRIEF = "Buka coffee shop, modal 150 juta, target mahasiswa"
-TOOL_ANALISIS = [
+LANGKAH = [
     "query_penduduk",
     "cari_pusat_aktivitas",
     "cari_kompetitor",
     "hitung_akses",
     "klasifikasi_blok",
     "hitung_skor",
+    "cari_titik_alternatif",
 ]
+# Kota buatan hanya punya satu coffee shop, jadi pencarian kompetitor selalu diperluas.
+TOOL_ANALISIS = [*LANGKAH[:3], "cari_kompetitor", *LANGKAH[3:]]
+HANYA_PENDUDUK = {
+    "aktivitas": 0,
+    "kompetitor": 0,
+    "penduduk": 100,
+    "daya_beli": 0,
+    "akses": 0,
+    "magnet": 0,
+}
 
 
 class Sesi:
@@ -78,7 +89,7 @@ def test_agen_berhenti_di_persetujuan_rencana(sesi: Sesi) -> None:
     assert isi["status"] == "menunggu_rencana"
     assert isi["rencana"]["bobot"] == PARAMETER["bobot"]["coffee_shop"]
     assert isi["rencana"]["mode"] == "bawaan"
-    assert isi["rencana"]["langkah"] == TOOL_ANALISIS
+    assert isi["rencana"]["langkah"] == LANGKAH
     # Titik sudah diperiksa, tetapi belum ada tool analisis yang berjalan.
     assert tool(kejadian) == ["cek_wilayah_layanan"]
     assert isi["hasil"] is None
@@ -102,7 +113,8 @@ def test_setelah_disetujui_skor_tampil_dan_semua_angkanya_ada_di_log(sesi: Sesi)
     assert sum(f["kontribusi"] for f in hasil["faktor"]) == pytest.approx(71, abs=0.1)
     assert all(f["sumber"] for f in hasil["faktor"])
 
-    log = {i["tool"]: i for t, i in kejadian if t == "tool_selesai"}
+    # Pencarian kompetitor yang pertama, dalam 500 m, adalah yang dipakai skor.
+    log = {i["tool"]: i for t, i in reversed(kejadian) if t == "tool_selesai"}
     assert log["hitung_skor"]["hasil"]["faktor"] == hasil["faktor"]
     assert "71/100" in log["hitung_skor"]["ringkas"]
     assert log["query_penduduk"]["hasil"]["jumlah"] == 100
@@ -114,24 +126,16 @@ def test_setelah_disetujui_skor_tampil_dan_semua_angkanya_ada_di_log(sesi: Sesi)
 
 def test_bobot_dan_radius_dari_pengguna_dipakai(sesi: Sesi) -> None:
     sesi.ikuti()
-    bobot = {
-        "aktivitas": 0,
-        "kompetitor": 0,
-        "penduduk": 100,
-        "daya_beli": 0,
-        "akses": 0,
-        "magnet": 0,
-    }
-    assert sesi.jalankan(bobot=bobot, radius_analisis_m=500).status_code == 200
+    assert sesi.jalankan(bobot=HANYA_PENDUDUK, radius_analisis_m=500).status_code == 200
     kejadian = sesi.ikuti()
     hasil = sesi.lihat()["hasil"]
     assert hasil["skor"] == 20
     assert hasil["label"] == "Kurang cocok"
     assert hasil["peringkat_kota"] == 0
-    masukan = {i["tool"]: i["masukan"] for t, i in kejadian if t == "tool_selesai"}
-    assert masukan["query_penduduk"] == {"radius_m": 500}
+    masukan = [(i["tool"], i["masukan"]) for t, i in kejadian if t == "tool_selesai"]
+    assert ("query_penduduk", {"radius_m": 500}) in masukan
     # Kompetitor selalu dihitung dalam 500 m.
-    assert masukan["cari_kompetitor"] == {"radius_m": 500}
+    assert ("cari_kompetitor", {"radius_m": 500}) in masukan
 
 
 @pytest.mark.parametrize(
@@ -189,7 +193,7 @@ def test_analisis_dilanjutkan_dari_langkah_terakhir_setelah_server_mati(
 
     monkeypatch.setitem(daftar.TOOL, "hitung_akses", rusak)
     kejadian = sesi.ikuti()
-    assert tool(kejadian) == TOOL_ANALISIS[:3]
+    assert tool(kejadian) == TOOL_ANALISIS[:4]
     # Dicoba dua kali sebelum menyerah, dan pesan teknisnya tidak dibocorkan.
     assert tool(kejadian, "tool_gagal") == ["hitung_akses", "hitung_akses"]
     assert "terputus" not in json.dumps(kejadian)
@@ -198,8 +202,8 @@ def test_analisis_dilanjutkan_dari_langkah_terakhir_setelah_server_mati(
     monkeypatch.setitem(daftar.TOOL, "hitung_akses", asli)
     balasan = sesi.klien.post(f"/api/v1/sesi/{sesi.id}/lanjut", headers=sesi.kepala)
     assert balasan.status_code == 200
-    # Tiga langkah pertama tidak diulang.
-    assert tool(sesi.ikuti()) == TOOL_ANALISIS[3:]
+    # Langkah yang sudah selesai tidak diulang.
+    assert tool(sesi.ikuti()) == TOOL_ANALISIS[4:]
     assert sesi.lihat()["status"] == "menunggu_asumsi"
 
 
@@ -220,3 +224,86 @@ def test_sesi_hanya_bisa_dibuka_dengan_tokennya(sesi: Sesi, kepala: dict[str, st
         balasan = sesi.klien.request(metode, f"/api/v1/sesi/{sesi.id}{jalur}", headers=kepala)
         assert balasan.status_code == 404
         assert balasan.json()["kode"] == "SESI_TIDAK_ADA"
+
+
+def test_titik_yang_sudah_terbaik_dinyatakan_terbaik(sesi: Sesi) -> None:
+    sesi.ikuti()
+    sesi.jalankan()
+    log = {i["tool"]: i for t, i in sesi.ikuti() if t == "tool_selesai"}
+    hasil = sesi.lihat()["hasil"]
+    assert hasil["alternatif"] == []
+    assert hasil["sudah_terbaik"] is True
+    assert "sudah yang terbaik" in log["cari_titik_alternatif"]["ringkas"]
+
+
+def test_alternatif_lebih_tinggi_beserta_alasannya(
+    klien_kota: TestClient, koneksi: psycopg.Connection
+) -> None:
+    sesi = Sesi(klien_kota, lokasi(koneksi, 300))  # Blok B1
+    sesi.ikuti()
+    sesi.jalankan()
+    log = {i["tool"]: i for t, i in sesi.ikuti() if t == "tool_selesai"}
+    hasil = sesi.lihat()["hasil"]
+    assert hasil["skor"] == 29
+    assert hasil["sudah_terbaik"] is False
+    (alternatif,) = hasil["alternatif"]
+    assert log["cari_titik_alternatif"]["hasil"]["alternatif"] == [alternatif]
+    assert alternatif["blok"] == "A1"
+    assert alternatif["nama"] == "Jalan Pajajaran, Babakan"
+    assert alternatif["skor"] == 71
+    assert alternatif["label"] == "Cocok"
+    assert alternatif["jarak_m"] == 250
+    assert alternatif["status"] == "layak"
+    assert "pusat aktivitas (80 dibanding 20)" in alternatif["alasan"]
+
+
+def test_alternatif_bersyarat_diberi_catatan_dan_titiknya_bisa_dipakai(sesi: Sesi) -> None:
+    sesi.ikuti()
+    sesi.jalankan(bobot=HANYA_PENDUDUK)
+    sesi.ikuti()
+    # Blok C1 tidak layak, jadi tidak pernah muncul walaupun lebih dekat dengan B1.
+    (alternatif,) = sesi.lihat()["hasil"]["alternatif"]
+    assert alternatif["blok"] == "B1"
+    assert alternatif["status"] == "bersyarat"
+    assert "sungai atau badan air" in alternatif["alasan"]
+    assert "cek izin" in alternatif["alasan"]
+    # Pusat Blok B1 berada di sungai, jadi titiknya harus digeser ke tepinya.
+    cek = sesi.klien.post(
+        "/api/v1/titik/cek", json={"lat": alternatif["lat"], "lon": alternatif["lon"]}
+    ).json()
+    assert cek["boleh"] is True
+    assert cek["blok"] == "B1"
+
+
+def test_data_tipis_diperluas_dan_diberi_catatan(sesi: Sesi) -> None:
+    sesi.ikuti()
+    sesi.jalankan()
+    kejadian = sesi.ikuti()
+    radius = [
+        i["masukan"]["radius_m"]
+        for t, i in kejadian
+        if t == "tool_selesai" and i["tool"] == "cari_kompetitor"
+    ]
+    assert radius == [500, 2000]
+    hasil = sesi.lihat()["hasil"]
+    # Skor dan kartu ringkasan tetap memakai 500 m.
+    assert hasil["jumlah_kompetitor"] == 1
+    assert any("1 coffee shop dalam 500 m" in c for c in hasil["catatan"])
+    # Kota buatan jauh lebih kecil daripada radiusnya.
+    assert any("luar Kota Bogor" in c for c in hasil["catatan"])
+
+
+def test_data_cukup_tidak_diberi_catatan_tipis(
+    klien_kota: TestClient, koneksi: psycopg.Connection, url_uji: str
+) -> None:
+    with psycopg.connect(url_uji) as k:
+        k.execute(
+            "insert into tm.objek (osm_id, faktor, subtipe, jenis_usaha, nama, sumber, geom) "
+            "select 'node/' || (100 + n), faktor, subtipe, jenis_usaha, nama, sumber, geom "
+            "from tm.objek, generate_series(1, 2) n where osm_id = 'node/1'"
+        )
+    sesi = Sesi(klien_kota, lokasi(koneksi, 125))
+    sesi.ikuti()
+    sesi.jalankan()
+    assert tool(sesi.ikuti()) == LANGKAH
+    assert not any("coffee shop" in c for c in sesi.lihat()["hasil"]["catatan"])

@@ -7,8 +7,6 @@ import type { LogToolEntry } from "@/lib/analisis-types";
 type Props = {
   items: LogToolEntry[];
   visible: boolean;
-  /** Lebih pendek, supaya hasil analisis tetap terlihat. */
-  ringkas?: boolean;
 };
 
 function statusLabel(status: LogToolEntry["status"]) {
@@ -28,7 +26,7 @@ function statusLabel(status: LogToolEntry["status"]) {
   };
 }
 
-export function LogTool({ items, visible, ringkas }: Props) {
+export function LogTool({ items, visible }: Props) {
   const [collapsed, setCollapsed] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   if (!visible) return null;
@@ -57,9 +55,7 @@ export function LogTool({ items, visible, ringkas }: Props) {
       </div>
 
       {!collapsed && (
-        <div
-          className={`overflow-auto ${ringkas ? "max-h-[112px]" : "max-h-[260px]"}`}
-        >
+        <div className="max-h-[260px] overflow-auto">
           {items.length === 0 ? (
             <p className="px-4 py-4 text-[12px] text-[#8C8C88]">
               Belum ada log. Jalankan analisis untuk melihat langkah tool.

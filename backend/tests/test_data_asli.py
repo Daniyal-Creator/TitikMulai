@@ -125,3 +125,36 @@ def test_skor_tool_sama_dengan_peta_blok_bila_bobotnya_standar() -> None:
                 assert hasil is not None
                 assert hasil[0] == pytest.approx(skor, abs=0.01)
                 assert hasil[1] == peringkat
+
+
+@pytest.mark.parametrize("jenis", ["coffee_shop", "kedai_makanan"])
+def test_alternatif_dengan_data_asli(jenis: str) -> None:
+    """Dari 12 Blok acak di seluruh rentang skor."""
+    from app.tools.cari_titik_alternatif import cari_titik_alternatif
+    from app.tools.dasar import Konteks
+
+    async def jalankan() -> int:
+        jumlah = 0
+        async with await psycopg.AsyncConnection.connect(pengaturan().database_url) as k:
+            bobot = (
+                await (await k.execute("select isi from tm.parameter where aktif")).fetchall()
+            )[0][0]["bobot"][jenis]
+            hasil = await k.execute(
+                "select s.kode, d.skor from tm.skor_dasar d join tm.sel s on s.id = d.sel_id "
+                "where d.jenis_usaha = %s order by md5(s.kode) limit 12",
+                (jenis,),
+            )
+            for blok, skor in await hasil.fetchall():
+                h = await cari_titik_alternatif(Konteks(k, blok, jenis, bobot, 1000), 2000)
+                assert len(h.alternatif) <= 3
+                assert h.sudah_terbaik == (not h.alternatif)
+                for a in h.alternatif:
+                    jumlah += 1
+                    assert a.skor > round(skor - 0.001)
+                    assert a.jarak_m <= 2000
+                    cek = await cek_titik(k, a.lat, a.lon)
+                    assert cek.boleh
+                    assert cek.blok == a.blok
+        return jumlah
+
+    assert asyncio.run(jalankan()) > 10
