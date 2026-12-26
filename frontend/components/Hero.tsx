@@ -4,7 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import IconImage from "/public/logo.png";
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import { heroContent } from "@/src/data/landing";
 
 const scatterCards = [
@@ -55,8 +60,16 @@ function ScatterCard({
   progress: ReturnType<typeof useScroll>["scrollYProgress"];
   reduce: boolean;
 }) {
-  const x = useTransform(progress, [0, 0.45], [reduce ? 0 : card.start.x, card.end.x]);
-  const y = useTransform(progress, [0, 0.45], [reduce ? 0 : card.start.y, card.end.y]);
+  const x = useTransform(
+    progress,
+    [0, 0.45],
+    [reduce ? 0 : card.start.x, card.end.x],
+  );
+  const y = useTransform(
+    progress,
+    [0, 0.45],
+    [reduce ? 0 : card.start.y, card.end.y],
+  );
   const rotate = useTransform(
     progress,
     [0, 0.45],
@@ -70,7 +83,13 @@ function ScatterCard({
       className={`pointer-events-none absolute z-20 hidden overflow-hidden rounded-[16px] border-4 border-white bg-white shadow-[0_10px_30px_rgba(0,0,0,0.10)] md:block ${card.className}`}
       aria-hidden="true"
     >
-      <Image src={card.src} alt={card.alt} fill className="object-cover" sizes="200px" />
+      <Image
+        src={card.src}
+        alt={card.alt}
+        fill
+        className="object-cover"
+        sizes="200px"
+      />
     </motion.div>
   );
 }
@@ -131,11 +150,19 @@ export function Hero() {
           </p>
         </div>
 
-        <div ref={ref} className="relative mx-auto mt-12 max-w-[1240px] pb-28 sm:mt-16 sm:pb-32">
+        <div
+          ref={ref}
+          className="relative mx-auto mt-12 max-w-[1240px] pb-28 sm:mt-16 sm:pb-32"
+        >
           <Badge />
 
           {scatterCards.map((card) => (
-            <ScatterCard key={card.id} card={card} progress={scrollYProgress} reduce={reduce} />
+            <ScatterCard
+              key={card.id}
+              card={card}
+              progress={scrollYProgress}
+              reduce={reduce}
+            />
           ))}
 
           {/* Photo with concave top/bottom */}
