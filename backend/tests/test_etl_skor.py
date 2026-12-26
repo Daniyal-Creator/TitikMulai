@@ -10,7 +10,7 @@ import pytest
 from shapely.geometry import Point, box
 
 from etl.batas_grid import METER, WGS84, buat_blok
-from etl.faktor import hitung_faktor, hitung_skor_dasar
+from etl.faktor import hitung_faktor, hitung_saingan, hitung_skor_dasar, isi_populasi_siang
 from etl.lahan import beri_status, buat_lahan
 from etl.objek import MANUAL, buat_objek, jenjang, petakan
 from etl.simpan import simpan_blok, simpan_faktor, simpan_objek, simpan_parameter
@@ -80,7 +80,9 @@ def blok(
 ) -> gpd.GeoDataFrame:
     tua = gpd.GeoSeries([Point(X + 1100, Y + 100)], crs=METER)
     jalan = objek[objek["subtipe"] == "jalan_utama"].geometry
-    return beri_status(buat_blok(kelurahan), lahan, tua, jalan, PAR["lahan"])
+    hasil = beri_status(buat_blok(kelurahan), lahan, tua, jalan, PAR["lahan"])
+    hasil["populasi_siang"] = isi_populasi_siang(hasil, objek)
+    return hasil
 
 
 @pytest.fixture(scope="module")
@@ -163,6 +165,18 @@ def test_kawasan_ramai_mengalahkan_kawasan_kosong(faktor: pd.DataFrame) -> None:
     assert skor["peringkat_kota"].between(0, 100).all()
 
 
+def test_populasi_siang_masuk_ke_blok_tempatnya(blok: gpd.GeoDataFrame) -> None:
+    ada = blok[blok["populasi_siang"] > 0]
+    assert ada[["kode", "populasi_siang"]].to_numpy().tolist() == [["H2", 996.0]]
+
+
+def test_saingan_paling_kuat_di_dekat_kompetitor(
+    blok: gpd.GeoDataFrame, objek: gpd.GeoDataFrame
+) -> None:
+    s = hitung_saingan(blok, objek, PAR).set_index(["jenis_usaha", "lambda", "kode"])["jumlah"]
+    assert s["coffee_shop", 2.0, "H2"] > s["coffee_shop", 2.0, "A3"] > 0
+
+
 def test_hasil_tersimpan_dan_aman_diulang(
     koneksi: psycopg.Connection,
     kelurahan: gpd.GeoDataFrame,
@@ -175,7 +189,9 @@ def test_hasil_tersimpan_dan_aman_diulang(
         simpan_parameter(koneksi, PAR)
         simpan_blok(koneksi, kelurahan, blok)
         simpan_objek(koneksi, objek, lahan)
-        simpan_faktor(koneksi, faktor, hitung_skor_dasar(faktor, PAR))
+        simpan_faktor(
+            koneksi, faktor, hitung_skor_dasar(faktor, PAR), hitung_saingan(blok, objek, PAR)
+        )
 
     def satu(kueri: str) -> Any:
         baris = koneksi.execute(kueri.encode()).fetchone()

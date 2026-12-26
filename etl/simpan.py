@@ -26,9 +26,9 @@ def simpan_blok(
         )
         kursor.executemany(
             "insert into tm.sel (kode, geom, pusat, luas_m2, kelurahan_id, penduduk, "
-            "porsi_non_usaha, status_lahan, penyebab) "
+            "porsi_non_usaha, status_lahan, penyebab, populasi_siang) "
             "select %s, st_geomfromwkb(%s, 4326), st_geomfromwkb(%s, 32748), %s, id, "
-            "%s, %s, %s, %s from tm.kelurahan where kode = %s",
+            "%s, %s, %s, %s, %s from tm.kelurahan where kode = %s",
             [
                 (
                     b.kode,
@@ -39,6 +39,7 @@ def simpan_blok(
                     b.porsi_non_usaha,
                     b.status_lahan,
                     b.penyebab,
+                    b.populasi_siang,
                     b.kode_kelurahan,
                 )
                 for b, geom in zip(blok.itertuples(), blok.geometry.to_crs(WGS84), strict=True)
@@ -80,10 +81,16 @@ def simpan_tempat(koneksi: psycopg.Connection, tempat: gpd.GeoDataFrame) -> None
             salin.write_row((t.nama, t.jenis, t.wilayah, f"SRID=4326;{geom}"))
 
 
-def simpan_faktor(koneksi: psycopg.Connection, faktor: pd.DataFrame, skor: pd.DataFrame) -> None:
-    koneksi.execute("truncate tm.faktor_sel, tm.skor_dasar")
+def simpan_faktor(
+    koneksi: psycopg.Connection, faktor: pd.DataFrame, skor: pd.DataFrame, saingan: pd.DataFrame
+) -> None:
+    koneksi.execute("truncate tm.faktor_sel, tm.skor_dasar, tm.saingan_sel")
     id_blok: dict[str, int] = dict(koneksi.execute("select kode, id from tm.sel").fetchall())
-    for tabel, data in (("tm.faktor_sel", faktor), ("tm.skor_dasar", skor)):
+    for tabel, data in (
+        ("tm.faktor_sel", faktor),
+        ("tm.skor_dasar", skor),
+        ("tm.saingan_sel", saingan),
+    ):
         data = data.assign(sel_id=data["kode"].map(id_blok)).drop(columns="kode")
         with (
             koneksi.cursor() as kursor,

@@ -20,7 +20,7 @@ LANGKAH = [
     "cari_titik_alternatif",
 ]
 # Kota buatan hanya punya satu coffee shop, jadi pencarian kompetitor selalu diperluas.
-TOOL_ANALISIS = [*LANGKAH[:3], "cari_kompetitor", *LANGKAH[3:]]
+TOOL_ANALISIS = [*LANGKAH[:3], "cari_kompetitor", *LANGKAH[3:], "estimasi_omzet"]
 HANYA_PENDUDUK = {
     "aktivitas": 0,
     "kompetitor": 0,
@@ -305,5 +305,5 @@ def test_data_cukup_tidak_diberi_catatan_tipis(
     sesi = Sesi(klien_kota, lokasi(koneksi, 125))
     sesi.ikuti()
     sesi.jalankan()
-    assert tool(sesi.ikuti()) == LANGKAH
+    assert tool(sesi.ikuti()) == [*LANGKAH, "estimasi_omzet"]
     assert not any("coffee shop" in c for c in sesi.lihat()["hasil"]["catatan"])

@@ -14,12 +14,14 @@ import { SidebarAnalisis } from "@/components/dashboard/SidebarAnalisis";
 import { StatCards } from "@/components/dashboard/StatCards";
 import { TopBarAnalisis } from "@/components/dashboard/TopBarAnalisis";
 import { createInitialSesi } from "@/lib/analisis-mock";
-import { tambahPesan } from "@/lib/analisis-machine";
+import { dariOmzet, tambahPesan } from "@/lib/analisis-machine";
 import {
   GalatApi,
   buatSesi,
   cekTitik,
   lanjutkanSesi,
+  pratinjauOmzet,
+  setujuiAsumsi,
   setujuiRencana,
   type SesiBaru,
   type TitikPengganti,
@@ -35,7 +37,6 @@ import {
 import { useSesiServer } from "@/lib/use-sesi-server";
 import type {
   AsumsiOmzet,
-  HasilOmzet,
   LayerPeta,
   RencanaAgen,
   SesiAnalisis,
@@ -134,19 +135,21 @@ export default function DashboardPage() {
     [bersihkan, ikutiSesi],
   );
 
-  const mulaiBaru = () => {
+  const mulaiBaru = useCallback(() => {
     berhenti();
     bersihkan();
     aksesRef.current = null;
     setSesi(createInitialSesi());
-  };
+  }, [berhenti, bersihkan]);
 
-  // Alamat halaman memuat id sesi, jadi memuat ulang membuka sesi yang sama.
+  // Alamat halaman memuat id sesi, jadi memuat ulang membuka sesi yang sama. Efek ini juga
+  // berjalan saat pengguna kembali dari halaman lain.
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("sesi");
     const item = bacaRiwayat().find((r) => r.id === id);
     if (item) bukaSesi(item);
-  }, [bukaSesi]);
+    else mulaiBaru();
+  }, [bukaSesi, mulaiBaru]);
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
@@ -272,7 +275,10 @@ export default function DashboardPage() {
   };
 
   /** Kirim keputusan pengguna, lalu ikuti lagi agen di server. */
-  const putuskan = async (kirim: (akses: SesiBaru) => Promise<unknown>) => {
+  const putuskan = async (
+    kirim: (akses: SesiBaru) => Promise<unknown>,
+    statusSementara?: SesiAnalisis["status"],
+  ) => {
     const akses = aksesRef.current;
     if (!akses) return;
     try {
@@ -284,33 +290,27 @@ export default function DashboardPage() {
         return;
       }
     }
-    setSesi((prev) => ({ ...prev, status: "menganalisis" }));
+    if (statusSementara) {
+      setSesi((prev) => ({ ...prev, status: statusSementara }));
+    }
     void ikutiSesi(akses);
   };
 
   const handleJalankan = (rencana: RencanaAgen) =>
-    void putuskan((akses) => setujuiRencana(akses, rencana));
+    void putuskan((akses) => setujuiRencana(akses, rencana), "menganalisis");
 
-  const handleCobaLagi = () => void putuskan(lanjutkanSesi);
+  const handleCobaLagi = () => void putuskan(lanjutkanSesi, "menganalisis");
 
-  const handleSetujuiAsumsi = (asumsi: AsumsiOmzet, omzet: HasilOmzet) => {
-    setSesi((prev) => ({
-      ...prev,
-      asumsi,
-      omzet,
-      status: "menunggu_aksi",
-      pesan: [
-        ...prev.pesan,
-        {
-          id: "p-asumsi",
-          peran: "sistem",
-          judul: "Asumsi disetujui",
-          isi: "Asumsi omzet dikunci (contoh). Laporan siap dibuat dan dikirim jika kamu setujui.",
-          waktu: "10:22",
-        },
-      ],
-    }));
-  };
+  const handlePratinjauAsumsi = useCallback(
+    async (asumsi: AsumsiOmzet, signal: AbortSignal) => {
+      if (!aksesRef.current) throw new Error("Tidak ada sesi yang terbuka.");
+      return dariOmzet(await pratinjauOmzet(aksesRef.current, asumsi, signal));
+    },
+    [],
+  );
+
+  const handleSetujuiAsumsi = (asumsi: AsumsiOmzet) =>
+    void putuskan((akses) => setujuiAsumsi(akses, asumsi));
 
   const handleKirim = () => {
     setSesi((prev) => ({ ...prev, status: "mengirim" }));
@@ -357,10 +357,8 @@ export default function DashboardPage() {
   };
 
   const sesiDiPeta = titikBaru ? { ...sesi, titik: titikBaru } : sesi;
-  const canDownload =
-    sesi.status === "menunggu_aksi" ||
-    sesi.status === "mengirim" ||
-    sesi.status === "selesai";
+  // Laporan Lokasi menyusul di ticket 12.
+  const canDownload = false;
   const showResults = [
     "menunggu_asumsi",
     "membuat_laporan",
@@ -430,7 +428,7 @@ export default function DashboardPage() {
 
                 {/* Hasil di atas peta. Bagian bawahnya bergulir bila tidak muat. */}
                 {showResults && !petaPenuh && (
-                  <div className="pointer-events-none absolute inset-x-4 bottom-10 top-4 z-10 flex flex-col gap-3 sm:inset-x-5 sm:top-5 [&>*]:pointer-events-auto">
+                  <div className="@container pointer-events-none absolute inset-x-4 bottom-10 top-4 z-10 flex flex-col gap-3 sm:inset-x-5 sm:top-5 [&>*]:pointer-events-auto">
                     <div className="flex-none">
                       <StatCards sesi={sesi} visible />
                     </div>
@@ -441,7 +439,7 @@ export default function DashboardPage() {
                     >
                       Lihat peta
                     </button>
-                    <div className="grid min-h-0 grid-cols-1 items-start gap-3 overflow-y-auto rounded-[14px] xl:grid-cols-2">
+                    <div className="grid min-h-0 grid-cols-1 items-start gap-3 overflow-y-auto rounded-[14px] @2xl:grid-cols-2">
                       <PanelSkor faktor={sesi.faktor} visible />
                       <div className="grid grid-cols-1 gap-3">
                         <DaftarAlternatif
@@ -474,6 +472,7 @@ export default function DashboardPage() {
               <PanelAgen
                 sesi={sesi}
                 onJalankan={handleJalankan}
+                onPratinjauAsumsi={handlePratinjauAsumsi}
                 onSetujuiAsumsi={handleSetujuiAsumsi}
                 onKirim={handleKirim}
                 onBatalAksi={handleBatalAksi}

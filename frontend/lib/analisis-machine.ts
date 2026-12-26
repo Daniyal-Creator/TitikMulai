@@ -1,10 +1,16 @@
 import type {
+  HasilOmzet,
   LogToolEntry,
   PesanAgen,
   SesiAnalisis,
   StatusSesi,
 } from "./analisis-types";
-import { bacaIsiTool, type KejadianServer, type SesiServer } from "./api";
+import {
+  bacaIsiTool,
+  type KejadianServer,
+  type OmzetServer,
+  type SesiServer,
+} from "./api";
 
 export function labelStatus(status: StatusSesi): string {
   const map: Record<StatusSesi, string> = {
@@ -12,8 +18,7 @@ export function labelStatus(status: StatusSesi): string {
     menyusun_rencana: "Menyusun rencana",
     menunggu_rencana: "Menunggu persetujuan rencana",
     menganalisis: "Sedang menganalisis",
-    // Persetujuan Asumsi menyusul di ticket 11.
-    menunggu_asumsi: "Hasil siap",
+    menunggu_asumsi: "Menunggu persetujuan asumsi",
     membuat_laporan: "Membuat laporan",
     menunggu_aksi: "Menunggu persetujuan aksi",
     mengirim: "Mengirim",
@@ -165,8 +170,24 @@ function pesanDariServer(server: SesiServer): PesanAgen[] {
       }),
     );
   }
+  if (server.status === "selesai" && server.hasil?.omzet) {
+    pesan.push({
+      id: `${server.id}-asumsi`,
+      peran: "sistem",
+      judul: "Asumsi disetujui",
+      isi: "Estimasi omzet dikunci dengan asumsi yang kamu setujui.",
+      waktu: waktuStatus("selesai"),
+    });
+  }
   return pesan;
 }
+
+export const dariOmzet = (omzet: OmzetServer): HasilOmzet => ({
+  pesimis: omzet.pesimis,
+  moderat: omzet.moderat,
+  optimis: omzet.optimis,
+  transaksiHari: omzet.transaksi_hari,
+});
 
 export const namaSesi = (server: SesiServer) =>
   `${NAMA_JENIS[server.brief.jenis_usaha]} - ${server.titik.nama}`;
@@ -222,6 +243,14 @@ export function dariServer(
       statusLahan: a.status,
       jarakM: a.jarak_m,
     })),
+    asumsi: hasil?.asumsi && {
+      dayaTarik: hasil.asumsi.daya_tarik,
+      porsiSiang: hasil.asumsi.porsi_siang,
+      belanjaPerOrang: hasil.asumsi.belanja_per_orang,
+      hargaPerTransaksi: hasil.asumsi.harga_per_transaksi,
+    },
+    alasanDayaTarik: hasil?.alasan_daya_tarik,
+    omzet: hasil?.omzet && dariOmzet(hasil.omzet),
     log: server.kejadian.reduce<LogToolEntry[]>(tambahLog, []),
     pesan: [
       ...sesi.pesan.filter((p) => !p.id.startsWith(server.id)),

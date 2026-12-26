@@ -1,34 +1,102 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Check } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Lock } from "lucide-react";
 import type { AsumsiOmzet, HasilOmzet } from "@/lib/analisis-types";
-import { formatRupiah } from "@/lib/analisis-machine";
+import { formatAngka, formatRupiah } from "@/lib/analisis-machine";
 
 type Props = {
   asumsi: AsumsiOmzet;
+  alasanDayaTarik?: string;
   omzet: HasilOmzet;
-  onSetujui: (asumsi: AsumsiOmzet, omzet: HasilOmzet) => void;
+  /** Sudah disetujui, jadi hanya bisa dibaca. */
+  terkunci: boolean;
+  onPratinjau: (
+    asumsi: AsumsiOmzet,
+    signal: AbortSignal,
+  ) => Promise<HasilOmzet>;
+  onSetujui: (asumsi: AsumsiOmzet) => void;
 };
 
-function hitungOmzet(asumsi: AsumsiOmzet, base: HasilOmzet): HasilOmzet {
-  // Mock sederhana: skala omzet berdasarkan porsi siang dan belanja/orang.
-  const faktor = (asumsi.porsiSiang / 0.3) * (asumsi.belanjaPerOrang / 120000);
-  const clamp = (n: number) =>
-    Math.max(5000000, Math.round(n / 100000) * 100000);
-  const moderat = clamp(base.moderat * faktor);
-  const pesimis = clamp(moderat * 0.72);
-  const optimis = clamp(moderat * 1.28);
-  const transaksiHari = Math.max(
-    1,
-    Math.round(moderat / asumsi.hargaPerTransaksi / asumsi.hariBuka),
-  );
-  return { pesimis, moderat, optimis, transaksiHari };
-}
+const SKALA: { nilai: AsumsiOmzet["dayaTarik"]; label: string }[] = [
+  { nilai: "kecil", label: "Kecil" },
+  { nilai: "sedang", label: "Sedang" },
+  { nilai: "besar", label: "Besar" },
+];
 
-export function KartuAsumsi({ asumsi, omzet, onSetujui }: Props) {
+type KunciAngka = Exclude<keyof AsumsiOmzet, "dayaTarik">;
+
+export function KartuAsumsi({
+  asumsi,
+  alasanDayaTarik,
+  omzet,
+  terkunci,
+  onPratinjau,
+  onSetujui,
+}: Props) {
   const [local, setLocal] = useState(asumsi);
-  const hasil = useMemo(() => hitungOmzet(local, omzet), [local, omzet]);
+  const [pratinjau, setPratinjau] = useState<{
+    untuk: AsumsiOmzet;
+    hasil: HasilOmzet | null;
+  }>({ untuk: asumsi, hasil: omzet });
+
+  // Omzet selalu dihitung server. Ditunda sebentar supaya geseran tidak membanjirinya.
+  useEffect(() => {
+    if (local === asumsi) return;
+    const batal = new AbortController();
+    const tunda = setTimeout(() => {
+      onPratinjau(local, batal.signal)
+        .then((hasil) => setPratinjau({ untuk: local, hasil }))
+        .catch(() => {
+          if (!batal.signal.aborted) {
+            setPratinjau({ untuk: local, hasil: null });
+          }
+        });
+    }, 300);
+    return () => {
+      clearTimeout(tunda);
+      batal.abort();
+    };
+  }, [local, asumsi, onPratinjau]);
+
+  const menghitung = local !== asumsi && pratinjau.untuk !== local;
+  const gagal = !menghitung && local !== asumsi && pratinjau.hasil === null;
+  const hasil = local === asumsi ? omzet : (pratinjau.hasil ?? omzet);
+
+  // Rentang geseran mengikuti asumsi awal, karena belanja tiap Jenis Usaha jauh berbeda.
+  const geseran: {
+    kunci: KunciAngka;
+    label: string;
+    min: number;
+    max: number;
+    step: number;
+    tampil: (nilai: number) => string;
+  }[] = [
+    {
+      kunci: "porsiSiang",
+      label: "Porsi Populasi Siang jadi pembeli",
+      min: 0,
+      max: 1,
+      step: 0.05,
+      tampil: (n) => `${Math.round(n * 100)}%`,
+    },
+    {
+      kunci: "belanjaPerOrang",
+      label: "Belanja per orang per bulan",
+      min: 5000,
+      max: asumsi.belanjaPerOrang * 3,
+      step: 1000,
+      tampil: formatRupiah,
+    },
+    {
+      kunci: "hargaPerTransaksi",
+      label: "Harga rata-rata per transaksi",
+      min: 5000,
+      max: 100000,
+      step: 1000,
+      tampil: formatRupiah,
+    },
+  ];
 
   return (
     <div className="rounded-[14px] border border-[#ECECEA] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
@@ -38,15 +106,25 @@ export function KartuAsumsi({ asumsi, omzet, onSetujui }: Props) {
             Persetujuan Asumsi
           </p>
           <h3 className="mt-1 text-[14px] font-semibold text-[#1A1A1A]">
-            Estimasi omzet
+            Estimasi omzet per bulan
           </h3>
         </div>
-        <span className="rounded-full bg-[#FFF3E8] px-2 py-1 text-[10px] font-medium text-[#C96A1A]">
-          Cek asumsi
+        <span
+          className={`rounded-full px-2 py-1 text-[10px] font-medium ${
+            terkunci
+              ? "bg-[#EDF7F0] text-[#2E7D4F]"
+              : "bg-[#FFF3E8] text-[#C96A1A]"
+          }`}
+        >
+          {terkunci ? "Disetujui" : "Cek asumsi"}
         </span>
       </div>
 
-      <div className="mt-3 grid grid-cols-3 gap-2">
+      <div
+        aria-live="polite"
+        aria-busy={menghitung}
+        className={`mt-3 grid gap-2 ${menghitung ? "opacity-50" : ""}`}
+      >
         {[
           { label: "Pesimis", value: hasil.pesimis },
           { label: "Moderat", value: hasil.moderat },
@@ -54,87 +132,103 @@ export function KartuAsumsi({ asumsi, omzet, onSetujui }: Props) {
         ].map((item) => (
           <div
             key={item.label}
-            className="rounded-[10px] bg-[#F7F7F6] px-3 py-2"
+            className="flex items-baseline justify-between gap-2 rounded-[10px] bg-[#F7F7F6] px-3 py-2"
           >
-            <p className="text-[10px] text-[#8C8C88]">{item.label}</p>
-            <p className="mt-1 text-[12px] font-semibold text-[#1A1A1A]">
+            <p className="text-[12px] text-[#6B6B68]">{item.label}</p>
+            <p className="text-[13px] font-semibold text-[#1A1A1A]">
               {formatRupiah(item.value)}
             </p>
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[11px] text-[#8C8C88]">
-        ≈ {hasil.transaksiHari} transaksi/hari (contoh, dari skenario moderat).
+      <p className="mt-2 text-[12px] leading-5 text-[#5C5C59]">
+        Skenario moderat setara sekitar {formatAngka(hasil.transaksiHari)}{" "}
+        transaksi per hari.
       </p>
+      {gagal && (
+        <p role="alert" className="mt-2 text-[12px] text-[#B54A3C]">
+          Omzet belum bisa dihitung ulang. Geser lagi untuk mencoba.
+        </p>
+      )}
 
-      <div className="mt-4 space-y-3 text-[12px]">
-        <div className="rounded-[10px] border border-[#ECECEA] p-3">
-          <p className="text-[#8C8C88]">Daya tarik bawaan (dari modal)</p>
-          <p className="mt-1 font-medium text-[#1A1A1A] capitalize">
-            {local.dayaTarik}
-          </p>
-          <p className="mt-1 text-[11px] text-[#8C8C88]">
-            Contoh: modal Rp150 juta → toko sedang.
-          </p>
-        </div>
-
-        <label className="block">
-          <div className="flex items-center justify-between">
-            <span className="text-[#5C5C59]">
-              Porsi Populasi Siang jadi pembeli
-            </span>
-            <span className="font-medium text-[#1A1A1A]">
-              {Math.round(local.porsiSiang * 100)}%
-            </span>
+      <div className="mt-4 space-y-4 text-[12px]">
+        <fieldset disabled={terkunci}>
+          <legend className="text-[#5C5C59]">Skala toko</legend>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {SKALA.map(({ nilai, label }) => (
+              <label
+                key={nilai}
+                className={`cursor-pointer rounded-[10px] border px-2 py-2 text-center font-medium has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-default ${
+                  local.dayaTarik === nilai
+                    ? "border-[#1A1A1A] bg-[#1A1A1A] text-white"
+                    : "border-[#DCDCD9] text-[#5C5C59]"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="skala-toko"
+                  value={nilai}
+                  checked={local.dayaTarik === nilai}
+                  onChange={() => setLocal((p) => ({ ...p, dayaTarik: nilai }))}
+                  className="sr-only"
+                />
+                {label}
+              </label>
+            ))}
           </div>
-          <input
-            type="range"
-            min={10}
-            max={60}
-            step={5}
-            value={Math.round(local.porsiSiang * 100)}
-            onChange={(e) =>
-              setLocal((p) => ({
-                ...p,
-                porsiSiang: Number(e.target.value) / 100,
-              }))
-            }
-            className="mt-2 w-full accent-[#F5821F]"
-          />
-        </label>
+          {alasanDayaTarik && (
+            <p className="mt-2 text-[11px] leading-4 text-[#6B6B68]">
+              {alasanDayaTarik}
+            </p>
+          )}
+        </fieldset>
 
-        <label className="block">
-          <div className="flex items-center justify-between">
-            <span className="text-[#5C5C59]">Belanja per orang/bulan</span>
-            <span className="font-medium text-[#1A1A1A]">
-              {formatRupiah(local.belanjaPerOrang)}
+        {geseran.map(({ kunci, label, min, max, step, tampil }) => (
+          <label key={kunci} className="block">
+            <span className="flex items-center justify-between gap-2">
+              <span className="text-[#5C5C59]">{label}</span>
+              <span className="font-medium text-[#1A1A1A]">
+                {tampil(local[kunci])}
+              </span>
             </span>
-          </div>
-          <input
-            type="range"
-            min={60000}
-            max={240000}
-            step={10000}
-            value={local.belanjaPerOrang}
-            onChange={(e) =>
-              setLocal((p) => ({
-                ...p,
-                belanjaPerOrang: Number(e.target.value),
-              }))
-            }
-            className="mt-2 w-full accent-[#F5821F]"
-          />
-        </label>
+            {!terkunci && (
+              <input
+                type="range"
+                min={min}
+                max={max}
+                step={step}
+                value={local[kunci]}
+                onChange={(e) =>
+                  setLocal((p) => ({ ...p, [kunci]: Number(e.target.value) }))
+                }
+                className="mt-2 w-full accent-[#F5821F]"
+              />
+            )}
+          </label>
+        ))}
       </div>
 
-      <button
-        type="button"
-        onClick={() => onSetujui(local, hasil)}
-        className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#F5821F] px-4 py-2.5 text-[13px] font-medium text-white transition hover:bg-[#E47518] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
-      >
-        <Check size={14} aria-hidden="true" />
-        Setujui asumsi
-      </button>
+      <p className="mt-4 rounded-[10px] bg-[#F7F7F6] px-3 py-2 text-[11px] leading-4 text-[#5C5C59]">
+        Ini perkiraan omzet, bukan laba. Belum dikurangi sewa, gaji, dan bahan.
+        Belanja per orang dari BPS Kota Bogor 2025.
+      </p>
+
+      {terkunci ? (
+        <p className="mt-4 inline-flex items-center gap-2 text-[12px] text-[#2E7D4F]">
+          <Lock size={14} aria-hidden="true" />
+          Asumsi dan omzet sudah dikunci.
+        </p>
+      ) : (
+        <button
+          type="button"
+          onClick={() => onSetujui(local)}
+          disabled={menghitung || gagal}
+          className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#F5821F] px-4 py-2.5 text-[13px] font-medium text-white transition hover:bg-[#E47518] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+        >
+          <Check size={14} aria-hidden="true" />
+          Setujui asumsi
+        </button>
+      )}
     </div>
   );
 }

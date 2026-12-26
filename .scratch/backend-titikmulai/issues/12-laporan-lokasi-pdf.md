@@ -15,3 +15,4 @@
 - [ ] PDF memuat skor, Faktor, peta, alternatif, omzet beserta asumsinya, checklist survei, keterbatasan, dan sumber data.
 - [ ] Nomor penerima tidak ada di PDF.
 - [ ] PDF yang gagal bisa dibuat ulang tanpa mengulang analisis.
+- [ ] Laporan ditolak sebelum asumsi disetujui.

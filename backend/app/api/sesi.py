@@ -25,7 +25,10 @@ from app.api.galat import Tolak
 from app.api.kuota import pakai_kuota
 from app.api.titik import Titik
 from app.db.pool import Koneksi
+from app.inti.huff import Asumsi, Omzet
 from app.tools.cek_wilayah_layanan import HasilCek, cek_titik
+from app.tools.daftar import isi_selesai
+from app.tools.estimasi_omzet import HasilOmzet, estimasi_omzet
 
 router = APIRouter(prefix="/sesi", tags=["sesi"])
 
@@ -211,6 +214,48 @@ async def setujui_rencana(
         (sesi["id"], Jsonb(pilihan.model_dump())),
     )
     return StatusSesi(status="menganalisis")
+
+
+async def _hitung_ulang(sesi: dict[str, Any], asumsi: Asumsi, koneksi: Koneksi) -> HasilOmzet:
+    if sesi["status"] != "menunggu_asumsi":
+        raise Tolak(409, "STATUS_BERUBAH", "Asumsi analisis ini tidak sedang menunggu keputusan.")
+    return await estimasi_omzet(koneksi, sesi["id"], sesi["brief"]["jenis_usaha"], asumsi)
+
+
+@router.post("/{id}/asumsi/pratinjau")
+async def pratinjau_asumsi(sesi: SesiMilik, asumsi: Asumsi, koneksi: Koneksi) -> Omzet:
+    """Hitung ulang omzet tanpa mengunci."""
+    return await _hitung_ulang(sesi, asumsi, koneksi)
+
+
+@router.post("/{id}/asumsi")
+async def setujui_asumsi(sesi: SesiMilik, asumsi: Asumsi, koneksi: Koneksi) -> StatusSesi:
+    """Persetujuan Asumsi. Omzet dihitung ulang di server, lalu dikunci."""
+    mulai = time.perf_counter()
+    omzet = await _hitung_ulang(sesi, asumsi, koneksi)
+    masukan = asumsi.model_dump()
+    # Laporan Lokasi (ticket 12) akan menggantikan "selesai" sebagai langkah berikutnya.
+    tujuan = "selesai"
+    if not await ubah_status(
+        koneksi,
+        sesi["id"],
+        "menunggu_asumsi",
+        tujuan,
+        hasil={**sesi["hasil"], "asumsi": masukan, "omzet": omzet.model_dump()},
+    ):
+        raise Tolak(409, "STATUS_BERUBAH", "Asumsi ini sudah diputuskan.")
+    await catat_di(
+        koneksi,
+        sesi["id"],
+        "tool_selesai",
+        isi_selesai("estimasi_omzet", masukan, omzet, round((time.perf_counter() - mulai) * 1000)),
+    )
+    await koneksi.execute(
+        "insert into tm.persetujuan (sesi_id, gerbang, keputusan, isi) "
+        "values (%s, 'asumsi', 'setuju', %s)",
+        (sesi["id"], Jsonb(masukan)),
+    )
+    return StatusSesi(status=tujuan)
 
 
 @router.post("/{id}/lanjut")

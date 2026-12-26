@@ -45,6 +45,13 @@ PEMERIKSAAN = {
     "setiap kelurahan punya tempat yang bisa dicari": (
         "select count(distinct wilayah) >= 68 from tm.tempat where jenis <> 'kelurahan'"
     ),
+    "setiap Blok punya tarikan saingan untuk model Huff": (
+        "select count(*) = 6 * (select count(*) from tm.sel) from tm.saingan_sel where jumlah > 0"
+    ),
+    "Populasi Siang di Blok tidak melebihi sumbernya": (
+        "select sum(populasi_siang::float8) between 1 and "
+        "(select sum(orang::float8) from tm.objek where faktor = 'aktivitas') from tm.sel"
+    ),
     "setiap Faktor punya objek": "select count(distinct faktor) = 5 from tm.objek",
     "semua jumlah orang punya sumber dan bertanda estimasi": (
         "select bool_and(estimasi and orang > 0 and sumber <> '') "

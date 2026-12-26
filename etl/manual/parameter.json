@@ -30,8 +30,49 @@
   "lahan": {
     "tidak_layak": 0.5,
     "bersyarat": 0.1,
-    "buffer_m": { "sungai": 10, "kali": 3, "rel": 6 },
+    "buffer_m": {
+      "sungai": 10,
+      "kali": 3,
+      "rel": 6
+    },
     "padat_per_ha": 125,
     "tanpa_akses_m": 500
+  },
+  "omzet": {
+    "belanja_makanan_jadi": 399849,
+    "porsi_belanja": {
+      "coffee_shop": 0.1,
+      "kedai_makanan": 0.4
+    },
+    "porsi_siang": 0.3,
+    "harga_per_transaksi": {
+      "coffee_shop": 25000,
+      "kedai_makanan": 20000
+    },
+    "hari_buka": 30,
+    "daya_tarik": {
+      "kecil": 0.6,
+      "sedang": 1.0,
+      "besar": 1.6
+    },
+    "ambang_modal": {
+      "coffee_shop": [50000000, 200000000],
+      "kedai_makanan": [30000000, 150000000]
+    },
+    "lambda": [1.5, 2.0, 2.5],
+    "lambda_moderat": 2.0,
+    "pengali_belanja": {
+      "pesimis": 0.75,
+      "moderat": 1.0,
+      "optimis": 1.25
+    },
+    "jarak_min_m": 125,
+    "pesaing_tak_tercatat": {
+      "jumlah": {
+        "coffee_shop": 0,
+        "kedai_makanan": 0
+      },
+      "jarak_m": 250
+    }
   }
 }

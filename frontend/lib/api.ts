@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { RencanaAgen } from "./analisis-types";
+import type { AsumsiOmzet, RencanaAgen } from "./analisis-types";
 import { bacaAkun, idPengunjung } from "./penyimpanan";
 
 // Klien API backend. Semua balasan diperiksa sebelum dipakai komponen.
@@ -68,7 +68,25 @@ const rencanaSchema = z.object({
   mode: z.enum(["llm", "cadangan", "bawaan"]),
 });
 
+const asumsiSchema = z.object({
+  daya_tarik: z.enum(["kecil", "sedang", "besar"]),
+  porsi_siang: z.number(),
+  belanja_per_orang: z.number(),
+  harga_per_transaksi: z.number(),
+});
+
+const omzetSchema = z.object({
+  pesimis: z.number(),
+  moderat: z.number(),
+  optimis: z.number(),
+  transaksi_hari: z.number(),
+});
+
 const hasilSchema = z.object({
+  // Analisis yang dibuat sebelum Estimasi Omzet tersedia tidak punya tiga isi ini.
+  asumsi: asumsiSchema.optional(),
+  alasan_daya_tarik: z.string().optional(),
+  omzet: omzetSchema.optional(),
   skor: z.number(),
   label: z.string(),
   peringkat_kota: z.number(),
@@ -139,6 +157,7 @@ export type Tempat = z.infer<typeof tempatSchema>;
 export type TitikPengganti = z.infer<typeof penggantiSchema>;
 export type HasilCekTitik = z.infer<typeof cekTitikSchema>;
 export type SesiBaru = z.infer<typeof sesiBaruSchema>;
+export type OmzetServer = z.infer<typeof omzetSchema>;
 export type SesiServer = z.infer<typeof sesiServerSchema>;
 export type KejadianServer = SesiServer["kejadian"][number];
 
@@ -250,6 +269,33 @@ export const setujuiRencana = (
       radius_analisis_m: rencana.radiusAnalisisM,
       radius_cari_m: rencana.radiusCariM,
     },
+    kepala(sesi),
+  );
+
+const isiAsumsi = (asumsi: AsumsiOmzet) => ({
+  daya_tarik: asumsi.dayaTarik,
+  porsi_siang: asumsi.porsiSiang,
+  belanja_per_orang: asumsi.belanjaPerOrang,
+  harga_per_transaksi: asumsi.hargaPerTransaksi,
+});
+
+export const pratinjauOmzet = (
+  sesi: SesiBaru,
+  asumsi: AsumsiOmzet,
+  signal: AbortSignal,
+) =>
+  minta(`/sesi/${sesi.id}/asumsi/pratinjau`, omzetSchema, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...kepala(sesi) },
+    body: JSON.stringify(isiAsumsi(asumsi)),
+    signal,
+  });
+
+export const setujuiAsumsi = (sesi: SesiBaru, asumsi: AsumsiOmzet) =>
+  kirim(
+    `/sesi/${sesi.id}/asumsi`,
+    statusSajaSchema,
+    isiAsumsi(asumsi),
     kepala(sesi),
   );
 

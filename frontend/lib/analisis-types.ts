@@ -84,7 +84,6 @@ export type AsumsiOmzet = {
   porsiSiang: number;
   belanjaPerOrang: number;
   hargaPerTransaksi: number;
-  hariBuka: number;
 };
 
 export type HasilOmzet = {
@@ -119,6 +118,7 @@ export type SesiAnalisis = {
   jumlahKompetitor?: number;
   alternatif?: TitikAlternatif[];
   asumsi?: AsumsiOmzet;
+  alasanDayaTarik?: string;
   omzet?: HasilOmzet;
   log: LogToolEntry[];
   pesan: PesanAgen[];

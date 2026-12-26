@@ -26,7 +26,11 @@ import { KartuRencana } from "./KartuRencana";
 type Props = {
   sesi: SesiAnalisis;
   onJalankan: (rencana: RencanaAgen) => void;
-  onSetujuiAsumsi: (asumsi: AsumsiOmzet, omzet: HasilOmzet) => void;
+  onPratinjauAsumsi: (
+    asumsi: AsumsiOmzet,
+    signal: AbortSignal,
+  ) => Promise<HasilOmzet>;
+  onSetujuiAsumsi: (asumsi: AsumsiOmzet) => void;
   onKirim: (p: { nama: string; nomor: string }) => void;
   onBatalAksi: () => void;
   onCobaLagi: () => void;
@@ -66,6 +70,7 @@ function statusBadge(status: SesiAnalisis["status"]) {
 export function PanelAgen({
   sesi,
   onJalankan,
+  onPratinjauAsumsi,
   onSetujuiAsumsi,
   onKirim,
   onBatalAksi,
@@ -292,27 +297,26 @@ export function PanelAgen({
             </div>
           )}
 
-          {sesi.status === "menunggu_asumsi" && sesi.asumsi && sesi.omzet && (
-            <KartuAsumsi
-              asumsi={sesi.asumsi}
-              omzet={sesi.omzet}
-              onSetujui={onSetujuiAsumsi}
-            />
-          )}
+          {(sesi.status === "menunggu_asumsi" || sesi.status === "selesai") &&
+            sesi.asumsi &&
+            sesi.omzet && (
+              <KartuAsumsi
+                key={`${sesi.id}-${sesi.status}`}
+                asumsi={sesi.asumsi}
+                alasanDayaTarik={sesi.alasanDayaTarik}
+                omzet={sesi.omzet}
+                terkunci={sesi.status === "selesai"}
+                onPratinjau={onPratinjauAsumsi}
+                onSetujui={onSetujuiAsumsi}
+              />
+            )}
 
-          {(sesi.status === "menunggu_aksi" ||
-            sesi.status === "mengirim" ||
-            sesi.status === "selesai") && (
+          {/* Persetujuan Aksi menyusul bersama pengiriman WhatsApp di ticket 13. */}
+          {(sesi.status === "menunggu_aksi" || sesi.status === "mengirim") && (
             <KartuAksi
               onKirim={onKirim}
               onBatal={onBatalAksi}
-              statusKirim={
-                sesi.status === "selesai"
-                  ? "selesai"
-                  : sesi.status === "mengirim"
-                    ? "mengirim"
-                    : "idle"
-              }
+              statusKirim={sesi.status === "mengirim" ? "mengirim" : "idle"}
             />
           )}
         </div>
