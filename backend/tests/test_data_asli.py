@@ -1,9 +1,12 @@
 """Memeriksa database hasil ETL. Jalankan dengan `uv run pytest -m data`."""
 
+import asyncio
+
 import psycopg
 import pytest
 
 from app.config import pengaturan
+from app.tools.cek_wilayah_layanan import cek_titik
 from etl.periksa import PEMERIKSAAN
 
 pytestmark = pytest.mark.data
@@ -52,3 +55,50 @@ def test_status_lahan_landmark(lat: float, lon: float, status: str | None) -> No
         ).fetchone()
     assert baris is not None
     assert baris[0] == status if status else baris[0] != "tidak_layak"
+
+
+@pytest.mark.parametrize(
+    ("lat", "lon", "kode"),
+    [
+        (-6.5595, 106.7270, "DI_LUAR_WILAYAH"),  # Dramaga
+        (-6.5976, 106.7996, "LAHAN_TIDAK_LAYAK"),  # Kebun Raya
+        (-6.6028, 106.8080, None),  # Jalan Pajajaran
+    ],
+)
+def test_cek_titik_dengan_data_asli(lat: float, lon: float, kode: str | None) -> None:
+    async def jalankan() -> None:
+        async with await psycopg.AsyncConnection.connect(pengaturan().database_url) as k:
+            hasil = await cek_titik(k, lat, lon)
+            assert hasil.kode == kode
+            if kode:
+                ganti = hasil.titik_terdekat
+                assert ganti is not None
+                assert (await cek_titik(k, ganti.lat, ganti.lon)).boleh
+
+    asyncio.run(jalankan())
+
+
+def test_titik_di_badan_sungai_ditolak() -> None:
+    """Titik di tengah 20 bagian sungai terluas yang Blok-nya sendiri masih dinilai."""
+
+    async def jalankan() -> None:
+        async with await psycopg.AsyncConnection.connect(pengaturan().database_url) as k:
+            hasil = await k.execute(
+                "select st_y(t), st_x(t) from (select st_transform(st_pointonsurface("
+                "st_intersection(l.geom, st_transform(s.geom, 32748))), 4326) t, "
+                "st_area(st_intersection(l.geom, st_transform(s.geom, 32748))) luas "
+                "from tm.lahan_non_usaha l join tm.sel s "
+                "on st_intersects(l.geom, st_transform(s.geom, 32748)) "
+                "where l.jenis like 'sungai%' and s.status_lahan <> 'tidak_layak' "
+                "order by luas desc limit 20) x"
+            )
+            titik = await hasil.fetchall()
+            assert len(titik) == 20
+            for lat, lon in titik:
+                cek = await cek_titik(k, lat, lon)
+                assert cek.kode == "LAHAN_TIDAK_LAYAK"
+                assert cek.titik_terdekat is not None
+                ganti = cek.titik_terdekat
+                assert (await cek_titik(k, ganti.lat, ganti.lon)).boleh
+
+    asyncio.run(jalankan())

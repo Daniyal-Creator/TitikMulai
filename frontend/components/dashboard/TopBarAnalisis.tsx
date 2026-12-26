@@ -1,20 +1,12 @@
 "use client";
 
 import { Download, Search } from "lucide-react";
-import { useState } from "react";
-
-type Place = { nama: string; lat: number; lon: number };
-
-const TEMPAT_CONTOH: Place[] = [
-  { nama: "Jl. Pajajaran, Bogor Tengah", lat: -6.5971, lon: 106.8066 },
-  { nama: "Kampus IPB Baranangsiang", lat: -6.5898, lon: 106.8061 },
-  { nama: "Bogor Trade Mall", lat: -6.603, lon: 106.799 },
-  { nama: "Stasiun Bogor", lat: -6.5944, lon: 106.7907 },
-];
+import { useEffect, useState } from "react";
+import { cariTempat, type Tempat } from "@/lib/api";
 
 type TopBarAnalisisProps = {
   canDownload: boolean;
-  onPickPlace: (place: Place) => void;
+  onPickPlace: (place: Tempat) => void;
   onDownload: () => void;
 };
 
@@ -26,9 +18,25 @@ export function TopBarAnalisis({
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
 
-  const results = TEMPAT_CONTOH.filter((p) =>
-    p.nama.toLowerCase().includes(query.toLowerCase()),
-  ).slice(0, 4);
+  const [hasil, setHasil] = useState<{ q: string; tempat: Tempat[] }>();
+
+  const q = query.trim();
+  useEffect(() => {
+    if (!open || q.length < 2) return;
+    const batal = new AbortController();
+    const tunda = setTimeout(() => {
+      cariTempat(q, batal.signal)
+        .then((tempat) => setHasil({ q, tempat }))
+        .catch(() => {
+          if (!batal.signal.aborted) setHasil({ q, tempat: [] });
+        });
+    }, 250);
+    return () => {
+      clearTimeout(tunda);
+      batal.abort();
+    };
+  }, [q, open]);
+  const results = hasil?.tempat ?? [];
 
   return (
     <div className="flex h-14 items-center justify-between gap-4 border-b border-[#ECECEA] bg-white px-4 md:px-5">
@@ -54,11 +62,11 @@ export function TopBarAnalisis({
           className="h-10 w-full rounded-[10px] border border-[#ECECEA] bg-[#F7F7F6] pl-9 pr-3 text-[13px] text-[#1A1A1A] placeholder:text-[#8C8C88] outline-none transition focus:border-[#D8D8D5] focus:bg-white"
           autoComplete="off"
         />
-        {open && query.trim() && results.length > 0 && (
+        {open && q.length >= 2 && hasil && (
           <div className="absolute left-0 top-[calc(100%+6px)] z-30 w-full rounded-[12px] border border-[#ECECEA] bg-white p-1 shadow-[0_8px_24px_rgba(0,0,0,0.06)]">
             {results.map((p) => (
               <button
-                key={p.nama}
+                key={`${p.nama}-${p.lat}-${p.lon}`}
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
@@ -73,12 +81,18 @@ export function TopBarAnalisis({
                   className="text-[#8C8C88]"
                   aria-hidden="true"
                 />
-                <span className="truncate">{p.nama}</span>
+                <span className="truncate">
+                  {p.nama}
+                  <span className="text-[#6B6B68]">, {p.wilayah}</span>
+                </span>
               </button>
             ))}
-            <p className="px-3 py-1.5 text-[11px] text-[#8C8C88]">
-              Contoh data tempat
-            </p>
+            {results.length === 0 && hasil.q === q && (
+              <p className="px-3 py-2 text-[12px] text-[#6B6B68]">
+                Tempat tidak ditemukan. Coba nama jalan atau klik langsung di
+                peta.
+              </p>
+            )}
           </div>
         )}
       </div>

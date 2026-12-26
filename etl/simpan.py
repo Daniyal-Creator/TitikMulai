@@ -61,9 +61,23 @@ def simpan_objek(
             ):
                 salin.write_row((*nilai, f"SRID=32748;{geom}"))
         kursor.executemany(
-            "insert into tm.lahan_non_usaha (jenis, geom) values (%s, st_geomfromwkb(%s, 32748))",
+            # Dipecah kecil-kecil supaya indeks bisa langsung menemukan bagian yang dekat.
+            "insert into tm.lahan_non_usaha (jenis, geom) "
+            "select %s, st_multi(st_subdivide(st_geomfromwkb(%s, 32748), 64))",
             [(baris.jenis, baris.geometry.wkb) for baris in lahan.itertuples()],
         )
+
+
+def simpan_tempat(koneksi: psycopg.Connection, tempat: gpd.GeoDataFrame) -> None:
+    koneksi.execute("truncate tm.tempat restart identity")
+    with (
+        koneksi.cursor() as kursor,
+        kursor.copy("copy tm.tempat (nama, jenis, wilayah, geom) from stdin") as salin,
+    ):
+        for t, geom in zip(
+            tempat.itertuples(), tempat.geometry.to_crs(WGS84).to_wkb(hex=True), strict=True
+        ):
+            salin.write_row((t.nama, t.jenis, t.wilayah, f"SRID=4326;{geom}"))
 
 
 def simpan_faktor(koneksi: psycopg.Connection, faktor: pd.DataFrame, skor: pd.DataFrame) -> None:

@@ -8,7 +8,7 @@
 
 **PR:** 2
 
-**Status:** menunggu persetujuan syarat Supabase oleh pemilik akun
+**Status:** menunggu paket gratis Supabase tersedia di akun
 
 ## Syarat selesai
 

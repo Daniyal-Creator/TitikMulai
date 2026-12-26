@@ -15,7 +15,7 @@
     "cek:frontend": "cd frontend && npm run lint && npm run build",
     "cek:backend": "cd backend && uv run ruff check . ../etl && uv run ruff format --check . ../etl && uv run mypy app ../etl && uv run pytest",
     "cek:data": "cd backend && uv run pytest -m data",
-    "backend": "cd backend && uv run uvicorn app.main:app --reload --port 8000 --loop asyncio:SelectorEventLoop"
+    "backend": "cd backend && uv run uvicorn app.main:app --port 8000 --loop asyncio:SelectorEventLoop"
   },
   "devDependencies": {
     "markdownlint-cli2": "0.25.0",

@@ -1,13 +1,6 @@
-import {
-  createHasilPesan,
-  createRencanaPesan,
-  contohTitikTidakLayak,
-} from "./analisis-mock";
-import type {
-  SesiAnalisis,
-  StatusSesi,
-  TitikKoordinat,
-} from "./analisis-types";
+import { createHasilPesan, createRencanaPesan } from "./analisis-mock";
+import type { PesanAgen, SesiAnalisis, StatusSesi } from "./analisis-types";
+import type { SesiBaru } from "./api";
 
 export function labelStatus(status: StatusSesi): string {
   const map: Record<StatusSesi, string> = {
@@ -56,32 +49,46 @@ export function formatAngka(value: number): string {
   return new Intl.NumberFormat("id-ID").format(value);
 }
 
-export function isTitikTidakLayak(titik: TitikKoordinat): boolean {
-  // Contoh data: titik dekat area sungai contoh dianggap tidak layak.
-  const dLat = Math.abs(titik.lat - contohTitikTidakLayak.lat);
-  const dLon = Math.abs(titik.lon - contohTitikTidakLayak.lon);
-  return dLat < 0.0025 && dLon < 0.0025;
+export function jamSekarang(): string {
+  return new Intl.DateTimeFormat("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date());
 }
 
-export function applyBrief(
+export function tambahPesan(
   sesi: SesiAnalisis,
-  brief: string,
-  titik: TitikKoordinat,
+  pesan: Omit<PesanAgen, "id" | "waktu">,
 ): SesiAnalisis {
-  const jenisUsaha = /kedai|makan|warung/i.test(brief)
-    ? "kedai_makanan"
-    : "coffee_shop";
   return {
     ...sesi,
+    pesan: [
+      ...sesi.pesan,
+      { ...pesan, id: crypto.randomUUID(), waktu: jamSekarang() },
+    ],
+  };
+}
+
+const NAMA_JENIS = {
+  coffee_shop: "Coffee shop",
+  kedai_makanan: "Kedai makanan",
+} as const;
+
+/** Isi sesi di layar dari sesi yang baru dibuat server. */
+export function mulaiSesi(
+  sesi: SesiAnalisis,
+  brief: string,
+  baru: SesiBaru,
+): SesiAnalisis {
+  return {
+    ...sesi,
+    id: baru.id,
     brief,
-    jenisUsaha,
-    titik,
+    jenisUsaha: baru.brief.jenis_usaha,
+    titik: baru.titik,
     status: "menunggu_rencana",
-    nama:
-      jenisUsaha === "coffee_shop"
-        ? "Coffee shop - analisis"
-        : "Kedai makanan - analisis",
-    pesan: createRencanaPesan(brief),
+    nama: `${NAMA_JENIS[baru.brief.jenis_usaha]} - ${baru.titik.nama}`,
+    pesan: [...sesi.pesan, createRencanaPesan(brief)[1]],
     log: [],
   };
 }

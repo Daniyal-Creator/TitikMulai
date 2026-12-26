@@ -13,12 +13,6 @@ import type {
 export const CONTOH_BRIEF =
   "Buka coffee shop, modal 150 juta, target mahasiswa.";
 
-export const CONTOH_TITIK = {
-  lat: -6.5971,
-  lon: 106.8066,
-  nama: "Jl. Pajajaran, Bogor Tengah (Contoh)",
-};
-
 export const CONTOH_RIWAYAT_SESI = [
   { id: "sesi-demo-1", nama: "Coffee shop - Pajajaran", waktu: "Hari ini" },
   { id: "sesi-demo-2", nama: "Kedai makan - Taman Sari", waktu: "Kemarin" },
@@ -281,15 +275,3 @@ export function createHasilPesan(): PesanAgen {
     waktu: "10:21",
   };
 }
-
-export const contohTitikTidakLayak = {
-  lat: -6.6015,
-  lon: 106.7972,
-  nama: "Titik di atas sungai (Contoh)",
-  alasan: "Titik berada di area tidak layak (sungai/badan air).",
-  saran: {
-    lat: -6.6008,
-    lon: 106.7981,
-    nama: "Titik terdekat yang layak (Contoh)",
-  },
-};

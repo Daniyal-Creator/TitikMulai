@@ -101,6 +101,11 @@ export function PetaUtama({ sesi, activeLayers, onPickPoint }: PetaUtamaProps) {
   const [blokDipilih, setBlokDipilih] = useState<BlokDipilih | null>(null);
   const termuatRef = useRef(new Set<SumberPeta>());
   const lapisanRef = useRef(activeLayers);
+  // Peta dibuat sekali, jadi klik membaca fungsi terbaru lewat ref.
+  const pilihTitikRef = useRef(onPickPoint);
+  useEffect(() => {
+    pilihTitikRef.current = onPickPoint;
+  }, [onPickPoint]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -229,11 +234,7 @@ export function PetaUtama({ sesi, activeLayers, onPickPoint }: PetaUtamaProps) {
           }
           return;
         }
-        onPickPoint({
-          lat: e.lngLat.lat,
-          lon: e.lngLat.lng,
-          nama: "Titik dipilih di peta",
-        });
+        pilihTitikRef.current({ lat: e.lngLat.lat, lon: e.lngLat.lng });
       });
 
       mapRef.current = map;

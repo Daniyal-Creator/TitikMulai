@@ -23,6 +23,15 @@ KUERI = {
         f"nwr[highway=bus_stop]{KOTAK};);out tags geom;"
     ),
     "jalan_utama": f'way[highway~"^(trunk|primary|secondary)$"]{KOTAK};out tags geom;',
+    "jalan": (
+        'way[highway~"^(trunk|primary|secondary|tertiary|residential|unclassified)$"][name]'
+        f"{KOTAK};out tags geom;"
+    ),
+    "tempat": (
+        f'(nwr[place~"^(suburb|neighbourhood|quarter|village|hamlet)$"][name]{KOTAK};'
+        'nwr[amenity~"^(hospital|place_of_worship|police|townhall|community_centre)$"][name]'
+        f"{KOTAK};);out tags center;"
+    ),
     "lahan": (
         f"(way[natural=water]{KOTAK};rel[natural=water]{KOTAK};"
         f'way[waterway~"^(riverbank|river|stream)$"]{KOTAK};rel[waterway=riverbank]{KOTAK};'

@@ -38,7 +38,7 @@ packages = ["app"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = [".", ".."]
+pythonpath = [".", "..", "tests"]
 addopts = "-m 'not data'"
 markers = ["data: memeriksa database hasil ETL sungguhan, tidak dijalankan di CI"]
 
@@ -50,7 +50,7 @@ src = [".", ".."]
 select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106"]
+"tests/**" = ["S101", "S105", "S106", "S608"]
 
 [tool.mypy]
 python_version = "3.13"

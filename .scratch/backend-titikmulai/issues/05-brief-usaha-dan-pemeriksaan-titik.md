@@ -8,11 +8,11 @@
 
 **PR:** 2
 
-**Status:** ready-for-agent
+**Status:** selesai
 
 ## Syarat selesai
 
-- [ ] Brief tanpa Jenis Usaha memicu pertanyaan balik, dan "laundry" dijawab belum didukung.
-- [ ] Titik di Dramaga dan di badan sungai ditolak dengan tawaran titik terdekat yang bisa dipakai.
-- [ ] "150 juta", "150jt", dan "Rp150.000.000" terbaca sama.
-- [ ] Pencarian memakai database sendiri.
+- [x] Brief tanpa Jenis Usaha memicu pertanyaan balik, dan "laundry" dijawab belum didukung.
+- [x] Titik di Dramaga dan di badan sungai ditolak dengan tawaran titik terdekat yang bisa dipakai.
+- [x] "150 juta", "150jt", dan "Rp150.000.000" terbaca sama.
+- [x] Pencarian memakai database sendiri.

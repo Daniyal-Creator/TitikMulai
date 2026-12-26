@@ -15,21 +15,16 @@ import { StatCards } from "@/components/dashboard/StatCards";
 import { TopBarAnalisis } from "@/components/dashboard/TopBarAnalisis";
 import {
   CONTOH_RIWAYAT_SESI,
-  CONTOH_TITIK,
   alternatifMock,
   asumsiMock,
-  contohTitikTidakLayak,
   createInitialSesi,
   faktorMock,
   logToolMock,
   omzetMock,
   rencanaMock,
 } from "@/lib/analisis-mock";
-import {
-  applyBrief,
-  isTitikTidakLayak,
-  withHasilPesan,
-} from "@/lib/analisis-machine";
+import { mulaiSesi, tambahPesan, withHasilPesan } from "@/lib/analisis-machine";
+import { GalatApi, buatSesi, cekTitik, type TitikPengganti } from "@/lib/api";
 import type {
   AsumsiOmzet,
   HasilOmzet,
@@ -51,6 +46,15 @@ const PetaUtama = dynamic(
   },
 );
 
+type TitikDitolak = {
+  nama: string;
+  alasan: string;
+  pengganti: TitikPengganti | null;
+};
+
+// Penolakan yang bisa diselesaikan dengan memperbaiki brief.
+const KODE_BRIEF = new Set(["BRIEF_KURANG", "JENIS_TIDAK_DIDUKUNG"]);
+
 const DEFAULT_LAYERS = new Set<LayerPeta>(["titik_alternatif"]);
 
 export default function DashboardPage() {
@@ -71,8 +75,9 @@ export default function DashboardPage() {
   }, []);
   const [panelWide, setPanelWide] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [dialogTolak, setDialogTolak] = useState(false);
-  const [pendingTitik, setPendingTitik] = useState<TitikKoordinat | null>(null);
+  const [titikDitolak, setTitikDitolak] = useState<TitikDitolak | null>(null);
+  const [mengirimBrief, setMengirimBrief] = useState(false);
+  const permintaanTitikRef = useRef(0);
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
@@ -103,43 +108,106 @@ export default function DashboardPage() {
     });
   };
 
-  const handlePickPoint = (titik: TitikKoordinat) => {
-    if (isTitikTidakLayak(titik)) {
-      setPendingTitik(titik);
-      setDialogTolak(true);
-      return;
+  const canSubmitBrief =
+    sesi.status === "belum_ada" ||
+    sesi.status === "menunggu_rencana" ||
+    sesi.status === "selesai" ||
+    sesi.status === "gagal";
+
+  const pesanGalat = (galat: unknown) =>
+    galat instanceof GalatApi ? galat.message : "Terjadi kesalahan. Coba lagi.";
+
+  const handlePickPoint = async (titik: TitikKoordinat) => {
+    // Titik analisis yang sudah berjalan tidak boleh berubah di tengah jalan.
+    if (!canSubmitBrief || mengirimBrief) return;
+    const urutan = ++permintaanTitikRef.current;
+    try {
+      const hasil = await cekTitik(titik.lat, titik.lon);
+      // Abaikan jawaban lama bila pengguna sudah memilih Titik lain.
+      if (urutan !== permintaanTitikRef.current) return;
+      const nama = titik.nama ?? hasil.nama ?? "Titik dipilih di peta";
+      if (!hasil.boleh) {
+        setTitikDitolak({
+          nama,
+          alasan: hasil.pesan ?? "Titik ini tidak bisa dinilai.",
+          pengganti: hasil.titik_terdekat,
+        });
+        return;
+      }
+      clearTimers();
+      setSesi((prev) => {
+        const baru = { ...titik, nama };
+        if (prev.status === "belum_ada") return { ...prev, titik: baru };
+        // Rencana dan hasil lama milik Titik lama, jadi analisis dimulai dari awal.
+        return tambahPesan(
+          { ...createInitialSesi(), pesan: prev.pesan, titik: baru },
+          {
+            peran: "sistem",
+            judul: "Titik diganti",
+            isi: `Titik baru: ${nama}. Kirim brief lagi untuk menilainya.`,
+          },
+        );
+      });
+    } catch (galat) {
+      if (urutan !== permintaanTitikRef.current) return;
+      setSesi((prev) =>
+        tambahPesan(prev, {
+          peran: "sistem",
+          judul: "Titik belum bisa diperiksa",
+          isi: pesanGalat(galat),
+        }),
+      );
     }
-    setSesi((prev) => ({
-      ...prev,
-      titik,
-      pesan:
-        prev.pesan.length === 0
-          ? [
-              ...prev.pesan,
-              {
-                id: "p-titik",
-                peran: "sistem",
-                judul: "Titik dipilih",
-                isi: `Titik dipilih: ${titik.nama ?? `${titik.lat.toFixed(4)}, ${titik.lon.toFixed(4)}`}. (Contoh data)`,
-                waktu: "10:19",
-              },
-            ]
-          : prev.pesan,
-    }));
   };
 
-  const handleSubmitBrief = (brief: string) => {
-    const titik = sesi.titik ?? CONTOH_TITIK;
-    if (isTitikTidakLayak(titik)) {
-      setPendingTitik(titik);
-      setDialogTolak(true);
-      return;
+  const handleSubmitBrief = async (brief: string): Promise<boolean> => {
+    const { titik } = sesi;
+    setSesi((prev) => tambahPesan(prev, { peran: "pengguna", isi: brief }));
+    if (!titik) {
+      setSesi((prev) =>
+        tambahPesan(prev, {
+          peran: "agen",
+          judul: "Pilih titik dulu",
+          isi: "Klik lokasi incaranmu di peta atau cari alamatnya di atas, lalu kirim brief-nya lagi.",
+        }),
+      );
+      return false;
     }
     clearTimers();
-    setSesi((prev) => ({
-      ...applyBrief(prev, brief, titik),
-      rencana: rencanaMock,
-    }));
+    setMengirimBrief(true);
+    try {
+      const baru = await buatSesi(brief, titik.lat, titik.lon);
+      setSesi((prev) => ({
+        ...mulaiSesi(prev, brief, {
+          ...baru,
+          titik: { ...baru.titik, nama: titik.nama ?? baru.titik.nama },
+        }),
+        rencana: rencanaMock,
+      }));
+      return true;
+    } catch (galat) {
+      if (galat instanceof GalatApi && galat.titikTerdekat) {
+        setTitikDitolak({
+          nama: titik.nama ?? "Titik dipilih di peta",
+          alasan: galat.message,
+          pengganti: galat.titikTerdekat,
+        });
+        return false;
+      }
+      setSesi((prev) =>
+        tambahPesan(prev, {
+          peran: "agen",
+          judul:
+            galat instanceof GalatApi && KODE_BRIEF.has(galat.kode)
+              ? "Agen butuh info tambahan"
+              : "Brief belum terkirim",
+          isi: pesanGalat(galat),
+        }),
+      );
+      return false;
+    } finally {
+      setMengirimBrief(false);
+    }
   };
 
   const handleJalankan = (rencana: RencanaAgen) => {
@@ -270,12 +338,6 @@ export default function DashboardPage() {
     "mengirim",
     "selesai",
   ].includes(sesi.status);
-  const canSubmitBrief =
-    sesi.status === "belum_ada" ||
-    sesi.status === "menunggu_rencana" ||
-    sesi.status === "selesai" ||
-    sesi.status === "gagal";
-
   return (
     <div className="min-h-[100dvh] bg-[#F7F7F6] text-[#1A1A1A] lg:h-[100dvh] lg:overflow-hidden">
       <div className="flex min-h-[100dvh] lg:h-full">
@@ -292,7 +354,11 @@ export default function DashboardPage() {
           <TopBarAnalisis
             canDownload={canDownload}
             onPickPlace={(p) =>
-              handlePickPoint({ lat: p.lat, lon: p.lon, nama: p.nama })
+              handlePickPoint({
+                lat: p.lat,
+                lon: p.lon,
+                nama: `${p.nama}, ${p.wilayah}`,
+              })
             }
             onDownload={handleDownload}
           />
@@ -355,7 +421,7 @@ export default function DashboardPage() {
                 onKirim={handleKirim}
                 onBatalAksi={handleBatalAksi}
                 onSubmitBrief={handleSubmitBrief}
-                canSubmitBrief={canSubmitBrief}
+                canSubmitBrief={canSubmitBrief && !mengirimBrief}
                 isWide={panelWide}
                 onToggleWide={() => setPanelWide((v) => !v)}
                 minimized={panelMinimized}
@@ -470,13 +536,15 @@ export default function DashboardPage() {
       )}
 
       <DialogTitikDitolak
-        open={dialogTolak}
-        namaTitik={pendingTitik?.nama ?? contohTitikTidakLayak.nama}
-        alasan={contohTitikTidakLayak.alasan}
-        onClose={() => setDialogTolak(false)}
+        open={titikDitolak !== null}
+        namaTitik={titikDitolak?.nama ?? ""}
+        alasan={titikDitolak?.alasan ?? ""}
+        pengganti={titikDitolak?.pengganti ?? null}
+        onClose={() => setTitikDitolak(null)}
         onPindah={() => {
-          setDialogTolak(false);
-          handlePickPoint(contohTitikTidakLayak.saran);
+          const pengganti = titikDitolak?.pengganti;
+          setTitikDitolak(null);
+          if (pengganti) void handlePickPoint(pengganti);
         }}
       />
     </div>

@@ -5,6 +5,7 @@ from collections.abc import Iterator
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
+from kota_uji import KOSONGKAN, isi_kota
 from psycopg import conninfo, sql
 
 from app.config import pengaturan
@@ -48,3 +49,13 @@ def klien_api(url_uji: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestCli
     with TestClient(app) as klien:
         yield klien
     pengaturan.cache_clear()
+
+
+@pytest.fixture
+def klien_kota(url_uji: str, klien_api: TestClient) -> Iterator[TestClient]:
+    """Aplikasi dengan database berisi kota kecil buatan."""
+    with psycopg.connect(url_uji) as k:
+        isi_kota(k)
+    yield klien_api
+    with psycopg.connect(url_uji) as k:
+        k.execute(KOSONGKAN.encode())

@@ -42,6 +42,9 @@ PEMERIKSAAN = {
         "else 2 end) from (select status_lahan, count(jenis_usaha) jumlah "
         "from tm.sel left join tm.skor_dasar on sel_id = id group by id) b"
     ),
+    "setiap kelurahan punya tempat yang bisa dicari": (
+        "select count(distinct wilayah) >= 68 from tm.tempat where jenis <> 'kelurahan'"
+    ),
     "setiap Faktor punya objek": "select count(distinct faktor) = 5 from tm.objek",
     "semua jumlah orang punya sumber dan bertanda estimasi": (
         "select bool_and(estimasi and orang > 0 and sumber <> '') "

@@ -29,7 +29,7 @@ type Props = {
   onSetujuiAsumsi: (asumsi: AsumsiOmzet, omzet: HasilOmzet) => void;
   onKirim: (p: { nama: string; nomor: string }) => void;
   onBatalAksi: () => void;
-  onSubmitBrief: (brief: string) => void;
+  onSubmitBrief: (brief: string) => Promise<boolean>;
   canSubmitBrief: boolean;
   isWide: boolean;
   onToggleWide: () => void;
@@ -177,7 +177,7 @@ export function PanelAgen({
               rencana dan menunggu persetujuanmu sebelum analisis berjalan.
             </p>
             <p className="mt-2 text-[11px] text-[#8C8C88]">
-              Semua fitur bisa dipakai tanpa masuk. Contoh data.
+              Semua fitur bisa dipakai tanpa masuk.
             </p>
           </div>
         )}
