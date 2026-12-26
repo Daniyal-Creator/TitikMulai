@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { AudioWave } from "./AudioWave";
 import { RegisterForm } from "./RegisterForm";
@@ -9,7 +10,15 @@ export const metadata: Metadata = {
     "Buat akun untuk melanjutkan analisis lokasi usaha F&B di Kota Bogor. Semua fitur tetap bisa dipakai tanpa login.",
 };
 
-export default function RegisterPage() {
+async function getTahunHakCipta() {
+  "use cache";
+  cacheLife("max");
+  return new Date().getFullYear();
+}
+
+export default async function RegisterPage() {
+  const tahun = await getTahunHakCipta();
+
   return (
     <div className="min-h-screen bg-cream p-[10px] text-black">
       <div className="relative flex min-h-[calc(100vh-20px)] flex-col overflow-hidden rounded-[28px] bg-[#FAF9F5]">
@@ -56,10 +65,7 @@ export default function RegisterPage() {
         </main>
 
         <footer className="relative z-10 px-5 pb-6 text-center text-[12px] text-muted/70 sm:px-8">
-          <p>
-            © {new Date().getFullYear()} TitikMulai. Analisis lokasi F&B di Kota
-            Bogor.
-          </p>
+          <p>© {tahun} TitikMulai. Analisis lokasi F&B di Kota Bogor.</p>
         </footer>
       </div>
     </div>
