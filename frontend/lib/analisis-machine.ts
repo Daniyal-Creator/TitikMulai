@@ -20,7 +20,8 @@ export function labelStatus(status: StatusSesi): string {
     menganalisis: "Sedang menganalisis",
     menunggu_asumsi: "Menunggu persetujuan asumsi",
     membuat_laporan: "Membuat laporan",
-    menunggu_aksi: "Menunggu persetujuan aksi",
+    // Persetujuan Aksi menyusul di ticket 13.
+    menunggu_aksi: "Laporan siap",
     mengirim: "Mengirim",
     selesai: "Selesai",
     gagal: "Gagal",
@@ -170,13 +171,13 @@ function pesanDariServer(server: SesiServer): PesanAgen[] {
       }),
     );
   }
-  if (server.status === "selesai" && server.hasil?.omzet) {
+  if (waktuStatus("membuat_laporan")) {
     pesan.push({
       id: `${server.id}-asumsi`,
       peran: "sistem",
       judul: "Asumsi disetujui",
       isi: "Estimasi omzet dikunci dengan asumsi yang kamu setujui.",
-      waktu: waktuStatus("selesai"),
+      waktu: waktuStatus("membuat_laporan"),
     });
   }
   return pesan;
@@ -251,6 +252,7 @@ export function dariServer(
     },
     alasanDayaTarik: hasil?.alasan_daya_tarik,
     omzet: hasil?.omzet && dariOmzet(hasil.omzet),
+    laporan: server.laporan ?? undefined,
     log: server.kejadian.reduce<LogToolEntry[]>(tambahLog, []),
     pesan: [
       ...sesi.pesan.filter((p) => !p.id.startsWith(server.id)),

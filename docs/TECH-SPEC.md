@@ -670,7 +670,7 @@ Satu halaman utama: peta memenuhi layar, dengan panel langkah di samping (di pon
 
 **Laporan Lokasi** dibuat dari `sesi.hasil` yang sudah terkunci. Isinya: ringkasan, enam Faktor, peta, Titik Alternatif, Estimasi Omzet dan asumsinya, checklist survei, catatan keterbatasan, dan sumber data. Peta digambar sebagai SVG dari data sendiri, jadi tidak bergantung pada _tile_.
 
-PDF disimpan di _bucket_ privat dan disajikan backend lewat token acak 32 byte. Nomor penerima tidak pernah dicantumkan.
+PDF tidak disimpan. Backend menggambarnya ulang dari `sesi.hasil` yang terkunci, menyajikannya lewat token acak 32 byte, dan CDN menyimpannya sementara. Nomor penerima tidak pernah dicantumkan.
 
 **Urutan pengiriman:**
 

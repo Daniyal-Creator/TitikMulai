@@ -120,6 +120,8 @@ export type SesiAnalisis = {
   asumsi?: AsumsiOmzet;
   alasanDayaTarik?: string;
   omzet?: HasilOmzet;
+  /** Jalur PDF Laporan Lokasi, tersedia setelah asumsi disetujui. */
+  laporan?: string;
   log: LogToolEntry[];
   pesan: PesanAgen[];
   contohData: boolean;

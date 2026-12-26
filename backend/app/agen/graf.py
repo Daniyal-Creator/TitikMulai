@@ -16,6 +16,7 @@ from app.agen.brief import BriefTerurai
 from app.agen.kejadian import ubah_status
 from app.agen.penjelasan import KOMPETITOR_LUAS, catatan_keterbatasan, jelaskan
 from app.agen.rencana import rencana_bawaan
+from app.tools.buat_laporan_pdf import buat_laporan_pdf
 from app.tools.daftar import TOOL, jalankan_tool
 from app.tools.dasar import RADIUS_KOMPETITOR_LUAS_M, RADIUS_KOMPETITOR_M, Konteks
 from app.tools.estimasi_omzet import asumsi_bawaan, estimasi_omzet, parameter_omzet
@@ -134,6 +135,18 @@ def buat_graf(pool: AsyncConnectionPool, penyimpan: BaseCheckpointSaver) -> Comp
             )
         return {}
 
+    async def buat_laporan(state: Keadaan) -> Keadaan:
+        await jalankan_tool(
+            pool,
+            state["sesi_id"],
+            "buat_laporan_pdf",
+            {},
+            lambda koneksi: buat_laporan_pdf(koneksi, state["sesi_id"]),
+        )
+        async with pool.connection() as koneksi:
+            await ubah_status(koneksi, state["sesi_id"], "membuat_laporan", "menunggu_aksi")
+        return {}
+
     def masih_ada(state: Keadaan) -> str:
         return "jalankan_langkah" if langkah_berikutnya(state) else "hitung_omzet"
 
@@ -144,11 +157,13 @@ def buat_graf(pool: AsyncConnectionPool, penyimpan: BaseCheckpointSaver) -> Comp
     graf.add_node("hitung_omzet", hitung_omzet)
     graf.add_node("rangkum", rangkum)
     graf.add_node("gerbang_asumsi", gerbang_asumsi)
+    graf.add_node("buat_laporan", buat_laporan)
     graf.add_edge(START, "susun_rencana")
     graf.add_edge("susun_rencana", "gerbang_rencana")
     graf.add_conditional_edges("gerbang_rencana", masih_ada, ["jalankan_langkah", "hitung_omzet"])
     graf.add_conditional_edges("jalankan_langkah", masih_ada, ["jalankan_langkah", "hitung_omzet"])
     graf.add_edge("hitung_omzet", "rangkum")
     graf.add_edge("rangkum", "gerbang_asumsi")
-    graf.add_edge("gerbang_asumsi", END)
+    graf.add_edge("gerbang_asumsi", "buat_laporan")
+    graf.add_edge("buat_laporan", END)
     return graf.compile(checkpointer=penyimpan)

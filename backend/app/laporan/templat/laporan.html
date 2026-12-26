@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Laporan Lokasi: {{ nama }}</title>
+    <meta name="author" content="TitikMulai" />
+    <style>
+      @page {
+        size: A4;
+        margin: 18mm 17mm 20mm;
+        @bottom-left {
+          content: "TitikMulai · Skor relatif terhadap titik lain, bukan peluang usaha berhasil";
+          font: 8pt Inter, sans-serif;
+          color: #6b6b68;
+        }
+        @bottom-right {
+          content: counter(page) " / " counter(pages);
+          font: 8pt Inter, sans-serif;
+          color: #6b6b68;
+        }
+      }
+      body {
+        font: 9.5pt/1.5 Inter, "DejaVu Sans", sans-serif;
+        color: #1a1a1a;
+        margin: 0;
+      }
+      h1 {
+        font-size: 20pt;
+        line-height: 1.2;
+        margin: 0;
+      }
+      h2 {
+        font-size: 13pt;
+        margin: 8mm 0 2.5mm;
+        break-after: avoid;
+      }
+      p {
+        margin: 0 0 2mm;
+      }
+      .redup {
+        color: #5c5c59;
+      }
+      .kecil {
+        font-size: 8.5pt;
+      }
+      .kepala {
+        display: flex;
+        justify-content: space-between;
+        gap: 10mm;
+        border-bottom: 1.2pt solid #1a1a1a;
+        padding-bottom: 5mm;
+      }
+      .skor {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .skor b {
+        font-size: 27pt;
+        line-height: 1;
+        color: #b9540a;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th {
+        text-align: left;
+        font-size: 8.5pt;
+        color: #5c5c59;
+        border-bottom: 0.8pt solid #1a1a1a;
+        padding: 1.2mm 2mm 1.2mm 0;
+      }
+      td {
+        vertical-align: top;
+        border-bottom: 0.4pt solid #d8d8d5;
+        padding: 1.8mm 2mm 1.8mm 0;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      th:last-child,
+      td:last-child {
+        padding-right: 0;
+      }
+      .kanan {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .tanda {
+        font-size: 7.5pt;
+        color: #5c5c59;
+        border: 0.4pt solid #b9b9b5;
+        border-radius: 2pt;
+        padding: 0 1mm;
+      }
+      .peta svg {
+        display: block;
+        width: 100%;
+      }
+      .legenda {
+        margin-top: 1.5mm;
+        font-size: 8pt;
+      }
+      .legenda span {
+        display: inline-block;
+        margin-right: 4mm;
+      }
+      .legenda i {
+        display: inline-block;
+        width: 3mm;
+        height: 3mm;
+        margin-right: 1mm;
+        vertical-align: -0.4mm;
+        box-sizing: border-box;
+      }
+      .legenda i.bulat {
+        border-radius: 50%;
+      }
+      .omzet td {
+        font-size: 11pt;
+      }
+      ul {
+        margin: 0;
+        padding-left: 4.5mm;
+      }
+      li {
+        margin-bottom: 1.2mm;
+      }
+      ul.cek {
+        list-style: none;
+        padding: 0;
+      }
+      ul.cek li {
+        padding-left: 7mm;
+        text-indent: -7mm;
+        margin-bottom: 2mm;
+      }
+      ul.cek i {
+        display: inline-block;
+        width: 3.4mm;
+        height: 3.4mm;
+        border: 0.8pt solid #1a1a1a;
+        margin-right: 3.2mm;
+        vertical-align: -0.6mm;
+        text-indent: 0;
+      }
+      .utuh {
+        break-inside: avoid;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="kepala">
+      <div>
+        <p class="redup">Laporan Lokasi · {{ tanggal }}</p>
+        <h1>{{ nama }}</h1>
+        <p class="redup" style="margin-top: 2mm">
+          {{ jenis | capitalize }} · Blok {{ blok.kode }}, {{ blok.kelurahan }}
+        </p>
+      </div>
+      <div class="skor">
+        <p class="redup">Skor Kecocokan Lokasi</p>
+        <b>{{ hasil.skor }}/100</b>
+        <p>{{ hasil.label }}</p>
+      </div>
+    </div>
+
+    <h2>Ringkasan</h2>
+    <p>{{ hasil.penjelasan }}</p>
+    <p class="redup kecil">Brief: “{{ brief }}”</p>
+
+    <div class="utuh">
+      <h2>Peta</h2>
+      <div class="peta">{{ peta | safe }}</div>
+      <p class="legenda">
+        <span><i class="bulat" style="border: 1mm solid #d9660b"></i>Titik yang dinilai</span>
+        {% if hasil.alternatif %}
+        <span><i class="bulat" style="background: #2f6690"></i>Titik Alternatif</span>
+        {% endif %}
+        <span><i class="bulat" style="background: #1a1a1a"></i>{{ jenis | capitalize }} lain</span>
+        <span><i style="background: #e3f1e4"></i>Layak</span>
+        <span><i style="background: #f6e3a6"></i>Layak bersyarat</span>
+        <span><i style="background: #dda79c"></i>Tidak layak</span>
+        <span><i style="background: #8fb8d8"></i>Sungai</span>
+      </p>
+      <p class="redup kecil">
+        Garis abu-abu adalah jalan utama. Status Lahan adalah estimasi dari data peta, bukan izin
+        resmi. © OpenStreetMap contributors.
+      </p>
+    </div>
+
+    <h2>Rincian enam Faktor</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Faktor</th>
+          <th class="kanan">Nilai</th>
+          <th class="kanan">Bobot</th>
+          <th class="kanan">Sumbangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in hasil.faktor %}
+        <tr>
+          <td>
+            <b>{{ f.label }}</b>{% if f.estimasi %} <span class="tanda">estimasi</span>{% endif %}<br />
+            {{ f.keterangan }}<br />
+            <span class="redup kecil">Sumber: {{ f.sumber }}</span>
+          </td>
+          <td class="kanan">{{ f.nilai }}/100</td>
+          <td class="kanan">{{ f.bobot | round | int }}%</td>
+          <td class="kanan">{{ "%.1f" | format(f.kontribusi) | replace(".", ",") }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="redup kecil" style="margin-top: 2mm">
+      Setiap nilai dibandingkan dengan Blok lain di Kota Bogor. Skor adalah jumlah seluruh sumbangan.
+    </p>
+
+    <h2>Titik Alternatif</h2>
+    {% if hasil.alternatif %}
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>Titik</th>
+          <th class="kanan">Skor</th>
+          <th class="kanan">Jarak</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in hasil.alternatif %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><b>{{ a.nama }}</b><br />{{ a.alasan }}</td>
+          <td class="kanan">{{ a.skor }}/100</td>
+          <td class="kanan">{{ a.jarak_m | angka }} m</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>Titik ini sudah yang terbaik dalam {{ radius_cari | angka }} m.</p>
+    {% endif %}
+
+    <div class="utuh">
+      <h2>Estimasi Omzet per bulan</h2>
+      <table class="omzet">
+        <thead>
+          <tr>
+            <th>Pesimis</th>
+            <th>Moderat</th>
+            <th>Optimis</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{{ hasil.omzet.pesimis | rupiah }}</td>
+            <td><b>{{ hasil.omzet.moderat | rupiah }}</b></td>
+            <td>{{ hasil.omzet.optimis | rupiah }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 2mm">
+        Skenario moderat setara sekitar {{ hasil.omzet.transaksi_hari | angka }} transaksi per hari.
+        Omzet belum dikurangi sewa, gaji, dan bahan.
+      </p>
+      <p><b>Asumsi yang disetujui</b></p>
+      <ul>
+        <li>Skala toko: {{ hasil.asumsi.daya_tarik }}</li>
+        <li>
+          Porsi mahasiswa, siswa, dan pekerja yang menjadi pembeli:
+          {{ (hasil.asumsi.porsi_siang * 100) | round | int }}%
+        </li>
+        <li>
+          Belanja per orang per bulan untuk kategori ini: {{ hasil.asumsi.belanja_per_orang | rupiah }}
+        </li>
+        <li>Harga rata-rata per transaksi: {{ hasil.asumsi.harga_per_transaksi | rupiah }}</li>
+      </ul>
+    </div>
+
+    <div class="utuh">
+      <h2>Checklist survei lapangan</h2>
+      <ul class="cek">
+        {% for c in checklist %}
+        <li><i></i>{{ c }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="utuh">
+      <h2>Keterbatasan</h2>
+      <ul>
+        {% for c in hasil.catatan %}
+        <li>{{ c }}</li>
+        {% endfor %}
+        <li>
+          Skor menunjukkan kecocokan dibanding titik lain di Kota Bogor, bukan peluang usaha berhasil.
+        </li>
+        <li>
+          Jumlah mahasiswa, siswa, dan pekerja adalah perkiraan. Usaha yang belum tercatat di peta
+          diperhitungkan sebagai asumsi dalam omzet.
+        </li>
+        <li>Skor sebuah titik sama dengan skor Blok 250 m × 250 m tempat titik itu berada.</li>
+      </ul>
+    </div>
+
+    <div class="utuh">
+      <h2>Sumber data</h2>
+      <ul class="kecil">
+        <li>
+          OpenStreetMap contributors, lisensi ODbL: kompetitor, sekolah, kampus, kantor, jalan,
+          halte, stasiun, tempat wisata, tutupan lahan, dan batas wilayah.
+        </li>
+        <li>Dukcapil Kota Bogor, Data Agregat Penduduk Semester I 2025: penduduk per kelurahan.</li>
+        <li>
+          BPS: pengeluaran makanan dan minuman jadi per kapita Kota Bogor 2025, serta jumlah murid
+          per jenjang 2022/2023.
+        </li>
+      </ul>
+    </div>
+  </body>
+</html>

@@ -137,6 +137,7 @@ const sesiServerSchema = z.object({
   dibuat: z.string(),
   rencana: rencanaSchema.nullable(),
   hasil: hasilSchema.nullable(),
+  laporan: z.string().nullable(),
   kejadian: z.array(
     z.object({
       id: z.number(),

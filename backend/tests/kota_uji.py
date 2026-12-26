@@ -15,7 +15,7 @@ X, Y = 699_000.0, 9_270_000.0
 
 ISI = f"""
 truncate tm.kelurahan, tm.sel, tm.objek, tm.parameter, tm.lahan_non_usaha,
-  tm.tempat, tm.sesi, tm.kuota, tm.saingan_sel
+  tm.tempat, tm.sesi, tm.kuota, tm.saingan_sel, tm.laporan
   restart identity cascade;
 insert into tm.kelurahan (kode, nama, kecamatan, penduduk, geom)
   values ('01', 'Babakan', 'Bogor Tengah', 100, st_multi(st_transform(
@@ -70,7 +70,7 @@ insert into tm.tempat (nama, jenis, wilayah, geom)
 
 KOSONGKAN = """
 truncate tm.kelurahan, tm.sel, tm.objek, tm.parameter, tm.lahan_non_usaha,
-  tm.tempat, tm.sesi, tm.kuota, tm.saingan_sel
+  tm.tempat, tm.sesi, tm.kuota, tm.saingan_sel, tm.laporan
   restart identity cascade
 """
 

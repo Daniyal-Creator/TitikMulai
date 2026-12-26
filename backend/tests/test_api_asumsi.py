@@ -92,7 +92,7 @@ def test_persetujuan_mengunci_angka_dari_server(buka: Any, koneksi: psycopg.Conn
         )
     assert kode == [200, 409, 409]
     isi = sesi.lihat()
-    assert isi["status"] == "selesai"
+    assert isi["status"] == "membuat_laporan"
     assert isi["hasil"]["asumsi"] == ubah
     assert isi["hasil"]["omzet"] == pratinjau
     assert isi["hasil"]["skor"] == hasil["skor"]

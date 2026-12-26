@@ -150,18 +150,6 @@ export default function DashboardPage() {
     if (item) bukaSesi(item);
     else mulaiBaru();
   }, [bukaSesi, mulaiBaru]);
-  const timersRef = useRef<number[]>([]);
-
-  useEffect(() => {
-    return () => {
-      timersRef.current.forEach((t) => window.clearTimeout(t));
-    };
-  }, []);
-
-  const schedule = (fn: () => void, ms: number) => {
-    const t = window.setTimeout(fn, ms);
-    timersRef.current.push(t);
-  };
 
   const toggleLayer = (key: LayerPeta) => {
     setActiveLayers((prev) => {
@@ -179,6 +167,7 @@ export default function DashboardPage() {
     sesi.status === "belum_ada" ||
     sesi.status === "menunggu_rencana" ||
     sesi.status === "menunggu_asumsi" ||
+    sesi.status === "menunggu_aksi" ||
     sesi.status === "selesai" ||
     sesi.status === "gagal";
 
@@ -299,7 +288,11 @@ export default function DashboardPage() {
   const handleJalankan = (rencana: RencanaAgen) =>
     void putuskan((akses) => setujuiRencana(akses, rencana), "menganalisis");
 
-  const handleCobaLagi = () => void putuskan(lanjutkanSesi, "menganalisis");
+  const handleCobaLagi = () =>
+    void putuskan(
+      lanjutkanSesi,
+      sesi.omzet ? "membuat_laporan" : "menganalisis",
+    );
 
   const handlePratinjauAsumsi = useCallback(
     async (asumsi: AsumsiOmzet, signal: AbortSignal) => {
@@ -310,62 +303,11 @@ export default function DashboardPage() {
   );
 
   const handleSetujuiAsumsi = (asumsi: AsumsiOmzet) =>
-    void putuskan((akses) => setujuiAsumsi(akses, asumsi));
-
-  const handleKirim = () => {
-    setSesi((prev) => ({ ...prev, status: "mengirim" }));
-    schedule(() => {
-      setSesi((prev) => ({
-        ...prev,
-        status: "selesai",
-        pesan: [
-          ...prev.pesan,
-          {
-            id: "p-selesai",
-            peran: "sistem",
-            judul: "Selesai",
-            isi: "Aksi kirim disetujui (simulasi). Tidak ada pengiriman nyata pada versi UI ini.",
-            waktu: "10:23",
-          },
-        ],
-      }));
-    }, 900);
-  };
-
-  const handleBatalAksi = () => {
-    setSesi((prev) => ({
-      ...prev,
-      status: "menunggu_aksi",
-      pesan: [
-        ...prev.pesan.filter((p) => p.id !== "p-batal"),
-        {
-          id: "p-batal",
-          peran: "sistem",
-          judul: "Aksi dibatalkan",
-          isi: "Pengiriman dibatalkan. Tidak ada pesan yang dikirim.",
-          waktu: "10:23",
-        },
-      ],
-    }));
-  };
-
-  const handleDownload = () => {
-    // UI-only placeholder
-    window.alert(
-      "Unduh laporan (contoh UI). Laporan PDF akan tersedia saat backend terhubung.",
-    );
-  };
+    void putuskan((akses) => setujuiAsumsi(akses, asumsi), "membuat_laporan");
 
   const sesiDiPeta = titikBaru ? { ...sesi, titik: titikBaru } : sesi;
-  // Laporan Lokasi menyusul di ticket 12.
-  const canDownload = false;
-  const showResults = [
-    "menunggu_asumsi",
-    "membuat_laporan",
-    "menunggu_aksi",
-    "mengirim",
-    "selesai",
-  ].includes(sesi.status);
+  // Hasil yang sudah ada tetap tampil walaupun laporannya gagal dibuat.
+  const showResults = sesi.skor !== undefined;
   return (
     <div className="min-h-[100dvh] bg-[#F7F7F6] text-[#1A1A1A] lg:h-[100dvh] lg:overflow-hidden">
       <div className="flex min-h-[100dvh] lg:h-full">
@@ -382,7 +324,7 @@ export default function DashboardPage() {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBarAnalisis
-            canDownload={canDownload}
+            laporan={sesi.laporan}
             onPickPlace={(p) =>
               handlePickPoint({
                 lat: p.lat,
@@ -390,7 +332,6 @@ export default function DashboardPage() {
                 nama: `${p.nama}, ${p.wilayah}`,
               })
             }
-            onDownload={handleDownload}
           />
           <LayerChips
             active={activeLayers}
@@ -474,8 +415,6 @@ export default function DashboardPage() {
                 onJalankan={handleJalankan}
                 onPratinjauAsumsi={handlePratinjauAsumsi}
                 onSetujuiAsumsi={handleSetujuiAsumsi}
-                onKirim={handleKirim}
-                onBatalAksi={handleBatalAksi}
                 onCobaLagi={handleCobaLagi}
                 onSubmitBrief={handleSubmitBrief}
                 canSubmitBrief={canSubmitBrief && !mengirimBrief}

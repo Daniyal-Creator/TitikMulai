@@ -16,7 +16,6 @@ class Pengaturan(BaseSettings):
         default="postgresql://titikmulai:lokal@127.0.0.1:5433/titikmulai",
         validation_alias=AliasChoices("DATABASE_URL", "POSTGRES_URL_NON_POOLING"),
     )
-    uji_deploy: bool = False
 
     # Dipakai untuk menyamarkan identitas dan menandatangani token akun demo.
     secret_key: str = KUNCI_LOKAL

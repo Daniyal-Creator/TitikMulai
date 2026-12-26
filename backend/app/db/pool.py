@@ -37,4 +37,7 @@ async def _koneksi(request: Request) -> AsyncIterator[AsyncConnection]:
         yield koneksi
 
 
-Koneksi = Annotated[AsyncConnection, Depends(_koneksi)]
+# Cakupan "function" menyimpan perubahan dan mengembalikan koneksi sebelum jawaban dikirim.
+# Tanpa itu, browser bisa meminta data yang belum tersimpan, dan aliran log yang panjang
+# menahan satu koneksi selama terbuka.
+Koneksi = Annotated[AsyncConnection, Depends(_koneksi, scope="function")]

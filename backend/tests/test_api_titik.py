@@ -1,5 +1,7 @@
 """F1 lewat HTTP: pencarian tempat, pemeriksaan Titik, dan Brief Usaha."""
 
+from typing import Any
+
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
@@ -118,3 +120,25 @@ def test_sesi_menolak_titik_di_luar_kota(klien_kota: TestClient) -> None:
 def test_panjang_brief_dibatasi(klien_kota: TestClient, brief: str) -> None:
     balasan = klien_kota.post("/api/v1/sesi", json={"brief": brief, "lat": -6.6, "lon": 106.8})
     assert balasan.status_code == 422
+
+
+def test_data_tersimpan_sebelum_jawaban_dikirim(
+    klien_kota: TestClient, koneksi: psycopg.Connection, url_uji: str
+) -> None:
+    """Browser bisa langsung meminta sesi begitu menerima jawabannya."""
+    asli, tersimpan = klien_kota.app, []
+
+    async def intip(scope: Any, receive: Any, send: Any) -> None:
+        async def kirim(pesan: Any) -> None:
+            if pesan["type"] == "http.response.start":
+                with psycopg.connect(url_uji) as k:
+                    tersimpan.append(k.execute("select count(*) from tm.sesi").fetchone())
+            await send(pesan)
+
+        await asli(scope, receive, kirim)
+
+    klien = TestClient(intip)
+    klien.portal = klien_kota.portal  # Event loop yang sama dengan pool koneksinya.
+    balasan = klien.post("/api/v1/sesi", json={"brief": BRIEF, **lokasi(koneksi, 125)})
+    assert balasan.status_code == 201
+    assert tersimpan == [(1,)]

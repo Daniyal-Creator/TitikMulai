@@ -34,7 +34,10 @@ export function KartuAsumsi({
   onPratinjau,
   onSetujui,
 }: Props) {
-  const [local, setLocal] = useState(asumsi);
+  const [ubahan, setUbahan] = useState(asumsi);
+  const local = terkunci ? asumsi : ubahan;
+  // Dibandingkan isinya, karena data dari server selalu berupa objek baru.
+  const berubah = JSON.stringify(local) !== JSON.stringify(asumsi);
   const [pratinjau, setPratinjau] = useState<{
     untuk: AsumsiOmzet;
     hasil: HasilOmzet | null;
@@ -42,7 +45,7 @@ export function KartuAsumsi({
 
   // Omzet selalu dihitung server. Ditunda sebentar supaya geseran tidak membanjirinya.
   useEffect(() => {
-    if (local === asumsi) return;
+    if (!berubah) return;
     const batal = new AbortController();
     const tunda = setTimeout(() => {
       onPratinjau(local, batal.signal)
@@ -57,11 +60,11 @@ export function KartuAsumsi({
       clearTimeout(tunda);
       batal.abort();
     };
-  }, [local, asumsi, onPratinjau]);
+  }, [local, berubah, onPratinjau]);
 
-  const menghitung = local !== asumsi && pratinjau.untuk !== local;
-  const gagal = !menghitung && local !== asumsi && pratinjau.hasil === null;
-  const hasil = local === asumsi ? omzet : (pratinjau.hasil ?? omzet);
+  const menghitung = berubah && pratinjau.untuk !== local;
+  const gagal = berubah && !menghitung && pratinjau.hasil === null;
+  const hasil = berubah ? (pratinjau.hasil ?? omzet) : omzet;
 
   // Rentang geseran mengikuti asumsi awal, karena belanja tiap Jenis Usaha jauh berbeda.
   const geseran: {
@@ -158,7 +161,7 @@ export function KartuAsumsi({
             {SKALA.map(({ nilai, label }) => (
               <label
                 key={nilai}
-                className={`cursor-pointer rounded-[10px] border px-2 py-2 text-center font-medium has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-default ${
+                className={`relative cursor-pointer rounded-[10px] border px-2 py-2 text-center font-medium has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-default ${
                   local.dayaTarik === nilai
                     ? "border-[#1A1A1A] bg-[#1A1A1A] text-white"
                     : "border-[#DCDCD9] text-[#5C5C59]"
@@ -169,7 +172,9 @@ export function KartuAsumsi({
                   name="skala-toko"
                   value={nilai}
                   checked={local.dayaTarik === nilai}
-                  onChange={() => setLocal((p) => ({ ...p, dayaTarik: nilai }))}
+                  onChange={() =>
+                    setUbahan((p) => ({ ...p, dayaTarik: nilai }))
+                  }
                   className="sr-only"
                 />
                 {label}
@@ -199,7 +204,7 @@ export function KartuAsumsi({
                 step={step}
                 value={local[kunci]}
                 onChange={(e) =>
-                  setLocal((p) => ({ ...p, [kunci]: Number(e.target.value) }))
+                  setUbahan((p) => ({ ...p, [kunci]: Number(e.target.value) }))
                 }
                 className="mt-2 w-full accent-[#F5821F]"
               />

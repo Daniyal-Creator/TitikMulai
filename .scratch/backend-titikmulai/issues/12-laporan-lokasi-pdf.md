@@ -8,11 +8,15 @@
 
 **PR:** 4
 
-**Status:** ready-for-agent
+**Status:** selesai
 
 ## Syarat selesai
 
-- [ ] PDF memuat skor, Faktor, peta, alternatif, omzet beserta asumsinya, checklist survei, keterbatasan, dan sumber data.
-- [ ] Nomor penerima tidak ada di PDF.
-- [ ] PDF yang gagal bisa dibuat ulang tanpa mengulang analisis.
-- [ ] Laporan ditolak sebelum asumsi disetujui.
+- [x] PDF memuat skor, Faktor, peta, alternatif, omzet beserta asumsinya, checklist survei, keterbatasan, dan sumber data.
+- [x] Nomor penerima tidak ada di PDF.
+- [x] PDF yang gagal bisa dibuat ulang tanpa mengulang analisis.
+- [x] Laporan ditolak sebelum asumsi disetujui.
+
+## Catatan
+
+PDF tidak disimpan di Supabase Storage seperti di Tech Spec. Isinya digambar ulang dari hasil yang sudah terkunci saat dibuka, lalu disimpan sementara oleh CDN Vercel. Ini menghemat penyimpanan paket gratis dan menghilangkan satu sumber kegagalan.

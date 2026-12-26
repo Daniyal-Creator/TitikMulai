@@ -172,6 +172,8 @@ class SesiLengkap(BaseModel):
     titik: TitikSesi
     rencana: Rencana | None
     hasil: dict[str, Any] | None
+    # Jalur PDF, tersedia setelah laporannya berhasil dibuat.
+    laporan: str | None
     kejadian: list[Kejadian]
     dibuat: datetime
 
@@ -191,7 +193,10 @@ async def lihat(sesi: SesiMilik, koneksi: Koneksi) -> SesiLengkap:
     """Keadaan lengkap sesi, untuk memuat ulang halaman."""
     titik = TitikSesi(lat=sesi["lat"], lon=sesi["lon"], nama=sesi["titik_nama"], blok=sesi["blok"])
     kejadian = await _kejadian(koneksi, sesi["id"], 0)
-    return SesiLengkap(**sesi, titik=titik, kejadian=kejadian)
+    hasil = await koneksi.execute("select token from tm.laporan where sesi_id = %s", (sesi["id"],))
+    token = await hasil.fetchone()
+    laporan = f"/api/v1/laporan/{token[0]}.pdf" if token else None
+    return SesiLengkap(**sesi, titik=titik, kejadian=kejadian, laporan=laporan)
 
 
 class StatusSesi(BaseModel):
@@ -217,7 +222,8 @@ async def setujui_rencana(
 
 
 async def _hitung_ulang(sesi: dict[str, Any], asumsi: Asumsi, koneksi: Koneksi) -> HasilOmzet:
-    if sesi["status"] != "menunggu_asumsi":
+    # Analisis dari versi lama tidak punya omzet, jadi tidak bisa dilanjutkan.
+    if sesi["status"] != "menunggu_asumsi" or "omzet" not in sesi["hasil"]:
         raise Tolak(409, "STATUS_BERUBAH", "Asumsi analisis ini tidak sedang menunggu keputusan.")
     return await estimasi_omzet(koneksi, sesi["id"], sesi["brief"]["jenis_usaha"], asumsi)
 
@@ -234,8 +240,7 @@ async def setujui_asumsi(sesi: SesiMilik, asumsi: Asumsi, koneksi: Koneksi) -> S
     mulai = time.perf_counter()
     omzet = await _hitung_ulang(sesi, asumsi, koneksi)
     masukan = asumsi.model_dump()
-    # Laporan Lokasi (ticket 12) akan menggantikan "selesai" sebagai langkah berikutnya.
-    tujuan = "selesai"
+    tujuan = "membuat_laporan"
     if not await ubah_status(
         koneksi,
         sesi["id"],
