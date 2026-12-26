@@ -683,13 +683,13 @@ Authorization: <FONNTE_TOKEN>
 target=62812xxxx&message=<pesan>&countryCode=62
 ```
 
-- Pengirim bisa diganti. **Saat ini yang terpasang adalah pengirim tiruan**, yang tidak mengirim apa pun dan ditandai "simulasi" di layar dan log. Fonnte menyusul setelah tokennya tersedia.
+- Pengirim Fonnte terpasang bila `FONNTE_TOKEN` terisi. Tanpa token, yang dipakai adalah pengirim tiruan, yang tidak mengirim apa pun dan ditandai "simulasi" di layar dan log.
 - Pesan memakai templat tetap berisi tautan laporan. Pengguna tidak bisa menulis isi bebas, dan nama tempat dari pengguna tidak ikut dikirim. Nama penerima dibatasi 40 karakter dan hanya berisi huruf, angka, spasi, titik, tanda petik, tanda hubung, dan kurung. Titik selalu diikuti spasi, supaya nama tidak menjadi tautan.
 - Hanya nomor ponsel Indonesia yang diterima.
 - Alamat di tautan berasal dari `ALAMAT_PUBLIK`, bukan dari permintaan, karena isinya bisa dipalsukan.
 - Nomor yang ditinggalkan dihapus setelah 15 menit, saat ada pratinjau baru atau panggilan `/sehat`.
 - **Jangan mencoba ulang otomatis** setelah _timeout_, karena pesan mungkin sudah terkirim. Tampilkan "Status belum pasti", dan biarkan pengguna yang memutuskan.
-- Balasan Fonnte diperiksa dari field `status`, bukan hanya kode HTTP.
+- Balasan Fonnte diperiksa dari field `status`, bukan hanya kode HTTP. `true` berarti pesan masuk antrean. `false` atau tidak tersambung berarti gagal. Selain itu dianggap belum pasti.
 
 ---
 
@@ -753,7 +753,7 @@ Semua _tool_ analisis hanya membaca data, jadi aman diulang.
 
 ### Uji validasi skor
 
-`etl/validasi/` menjalankan rancangan PRD 9.3: _leave-one-out_, pembanding per kecamatan 5:1, pembagian 70/30 dengan _seed_ tetap, AUC, dan _bootstrap_ 95% (2.000 ulangan). Data uji hanya dibuka sekali.
+`npm run validasi` ([etl/validasi.py](../etl/validasi.py)) menjalankan rancangan PRD 9.3: _leave-one-out_, pembanding per kecamatan 5:1, pembagian 70/30 dengan _seed_ tetap, AUC, dan _bootstrap_ 95% (2.000 ulangan). Data uji hanya dibuka sekali.
 
 Hasil _ablation_ wajib memuat baris **"tanpa Faktor Kompetitor"** di samping skor penuh. Alasannya ada di bagian 18.
 
@@ -761,12 +761,12 @@ Hasil _ablation_ wajib memuat baris **"tanpa Faktor Kompetitor"** di samping sko
 
 ## 16. Deployment
 
-| Bagian    | Tempat                  | Catatan                                                                                                              |
-| --------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Frontend  | Vercel                  | _Root directory_ `frontend/`                                                                                         |
-| Backend   | Vercel (Container)      | Dockerfile dengan Pango untuk WeasyPrint, bisa lebih dari satu _instance_                                            |
-| Database  | Supabase                | Pakai _session pooler_, bukan _transaction pooler_                                                                   |
-| Cek rutin | Layanan _uptime_ gratis | Panggil `/sehat` tiap 5 menit. `/sehat` menjalankan kueri, sehingga proyek Supabase gratis tidak dianggap menganggur |
+| Bagian    | Tempat             | Catatan                                                                                                                                                                              |
+| --------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Frontend  | Vercel             | _Root directory_ `frontend/`                                                                                                                                                         |
+| Backend   | Vercel (Container) | Dockerfile dengan Pango untuk WeasyPrint, bisa lebih dari satu _instance_                                                                                                            |
+| Database  | Supabase           | Pakai _session pooler_, bukan _transaction pooler_                                                                                                                                   |
+| Cek rutin | GitHub Actions     | `pantau.yml` memanggil `/sehat` tiap 3 jam. `/sehat` menjalankan kueri, sehingga proyek Supabase gratis tidak dianggap menganggur. Tidak dibuat lebih sering supaya hemat CPU Vercel |
 
 Cukup satu _worker_ per _instance_. Hak mengerjakan sesi dicatat di database, jadi dua _instance_ tidak mengerjakan sesi yang sama.
 

@@ -15,4 +15,4 @@
 - [ ] Skenario demo PRD lulus 5 kali berturut-turut, dan sekali lagi dengan AI dimatikan.
 - [ ] Tampilan ponsel dan desktop sudah diperiksa.
 - [ ] Batas kuota disesuaikan dengan pemakaian CPU.
-- [ ] Cara menjalankan proyek dan daftar sumber data tersedia di README.
+- [x] Cara menjalankan proyek dan daftar sumber data tersedia di README.
