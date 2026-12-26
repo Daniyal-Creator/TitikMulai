@@ -16,6 +16,7 @@ const STATUS_KERJA = new Set<StatusSesi>([
   "menyusun_rencana",
   "menganalisis",
   "membuat_laporan",
+  "mengirim",
 ]);
 const BATAS_GAGAL = 6;
 

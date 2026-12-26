@@ -11,10 +11,11 @@ from psycopg_pool import PoolTimeout
 
 from app.agen.graf import buat_graf
 from app.agen.pelari import Pelari
-from app.api import akun, laporan, peta, sesi, titik
+from app.api import akun, kirim, laporan, peta, sesi, titik
 from app.api.galat import Tolak, balas_tolak
 from app.config import pengaturan
 from app.db.pool import buat_pool, buat_pool_checkpoint
+from app.tools.kirim_whatsapp import PengirimTiruan
 
 
 @asynccontextmanager
@@ -24,6 +25,7 @@ async def siklus_hidup(app: FastAPI) -> AsyncIterator[None]:
         pelari = Pelari(pool, buat_graf(pool, AsyncPostgresSaver(pool_checkpoint)))
         app.state.pool = pool
         app.state.pelari = pelari
+        app.state.pengirim = PengirimTiruan()
         yield
         await pelari.tutup()
 
@@ -42,6 +44,7 @@ v1 = APIRouter(prefix="/api/v1")
 v1.include_router(peta.router)
 v1.include_router(titik.router)
 v1.include_router(sesi.router)
+v1.include_router(kirim.router)
 v1.include_router(akun.router)
 v1.include_router(laporan.router)
 
@@ -53,6 +56,8 @@ async def sehat(request: Request) -> dict[str, int | str]:
         async with request.app.state.pool.connection() as koneksi:
             hasil = await koneksi.execute("select versi from tm.parameter where aktif")
             baris = await hasil.fetchone()
+            # Dipanggil rutin oleh pemantau, jadi nomor yang ditinggalkan ikut terhapus.
+            await kirim.buang_kedaluwarsa(koneksi)
     except (psycopg.Error, PoolTimeout) as galat:
         raise HTTPException(503, "Database tidak bisa dihubungi.") from galat
     if baris is None:

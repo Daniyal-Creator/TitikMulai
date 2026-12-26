@@ -18,7 +18,9 @@ import type {
 } from "@/lib/analisis-types";
 import { labelStatus, statusTone } from "@/lib/analisis-machine";
 import { CONTOH_BRIEF } from "@/lib/analisis-mock";
+import type { PratinjauPesan } from "@/lib/api";
 import { FormBrief } from "./FormBrief";
+import { KartuAksi } from "./KartuAksi";
 import { KartuAsumsi } from "./KartuAsumsi";
 import { KartuLaporan } from "./KartuLaporan";
 import { KartuRencana } from "./KartuRencana";
@@ -31,6 +33,12 @@ type Props = {
     signal: AbortSignal,
   ) => Promise<HasilOmzet>;
   onSetujuiAsumsi: (asumsi: AsumsiOmzet) => void;
+  onPratinjauPesan: (penerima: {
+    nama: string;
+    nomor: string;
+  }) => Promise<PratinjauPesan>;
+  onKirimLaporan: (pratinjauId: string) => Promise<void>;
+  onBatalKirim: () => Promise<void>;
   onCobaLagi: () => void;
   onSubmitBrief: (brief: string) => Promise<boolean>;
   canSubmitBrief: boolean;
@@ -70,6 +78,9 @@ export function PanelAgen({
   onJalankan,
   onPratinjauAsumsi,
   onSetujuiAsumsi,
+  onPratinjauPesan,
+  onKirimLaporan,
+  onBatalKirim,
   onCobaLagi,
   onSubmitBrief,
   canSubmitBrief,
@@ -300,8 +311,19 @@ export function PanelAgen({
             </div>
           )}
 
-          {/* Persetujuan Aksi (KartuAksi) menyusul bersama WhatsApp di ticket 13. */}
           {sesi.laporan && <KartuLaporan laporan={sesi.laporan} />}
+
+          {sesi.laporan &&
+            (sesi.status === "menunggu_aksi" || sesi.status === "mengirim") && (
+              <KartuAksi
+                key={`${sesi.id}-aksi`}
+                mengirim={sesi.status === "mengirim"}
+                kiriman={sesi.kiriman}
+                onPratinjau={onPratinjauPesan}
+                onKirim={onKirimLaporan}
+                onBatal={onBatalKirim}
+              />
+            )}
 
           {sesi.status !== "menganalisis" && sesi.asumsi && sesi.omzet && (
             <KartuAsumsi
