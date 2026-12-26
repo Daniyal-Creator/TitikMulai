@@ -6,3 +6,4 @@ docs/
 backend/tests/
 **/.venv/
 **/node_modules/
+**/.env*
