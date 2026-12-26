@@ -79,7 +79,7 @@ Prinsip yang mengikat semua modul:
 
 1. **LLM tidak menghasilkan angka hasil.** Skor, peringkat, omzet, dan Status Lahan selalu berasal dari kode atau SQL.
 2. **Semua yang berat dihitung lebih dulu.** Nilai mentah dan persentil per sel dibuat saat ETL. Saat analisis, backend hanya menggabungkan bobot.
-3. **Aksi keluar hanya terjadi di satu tempat**, yaitu node `kirim_whatsapp`, yang hanya bisa dicapai lewat Persetujuan Aksi.
+3. **Aksi keluar hanya terjadi di satu tempat**, yaitu permintaan Kirim di Persetujuan Aksi. Pengiriman tidak lewat graf agen, supaya tidak pernah diulang dari _checkpoint_.
 4. **Frontend tidak mengakses database.** Semua lewat FastAPI.
 
 ---
@@ -224,7 +224,8 @@ create table tm.laporan (
 
 create table tm.penerima_sementara (        -- dihapus setelah kirim atau 15 menit
   sesi_id uuid primary key references tm.sesi on delete cascade,
-  nama text not null, nomor text not null, kedaluwarsa timestamptz not null
+  pratinjau_id uuid not null default gen_random_uuid(),   -- berganti setiap kali ditinjau
+  nomor text not null, pesan text not null, kedaluwarsa timestamptz not null
 );
 
 create table tm.kuota (
@@ -442,11 +443,10 @@ stateDiagram-v2
   analisis --> hitung_omzet
   hitung_omzet --> gerbang_asumsi
   gerbang_asumsi --> buat_laporan: Setujui
-  buat_laporan --> gerbang_aksi
-  gerbang_aksi --> kirim_whatsapp: Kirim
-  gerbang_aksi --> [*]: Batal
-  kirim_whatsapp --> [*]
+  buat_laporan --> [*]
 ```
+
+Graf berhenti setelah laporan jadi. Persetujuan Aksi ditangani API (bagian 12).
 
 Penguraian brief dan pengecekan Titik terjadi **sebelum** graf dimulai, karena keduanya bisa menolak atau bertanya balik.
 
@@ -460,7 +460,6 @@ class Keadaan(TypedDict, total=False):
     asumsi: dict
     omzet: dict
     laporan_token: str
-    keputusan_aksi: str
 
 async def gerbang_rencana(s: Keadaan):
     jawaban = interrupt({"gerbang": "rencana", "data": s["rencana"]})
@@ -551,20 +550,20 @@ Setelah model utama gagal tiga kali berturut-turut, lewati model itu selama 60 d
 
 Setiap _tool_ adalah fungsi Python dengan masukan dan keluaran Pydantic, dibungkus satu dekorator yang mencatat nama, masukan ringkas, hasil ringkas, durasi, dan status ke `tm.kejadian`.
 
-| _Tool_                  | Argumen dari LLM | Keluaran utama                              | Dipanggil oleh        |
-| ----------------------- | ---------------- | ------------------------------------------- | --------------------- |
-| `geocode_titik`         | —                | `lat, lon, nama`                            | API                   |
-| `cek_wilayah_layanan`   | —                | `boleh, alasan, titik_terdekat`             | API                   |
-| `query_penduduk`        | `radius_m`       | `jumlah, tahun_data`                        | Loop                  |
-| `cari_pusat_aktivitas`  | `radius_m`       | `objek[], populasi_siang`                   | Loop                  |
-| `cari_kompetitor`       | `radius_m`       | `objek[], jumlah, data_tipis`               | Loop                  |
-| `hitung_akses`          | —                | `jarak_jalan_m, jarak_transit_m`            | Loop                  |
-| `klasifikasi_blok`      | —                | `kode, status, penyebab, jenis_terbaik`     | Loop                  |
-| `hitung_skor`           | —                | `skor, label, peringkat_kota, faktor[6]`    | Loop                  |
-| `cari_titik_alternatif` | `radius_m`       | `alternatif[0..3], sudah_terbaik`           | Loop                  |
-| `estimasi_omzet`        | —                | `pesimis, moderat, optimis, transaksi_hari` | Graf dan API          |
-| `buat_laporan_pdf`      | —                | `token, url`                                | Graf                  |
-| `kirim_whatsapp`        | —                | `status, id_pesan`                          | Graf, setelah gerbang |
+| _Tool_                  | Argumen dari LLM | Keluaran utama                              | Dipanggil oleh       |
+| ----------------------- | ---------------- | ------------------------------------------- | -------------------- |
+| `geocode_titik`         | —                | `lat, lon, nama`                            | API                  |
+| `cek_wilayah_layanan`   | —                | `boleh, alasan, titik_terdekat`             | API                  |
+| `query_penduduk`        | `radius_m`       | `jumlah, tahun_data`                        | Loop                 |
+| `cari_pusat_aktivitas`  | `radius_m`       | `objek[], populasi_siang`                   | Loop                 |
+| `cari_kompetitor`       | `radius_m`       | `objek[], jumlah, data_tipis`               | Loop                 |
+| `hitung_akses`          | —                | `jarak_jalan_m, jarak_transit_m`            | Loop                 |
+| `klasifikasi_blok`      | —                | `kode, status, penyebab, jenis_terbaik`     | Loop                 |
+| `hitung_skor`           | —                | `skor, label, peringkat_kota, faktor[6]`    | Loop                 |
+| `cari_titik_alternatif` | `radius_m`       | `alternatif[0..3], sudah_terbaik`           | Loop                 |
+| `estimasi_omzet`        | —                | `pesimis, moderat, optimis, transaksi_hari` | Graf dan API         |
+| `buat_laporan_pdf`      | —                | `token, url`                                | Graf                 |
+| `kirim_whatsapp`        | —                | `hasil, id_pesan, alasan, simulasi`         | API, setelah gerbang |
 
 `hitung_skor` mengembalikan rincian untuk **keenam** Faktor: nilai mentah, persentil, bobot, kontribusi, sumber, dan tanda estimasi. Dengan cara ini Daya beli dan Magnet, yang tidak punya _tool_ sendiri di PRD, tetap punya baris log.
 
@@ -674,10 +673,12 @@ PDF tidak disimpan. Backend menggambarnya ulang dari `sesi.hasil` yang terkunci,
 
 **Urutan pengiriman:**
 
-1. `PUT /penerima` menormalkan nomor ke format `62…`, menyimpannya sementara, lalu mengembalikan pratinjau persis seperti pesan yang akan dikirim.
-2. Pengguna menekan **Kirim**. API mencatat persetujuan dan mengubah status ke `mengirim` secara atomik.
-3. Node `kirim_whatsapp` membaca penerima, memanggil Fonnte, lalu **menghapus barisnya**, baik berhasil maupun gagal.
-4. Log hanya menampilkan nomor yang disamarkan, misalnya `62812****403`.
+1. `PUT /penerima` menormalkan nomor ke format `62…`, menyimpan nomor dan pesannya sementara, lalu mengembalikan pratinjau beserta id-nya.
+2. Pengguna menekan **Kirim**, yang menyertakan id pratinjau. Dalam satu transaksi, API mengubah status ke `mengirim`, **menghapus baris penerima**, memeriksa kuota, dan mencatat persetujuan. Id yang sudah terpakai, berganti, atau kedaluwarsa ditolak.
+3. Setelah transaksi tersimpan, API memanggil pengirim dengan batas 20 detik.
+4. Berhasil mengubah status ke `selesai`. Gagal atau belum pasti mengembalikannya ke `menunggu_aksi`, dan pengguna memutuskan lagi dengan pratinjau baru.
+5. Status `mengirim` yang lebih dari 60 detik berarti servernya mati. Sesi ditandai belum pasti dan tidak dikirim ulang.
+6. Log hanya menampilkan nomor yang disamarkan, misalnya `62812****403`.
 
 ```text
 POST https://api.fonnte.com/send
@@ -685,7 +686,11 @@ Authorization: <FONNTE_TOKEN>
 target=62812xxxx&message=<pesan>&countryCode=62
 ```
 
-- Pesan memakai templat tetap berisi tautan laporan. Pengguna tidak bisa menulis isi bebas. Nama penerima dibatasi 40 karakter dan hanya berisi huruf, angka, spasi, titik, dan tanda petik.
+- Pengirim bisa diganti. **Saat ini yang terpasang adalah pengirim tiruan**, yang tidak mengirim apa pun dan ditandai "simulasi" di layar dan log. Fonnte menyusul setelah tokennya tersedia.
+- Pesan memakai templat tetap berisi tautan laporan. Pengguna tidak bisa menulis isi bebas, dan nama tempat dari pengguna tidak ikut dikirim. Nama penerima dibatasi 40 karakter dan hanya berisi huruf, angka, spasi, titik, tanda petik, tanda hubung, dan kurung. Titik selalu diikuti spasi, supaya nama tidak menjadi tautan.
+- Hanya nomor ponsel Indonesia yang diterima.
+- Alamat di tautan berasal dari `ALAMAT_PUBLIK`, bukan dari permintaan, karena isinya bisa dipalsukan.
+- Nomor yang ditinggalkan dihapus setelah 15 menit, saat ada pratinjau baru atau panggilan `/sehat`.
 - **Jangan mencoba ulang otomatis** setelah _timeout_, karena pesan mungkin sudah terkirim. Tampilkan "Status belum pasti", dan biarkan pengguna yang memutuskan.
 - Balasan Fonnte diperiksa dari field `status`, bukan hanya kode HTTP.
 
@@ -695,7 +700,7 @@ target=62812xxxx&message=<pesan>&countryCode=62
 
 | Risiko                          | Penanganan                                                                                                                                                                               |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Nomor tim dipakai mengirim spam | 1 pesan per sesi, 3 per pengunjung per hari, 50 total per hari (awal). `WA_MODE=daftar_izin` membatasi ke nomor tim bila disalahgunakan                                                  |
+| Nomor tim dipakai mengirim spam | Satu pengiriman berhasil per sesi, 3 percobaan per pengunjung per hari, 50 total per hari (awal). `WA_MODE=daftar_izin` membatasi ke nomor tim bila disalahgunakan                       |
 | Kuota Gemini habis              | 5 analisis per pengunjung per hari, 30 per IP, 300 total (awal). Setelah batas total tercapai, pakai rencana bawaan, bukan menolak                                                       |
 | Banyak orang berbagi IP kampus  | Pengunjung dikenali dari id acak di browser. Batas per IP dibuat lebih longgar                                                                                                           |
 | Instruksi jahat di brief        | Brief maksimal 500 karakter dan diperlakukan sebagai data. LLM tidak punya akses ke _tool_ aksi keluar                                                                                   |
@@ -774,7 +779,7 @@ DATABASE_URL=            SECRET_KEY=              CORS_ORIGINS=
 GEMINI_API_KEY=          LLM_MODEL_UTAMA=gemini-3.8-flash
 LLM_MODEL_CADANGAN=gemini-3.5-flash-lite          LLM_MODE=hidup
 FONNTE_TOKEN=            WA_MODE=terbuka          WA_DAFTAR_IZIN=
-SUPABASE_URL=            SUPABASE_SERVICE_KEY=    PUBLIC_API_URL=
+KUOTA_KIRIM_PENGUNJUNG=3 KUOTA_KIRIM_TOTAL=50     ALAMAT_PUBLIK=
 DEMO_USER=               DEMO_PASSWORD_HASH=
 # frontend
 NEXT_PUBLIC_API_URL=     NEXT_PUBLIC_MAP_STYLE=https://tiles.openfreemap.org/styles/liberty

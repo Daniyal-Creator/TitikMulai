@@ -128,6 +128,20 @@ const isiToolSchema = z.object({
   durasi_ms: z.number().optional(),
 });
 
+const kirimanSchema = z.object({
+  hasil: z.enum(["mengirim", "terkirim", "gagal", "belum_pasti", "batal"]),
+  nomor: z.string().nullable(),
+  alasan: z.string().nullable(),
+  simulasi: z.boolean(),
+});
+
+const pratinjauPesanSchema = z.object({
+  id: z.string(),
+  nomor: z.string(),
+  pesan: z.string(),
+  simulasi: z.boolean(),
+});
+
 const sesiServerSchema = z.object({
   id: z.string(),
   status: statusSchema,
@@ -138,6 +152,7 @@ const sesiServerSchema = z.object({
   rencana: rencanaSchema.nullable(),
   hasil: hasilSchema.nullable(),
   laporan: z.string().nullable(),
+  kiriman: kirimanSchema.nullable(),
   kejadian: z.array(
     z.object({
       id: z.number(),
@@ -160,6 +175,7 @@ export type HasilCekTitik = z.infer<typeof cekTitikSchema>;
 export type SesiBaru = z.infer<typeof sesiBaruSchema>;
 export type OmzetServer = z.infer<typeof omzetSchema>;
 export type SesiServer = z.infer<typeof sesiServerSchema>;
+export type PratinjauPesan = z.infer<typeof pratinjauPesanSchema>;
 export type KejadianServer = SesiServer["kejadian"][number];
 
 /** Permintaan yang ditolak backend, dengan pesan yang siap ditampilkan. */
@@ -297,6 +313,33 @@ export const setujuiAsumsi = (sesi: SesiBaru, asumsi: AsumsiOmzet) =>
     `/sesi/${sesi.id}/asumsi`,
     statusSajaSchema,
     isiAsumsi(asumsi),
+    kepala(sesi),
+  );
+
+/** Simpan penerima sebentar di server, dan terima pesan persis seperti yang akan dikirim. */
+export const tinjauPesan = (
+  sesi: SesiBaru,
+  penerima: { nama: string; nomor: string },
+) =>
+  minta(`/sesi/${sesi.id}/penerima`, pratinjauPesanSchema, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...kepala(sesi) },
+    body: JSON.stringify(penerima),
+  });
+
+export const kirimLaporan = (sesi: SesiBaru, pratinjauId: string) =>
+  kirim(
+    `/sesi/${sesi.id}/aksi`,
+    statusSajaSchema,
+    { keputusan: "kirim", pratinjau_id: pratinjauId },
+    { "X-Pengunjung": idPengunjung(), ...kepala(sesi) },
+  );
+
+export const batalkanKirim = (sesi: SesiBaru) =>
+  kirim(
+    `/sesi/${sesi.id}/aksi`,
+    statusSajaSchema,
+    { keputusan: "batal" },
     kepala(sesi),
   );
 

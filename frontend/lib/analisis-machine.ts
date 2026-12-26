@@ -1,5 +1,6 @@
 import type {
   HasilOmzet,
+  KirimanLaporan,
   LogToolEntry,
   PesanAgen,
   SesiAnalisis,
@@ -20,8 +21,7 @@ export function labelStatus(status: StatusSesi): string {
     menganalisis: "Sedang menganalisis",
     menunggu_asumsi: "Menunggu persetujuan asumsi",
     membuat_laporan: "Membuat laporan",
-    // Persetujuan Aksi menyusul di ticket 13.
-    menunggu_aksi: "Laporan siap",
+    menunggu_aksi: "Menunggu persetujuan kirim",
     mengirim: "Mengirim",
     selesai: "Selesai",
     gagal: "Gagal",
@@ -180,7 +180,46 @@ function pesanDariServer(server: SesiServer): PesanAgen[] {
       waktu: waktuStatus("membuat_laporan"),
     });
   }
+  if (server.laporan) {
+    pesan.push({
+      id: `${server.id}-laporan`,
+      peran: "agen",
+      judul: "Laporan Lokasi",
+      isi: "Laporanmu sudah jadi. Kamu bisa mengunduhnya, membagikan tautannya, atau mengirimnya lewat WhatsApp.",
+      waktu: waktuStatus("menunggu_aksi"),
+    });
+  }
+  if (server.status === "selesai" && server.kiriman) {
+    pesan.push({
+      id: `${server.id}-kiriman`,
+      peran: "sistem",
+      ...ringkasKiriman(server.kiriman),
+      waktu: waktuStatus("selesai"),
+    });
+  }
   return pesan;
+}
+
+function ringkasKiriman({
+  hasil,
+  nomor,
+  simulasi,
+}: KirimanLaporan): Pick<PesanAgen, "judul" | "isi"> {
+  if (hasil === "batal") {
+    return {
+      judul: "Pengiriman dibatalkan",
+      isi: "Laporan tetap bisa diunduh atau dibagikan lewat tautan.",
+    };
+  }
+  return simulasi
+    ? {
+        judul: "Simulasi pengiriman selesai",
+        isi: `Tidak ada pesan yang benar-benar dikirim ke ${nomor}, karena WhatsApp belum tersambung.`,
+      }
+    : {
+        judul: "Laporan dikirim",
+        isi: `Pesan untuk ${nomor} sudah diterima layanan WhatsApp. Nomornya sudah dihapus dari server.`,
+      };
 }
 
 export const dariOmzet = (omzet: OmzetServer): HasilOmzet => ({
@@ -253,6 +292,7 @@ export function dariServer(
     alasanDayaTarik: hasil?.alasan_daya_tarik,
     omzet: hasil?.omzet && dariOmzet(hasil.omzet),
     laporan: server.laporan ?? undefined,
+    kiriman: server.kiriman ?? undefined,
     log: server.kejadian.reduce<LogToolEntry[]>(tambahLog, []),
     pesan: [
       ...sesi.pesan.filter((p) => !p.id.startsWith(server.id)),
