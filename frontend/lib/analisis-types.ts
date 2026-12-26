@@ -93,6 +93,14 @@ export type HasilOmzet = {
   transaksiHari: number;
 };
 
+/** Nasib pengiriman WhatsApp. Nomornya selalu disamarkan oleh server. */
+export type KirimanLaporan = {
+  hasil: "mengirim" | "terkirim" | "gagal" | "belum_pasti" | "batal";
+  nomor: string | null;
+  alasan: string | null;
+  simulasi: boolean;
+};
+
 export type PesanAgen = {
   id: string;
   peran: "pengguna" | "agen" | "sistem";
@@ -122,6 +130,7 @@ export type SesiAnalisis = {
   omzet?: HasilOmzet;
   /** Jalur PDF Laporan Lokasi, tersedia setelah asumsi disetujui. */
   laporan?: string;
+  kiriman?: KirimanLaporan;
   log: LogToolEntry[];
   pesan: PesanAgen[];
   contohData: boolean;

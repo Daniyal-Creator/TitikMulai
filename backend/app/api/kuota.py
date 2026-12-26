@@ -1,4 +1,4 @@
-"""Batas analisis per hari, supaya kuota server dan AI tidak habis."""
+"""Batas analisis dan pengiriman per hari."""
 
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
@@ -45,11 +45,24 @@ async def pakai_kuota(koneksi: AsyncConnection, request: Request) -> None:
         raise _habis("Jaringan internet yang kamu pakai sudah mencapai batas analisis hari ini.")
 
 
-def _habis(awal: str) -> Tolak:
+async def pakai_kuota_kirim(koneksi: AsyncConnection, request: Request) -> None:
+    """Catat satu pengiriman, supaya nomor tim tidak dipakai mengirim spam."""
+    p = pengaturan()
+    sisa = "Laporannya tetap bisa diunduh atau dibagikan lewat tautan."
+    pengunjung = request.headers.get("x-pengunjung", "")
+    if pengunjung and not await _pakai(
+        koneksi, f"kirim:{samarkan('pengunjung', pengunjung)}", p.kuota_kirim_pengunjung
+    ):
+        raise _habis(f"Kamu sudah mengirim {p.kuota_kirim_pengunjung} pesan hari ini.", sisa)
+    if not await _pakai(koneksi, "kirim", p.kuota_kirim_total):
+        raise _habis("Batas pengiriman WhatsApp hari ini sudah tercapai.", sisa)
+
+
+def _habis(awal: str, sisa: str = "Analisis yang sudah selesai tetap bisa dibuka.") -> Tolak:
     besok = datetime.now(JAKARTA).date() + timedelta(days=1)
     return Tolak(
         429,
         "KUOTA_HABIS",
-        f"{awal} Kamu bisa mencoba lagi besok. Analisis yang sudah selesai tetap bisa dibuka.",
+        f"{awal} Kamu bisa mencoba lagi besok. {sisa}",
         coba_lagi=datetime.combine(besok, time(), JAKARTA),
     )

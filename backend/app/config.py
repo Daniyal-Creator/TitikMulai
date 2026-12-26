@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from pydantic import AliasChoices, Field, model_validator
+from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 KUNCI_LOKAL = "kunci-lokal-bukan-untuk-live"
@@ -25,15 +25,31 @@ class Pengaturan(BaseSettings):
     kuota_pengunjung: int = 5
     kuota_ip: int = 30
     kuota_demo: int = 30
+    kuota_kirim_pengunjung: int = 3
+    kuota_kirim_total: int = 50
+
+    # Alamat situs untuk tautan laporan di pesan WhatsApp. Tidak diambil dari permintaan,
+    # karena isinya bisa dipalsukan. Vercel mengisi alamat produksinya secara otomatis.
+    alamat_publik: str = Field(
+        default="http://localhost:3000",
+        validation_alias=AliasChoices("ALAMAT_PUBLIK", "VERCEL_PROJECT_PRODUCTION_URL"),
+    )
 
     # Akun bersama untuk juri. Kosong berarti login dimatikan.
     demo_user: str = ""
     demo_password: str = ""
 
+    @field_validator("alamat_publik")
+    @classmethod
+    def lengkapi_alamat(cls, nilai: str) -> str:
+        return (nilai if "://" in nilai else f"https://{nilai}").rstrip("/")
+
     @model_validator(mode="after")
     def kunci_live_harus_diganti(self) -> "Pengaturan":
         if self.vercel and (self.secret_key == KUNCI_LOKAL or len(self.secret_key) < 32):
             raise ValueError("SECRET_KEY minimal 32 karakter wajib diisi di server live.")
+        if self.vercel and not self.alamat_publik.startswith("https://"):
+            raise ValueError("ALAMAT_PUBLIK wajib diisi di server live.")
         return self
 
 

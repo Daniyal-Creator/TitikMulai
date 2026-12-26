@@ -19,6 +19,7 @@ from pydantic import BaseModel, StringConstraints
 
 from app.agen.brief import BriefTerurai, urai_dengan_aturan
 from app.agen.kejadian import catat_di, ubah_status
+from app.agen.kiriman import Kiriman, baca_kiriman, bereskan_macet
 from app.agen.pelari import STATUS_KERJA, Pelari
 from app.agen.rencana import PilihanPengguna, Rencana
 from app.api.galat import Tolak
@@ -136,7 +137,7 @@ async def buat(baru: SesiBaru, koneksi: Koneksi, request: Request) -> SesiDibuat
     )
 
 
-async def _sesi_milik(
+async def sesi_milik(
     id: UUID, koneksi: Koneksi, authorization: Annotated[str, Header()] = ""
 ) -> dict[str, Any]:
     """Baris sesi, hanya bila tokennya benar. Sesi yang tidak ada dibalas sama."""
@@ -154,7 +155,7 @@ async def _sesi_milik(
     return baris
 
 
-SesiMilik = Annotated[dict[str, Any], Depends(_sesi_milik)]
+SesiMilik = Annotated[dict[str, Any], Depends(sesi_milik)]
 
 
 class Kejadian(BaseModel):
@@ -174,6 +175,8 @@ class SesiLengkap(BaseModel):
     hasil: dict[str, Any] | None
     # Jalur PDF, tersedia setelah laporannya berhasil dibuat.
     laporan: str | None
+    # Nasib pengiriman WhatsApp, setelah pengguna memutuskan.
+    kiriman: Kiriman | None
     kejadian: list[Kejadian]
     dibuat: datetime
 
@@ -191,12 +194,15 @@ async def _kejadian(koneksi: Any, sesi_id: str, sejak: int) -> list[Kejadian]:
 @router.get("/{id}")
 async def lihat(sesi: SesiMilik, koneksi: Koneksi) -> SesiLengkap:
     """Keadaan lengkap sesi, untuk memuat ulang halaman."""
+    if sesi["status"] == "mengirim" and await bereskan_macet(koneksi, sesi["id"]):
+        sesi = {**sesi, "status": "menunggu_aksi"}
     titik = TitikSesi(lat=sesi["lat"], lon=sesi["lon"], nama=sesi["titik_nama"], blok=sesi["blok"])
     kejadian = await _kejadian(koneksi, sesi["id"], 0)
     hasil = await koneksi.execute("select token from tm.laporan where sesi_id = %s", (sesi["id"],))
     token = await hasil.fetchone()
     laporan = f"/api/v1/laporan/{token[0]}.pdf" if token else None
-    return SesiLengkap(**sesi, titik=titik, kejadian=kejadian, laporan=laporan)
+    kiriman = await baca_kiriman(koneksi, sesi["id"])
+    return SesiLengkap(**sesi, titik=titik, kejadian=kejadian, laporan=laporan, kiriman=kiriman)
 
 
 class StatusSesi(BaseModel):
@@ -307,12 +313,14 @@ async def alirkan(
                 )
                 baris = await hasil.fetchone()
                 kejadian = await _kejadian(koneksi, sesi_id, sejak)
+                if baris is not None and baris[0] == "mengirim":
+                    await bereskan_macet(koneksi, sesi_id)
             for k in kejadian:
                 sejak = k.id
                 isi = json.dumps({**k.isi, "waktu": k.dibuat.isoformat()}, ensure_ascii=False)
                 yield f"id: {k.id}\nevent: {k.tipe}\ndata: {isi}\n\n"
                 ping = time.monotonic()
-            if baris is None or baris[0] not in STATUS_KERJA:
+            if baris is None or baris[0] not in (*STATUS_KERJA, "mengirim"):
                 return
             await pelari.ambil(sesi_id)
             if time.monotonic() - ping > JEDA_PING_DETIK:

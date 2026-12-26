@@ -17,12 +17,15 @@ import { createInitialSesi } from "@/lib/analisis-mock";
 import { dariOmzet, tambahPesan } from "@/lib/analisis-machine";
 import {
   GalatApi,
+  batalkanKirim,
   buatSesi,
   cekTitik,
+  kirimLaporan,
   lanjutkanSesi,
   pratinjauOmzet,
   setujuiAsumsi,
   setujuiRencana,
+  tinjauPesan,
   type SesiBaru,
   type TitikPengganti,
 } from "@/lib/api";
@@ -282,7 +285,7 @@ export default function DashboardPage() {
     if (statusSementara) {
       setSesi((prev) => ({ ...prev, status: statusSementara }));
     }
-    void ikutiSesi(akses);
+    await ikutiSesi(akses);
   };
 
   const handleJalankan = (rencana: RencanaAgen) =>
@@ -304,6 +307,33 @@ export default function DashboardPage() {
 
   const handleSetujuiAsumsi = (asumsi: AsumsiOmzet) =>
     void putuskan((akses) => setujuiAsumsi(akses, asumsi), "membuat_laporan");
+
+  const handlePratinjauPesan = async (penerima: {
+    nama: string;
+    nomor: string;
+  }) => {
+    if (!aksesRef.current) throw new Error("Tidak ada sesi yang terbuka.");
+    return tinjauPesan(aksesRef.current, penerima);
+  };
+
+  const handleKirimLaporan = async (pratinjauId: string) => {
+    const akses = aksesRef.current;
+    if (!akses) return;
+    try {
+      await kirimLaporan(akses, pratinjauId);
+    } catch (galat) {
+      // Bila jawabannya tidak sampai, pesannya mungkin sudah terkirim. Server yang tahu.
+      const ditolak =
+        galat instanceof GalatApi &&
+        !["STATUS_BERUBAH", "TIDAK_TERHUBUNG", "GALAT_SERVER"].includes(
+          galat.kode,
+        );
+      if (ditolak) beriTahu("Belum terkirim", pesanGalat(galat));
+    }
+    await ikutiSesi(akses);
+  };
+
+  const handleBatalKirim = () => putuskan(batalkanKirim);
 
   const sesiDiPeta = titikBaru ? { ...sesi, titik: titikBaru } : sesi;
   // Hasil yang sudah ada tetap tampil walaupun laporannya gagal dibuat.
@@ -415,6 +445,9 @@ export default function DashboardPage() {
                 onJalankan={handleJalankan}
                 onPratinjauAsumsi={handlePratinjauAsumsi}
                 onSetujuiAsumsi={handleSetujuiAsumsi}
+                onPratinjauPesan={handlePratinjauPesan}
+                onKirimLaporan={handleKirimLaporan}
+                onBatalKirim={handleBatalKirim}
                 onCobaLagi={handleCobaLagi}
                 onSubmitBrief={handleSubmitBrief}
                 canSubmitBrief={canSubmitBrief && !mengirimBrief}
