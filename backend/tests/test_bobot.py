@@ -22,7 +22,7 @@ DASAR = {
 def test_usulan_wajar_dipakai_utuh() -> None:
     hasil = sesuaikan_bobot(DASAR, {"aktivitas": 38})
     assert hasil["aktivitas"] == 38
-    assert sum(hasil.values()) == pytest.approx(100, abs=0.05)
+    assert sum(hasil.values()) == pytest.approx(100, abs=1e-6)
     assert all(hasil[k] < DASAR[k] for k in DASAR if k != "aktivitas")
 
 
@@ -31,7 +31,7 @@ def test_usulan_apa_pun_tetap_dalam_batas() -> None:
     for _ in range(10_000):
         usulan = {k: acak.uniform(-500, 500) for k in acak.sample(list(DASAR), acak.randint(0, 6))}
         hasil = sesuaikan_bobot(DASAR, usulan)
-        assert sum(hasil.values()) == pytest.approx(100, abs=0.05)
+        assert sum(hasil.values()) == pytest.approx(100, abs=1e-6)
         assert all(max(0, DASAR[k] - 10) <= hasil[k] <= DASAR[k] + 10 for k in DASAR)
 
 

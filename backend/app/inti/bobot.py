@@ -21,4 +21,11 @@ def sesuaikan_bobot(
             porsi = min(1.0, abs(sisa) / total)
             for k in kandidat:
                 w[k] += (batas[k] - w[k]) * porsi
-    return {k: round(v, 2) for k, v in w.items()}
+    hasil = {k: round(v, 2) for k, v in w.items()}
+    # Sisa pembulatan ditaruh di Faktor yang masih punya ruang, kalau bisa yang tidak diusulkan.
+    sisa = round(100 - sum(hasil.values()), 2)
+    for k in sorted(hasil, key=lambda k: k in usulan):
+        if lo[k] <= hasil[k] + sisa <= hi[k]:
+            hasil[k] = round(hasil[k] + sisa, 2)
+            break
+    return hasil
