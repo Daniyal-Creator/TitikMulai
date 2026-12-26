@@ -9,7 +9,7 @@ from kota_uji import KOSONGKAN, isi_kota
 from psycopg import conninfo, sql
 
 from app.config import pengaturan
-from app.db.migrasi import jalankan_migrasi
+from app.db.migrasi import jalankan_migrasi, siapkan_checkpoint
 
 DB_UJI = "titikmulai_uji"
 
@@ -29,6 +29,7 @@ def url_uji() -> str:
     url = conninfo.make_conninfo(url, dbname=DB_UJI)
     with psycopg.connect(url) as k:
         jalankan_migrasi(k)
+    siapkan_checkpoint(url)
     return url
 
 

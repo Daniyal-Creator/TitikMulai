@@ -4,6 +4,7 @@ import asyncio
 
 import psycopg
 import pytest
+from psycopg.types.json import Jsonb
 
 from app.config import pengaturan
 from app.tools.cek_wilayah_layanan import cek_titik
@@ -102,3 +103,25 @@ def test_titik_di_badan_sungai_ditolak() -> None:
                 assert (await cek_titik(k, ganti.lat, ganti.lon)).boleh
 
     asyncio.run(jalankan())
+
+
+def test_skor_tool_sama_dengan_peta_blok_bila_bobotnya_standar() -> None:
+    """Rumus di SQL dan rumus inti harus menghasilkan angka yang sama."""
+    from app.tools.hitung_skor import KUERI_SKOR
+
+    with psycopg.connect(pengaturan().database_url) as k:
+        baris = k.execute("select isi from tm.parameter where aktif").fetchone()
+        assert baris is not None
+        for jenis, bobot in baris[0]["bobot"].items():
+            for sel, skor, peringkat in k.execute(
+                "select sel_id, skor, peringkat_kota from tm.skor_dasar "
+                "where jenis_usaha = %s order by sel_id limit 15",
+                (jenis,),
+            ).fetchall():
+                hasil = k.execute(
+                    KUERI_SKOR,
+                    {"jenis": jenis, "radius": 1000, "bobot": Jsonb(bobot), "sel": sel},
+                ).fetchone()
+                assert hasil is not None
+                assert hasil[0] == pytest.approx(skor, abs=0.01)
+                assert hasil[1] == peringkat

@@ -5,6 +5,8 @@ description = "Backend dan ETL TitikMulai"
 requires-python = "==3.13.*"
 dependencies = [
   "fastapi>=0.168.4",
+  "langgraph>=1.3.6",
+  "langgraph-checkpoint-postgres>=3.3.0",
   "numpy>=2.4",
   "psycopg[binary,pool]>=3.3.10",
   "pydantic-settings>=2.10",

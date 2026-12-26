@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FileText, Home, LogOut, PlusCircle, X } from "lucide-react";
 import { DaftarAlternatif } from "@/components/dashboard/DaftarAlternatif";
 import { DialogTitikDitolak } from "@/components/dashboard/DialogTitikDitolak";
@@ -13,18 +13,18 @@ import { PanelSkor } from "@/components/dashboard/PanelSkor";
 import { SidebarAnalisis } from "@/components/dashboard/SidebarAnalisis";
 import { StatCards } from "@/components/dashboard/StatCards";
 import { TopBarAnalisis } from "@/components/dashboard/TopBarAnalisis";
+import { CONTOH_RIWAYAT_SESI, createInitialSesi } from "@/lib/analisis-mock";
+import { tambahPesan } from "@/lib/analisis-machine";
 import {
-  CONTOH_RIWAYAT_SESI,
-  alternatifMock,
-  asumsiMock,
-  createInitialSesi,
-  faktorMock,
-  logToolMock,
-  omzetMock,
-  rencanaMock,
-} from "@/lib/analisis-mock";
-import { mulaiSesi, tambahPesan, withHasilPesan } from "@/lib/analisis-machine";
-import { GalatApi, buatSesi, cekTitik, type TitikPengganti } from "@/lib/api";
+  GalatApi,
+  buatSesi,
+  cekTitik,
+  lanjutkanSesi,
+  setujuiRencana,
+  type SesiBaru,
+  type TitikPengganti,
+} from "@/lib/api";
+import { useSesiServer } from "@/lib/use-sesi-server";
 import type {
   AsumsiOmzet,
   HasilOmzet,
@@ -77,7 +77,27 @@ export default function DashboardPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [titikDitolak, setTitikDitolak] = useState<TitikDitolak | null>(null);
   const [mengirimBrief, setMengirimBrief] = useState(false);
+  // Titik yang baru dipilih. Hasil lama tetap tampil sampai brief baru dikirim.
+  const [titikBaru, setTitikBaru] = useState<TitikKoordinat | null>(null);
+  const aksesRef = useRef<SesiBaru | null>(null);
   const permintaanTitikRef = useRef(0);
+
+  const beriTahu = useCallback(
+    (judul: string, isi: string) =>
+      setSesi((prev) => tambahPesan(prev, { peran: "sistem", judul, isi })),
+    [],
+  );
+  const ikutiSesi = useSesiServer(
+    setSesi,
+    useCallback(
+      () =>
+        beriTahu(
+          "Sambungan terputus",
+          "Server tidak bisa dihubungi. Analisismu tersimpan, coba lagi beberapa saat lagi.",
+        ),
+      [beriTahu],
+    ),
+  );
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
@@ -85,11 +105,6 @@ export default function DashboardPage() {
       timersRef.current.forEach((t) => window.clearTimeout(t));
     };
   }, []);
-
-  const clearTimers = () => {
-    timersRef.current.forEach((t) => window.clearTimeout(t));
-    timersRef.current = [];
-  };
 
   const schedule = (fn: () => void, ms: number) => {
     const t = window.setTimeout(fn, ms);
@@ -111,6 +126,7 @@ export default function DashboardPage() {
   const canSubmitBrief =
     sesi.status === "belum_ada" ||
     sesi.status === "menunggu_rencana" ||
+    sesi.status === "menunggu_asumsi" ||
     sesi.status === "selesai" ||
     sesi.status === "gagal";
 
@@ -134,34 +150,21 @@ export default function DashboardPage() {
         });
         return;
       }
-      clearTimers();
-      setSesi((prev) => {
-        const baru = { ...titik, nama };
-        if (prev.status === "belum_ada") return { ...prev, titik: baru };
-        // Rencana dan hasil lama milik Titik lama, jadi analisis dimulai dari awal.
-        return tambahPesan(
-          { ...createInitialSesi(), pesan: prev.pesan, titik: baru },
-          {
-            peran: "sistem",
-            judul: "Titik diganti",
-            isi: `Titik baru: ${nama}. Kirim brief lagi untuk menilainya.`,
-          },
+      setTitikBaru({ ...titik, nama });
+      if (sesi.status !== "belum_ada") {
+        beriTahu(
+          "Titik baru dipilih",
+          `${nama}. Kirim brief lagi untuk menilainya.`,
         );
-      });
+      }
     } catch (galat) {
       if (urutan !== permintaanTitikRef.current) return;
-      setSesi((prev) =>
-        tambahPesan(prev, {
-          peran: "sistem",
-          judul: "Titik belum bisa diperiksa",
-          isi: pesanGalat(galat),
-        }),
-      );
+      beriTahu("Titik belum bisa diperiksa", pesanGalat(galat));
     }
   };
 
   const handleSubmitBrief = async (brief: string): Promise<boolean> => {
-    const { titik } = sesi;
+    const titik = titikBaru ?? sesi.titik;
     setSesi((prev) => tambahPesan(prev, { peran: "pengguna", isi: brief }));
     if (!titik) {
       setSesi((prev) =>
@@ -173,17 +176,20 @@ export default function DashboardPage() {
       );
       return false;
     }
-    clearTimers();
     setMengirimBrief(true);
     try {
-      const baru = await buatSesi(brief, titik.lat, titik.lon);
+      const akses = await buatSesi(brief, titik);
+      aksesRef.current = akses;
+      setTitikBaru(null);
       setSesi((prev) => ({
-        ...mulaiSesi(prev, brief, {
-          ...baru,
-          titik: { ...baru.titik, nama: titik.nama ?? baru.titik.nama },
-        }),
-        rencana: rencanaMock,
+        ...createInitialSesi(),
+        id: akses.id,
+        status: "menyusun_rencana",
+        brief,
+        titik,
+        pesan: prev.pesan,
       }));
+      void ikutiSesi(akses);
       return true;
     } catch (galat) {
       if (galat instanceof GalatApi && galat.titikTerdekat) {
@@ -210,59 +216,27 @@ export default function DashboardPage() {
     }
   };
 
-  const handleJalankan = (rencana: RencanaAgen) => {
-    clearTimers();
-    setSesi((prev) => ({
-      ...prev,
-      status: "menganalisis",
-      rencana,
-      log: [],
-      pesan: [
-        ...prev.pesan,
-        {
-          id: "p-run",
-          peran: "sistem",
-          judul: "Analisis dimulai",
-          isi: "Rencana disetujui. Agen mulai menjalankan tool secara berurutan. (Contoh data)",
-          waktu: "10:21",
-        },
-      ],
-    }));
-
-    // Simulasi log tool bertahap
-    logToolMock.forEach((entry, index) => {
-      schedule(
-        () => {
-          setSesi((prev) => ({
-            ...prev,
-            log: [...prev.log, entry],
-          }));
-        },
-        500 + index * 550,
-      );
-    });
-
-    // Setelah log selesai, tampilkan hasil
-    schedule(
-      () => {
-        setSesi((prev) =>
-          withHasilPesan({
-            ...prev,
-            status: "menunggu_asumsi",
-            skor: 62,
-            labelSkor: "Cocok",
-            peringkatKota: 71,
-            faktor: faktorMock,
-            alternatif: alternatifMock,
-            asumsi: asumsiMock,
-            omzet: omzetMock,
-          }),
-        );
-        setActiveLayers((prev) => new Set([...prev, "titik_alternatif"]));
-      },
-      500 + logToolMock.length * 550 + 500,
-    );
+  /** Kirim keputusan pengguna, lalu ikuti lagi agen di server. */
+  const putuskan = async (kirim: (akses: SesiBaru) => Promise<unknown>) => {
+    const akses = aksesRef.current;
+    if (!akses) return;
+    try {
+      await kirim(akses);
+    } catch (galat) {
+      // Sudah diputuskan di klik atau tab lain, jadi cukup diikuti.
+      if (!(galat instanceof GalatApi && galat.kode === "STATUS_BERUBAH")) {
+        beriTahu("Belum terkirim", pesanGalat(galat));
+        return;
+      }
+    }
+    setSesi((prev) => ({ ...prev, status: "menganalisis" }));
+    void ikutiSesi(akses);
   };
+
+  const handleJalankan = (rencana: RencanaAgen) =>
+    void putuskan((akses) => setujuiRencana(akses, rencana));
+
+  const handleCobaLagi = () => void putuskan(lanjutkanSesi);
 
   const handleSetujuiAsumsi = (asumsi: AsumsiOmzet, omzet: HasilOmzet) => {
     setSesi((prev) => ({
@@ -373,34 +347,27 @@ export default function DashboardPage() {
             <div className="min-w-0 flex-1 p-3 md:p-4">
               <div className="relative h-full min-h-[420px] overflow-hidden rounded-[16px] border border-[#ECECEA] bg-[#F0EFEB] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                 <PetaUtama
-                  sesi={sesi}
+                  sesi={titikBaru ? { ...sesi, titik: titikBaru } : sesi}
                   activeLayers={activeLayers}
                   onPickPoint={handlePickPoint}
                 />
 
-                {/* Stat cards overlay */}
-                {showResults && (
-                  <div className="pointer-events-none absolute inset-x-4 top-4 z-10 sm:inset-x-5 sm:top-5">
-                    <div className="pointer-events-auto space-y-3">
-                      <StatCards sesi={sesi} visible={showResults} />
-                      <div className="max-w-[860px]">
-                        <PanelSkor faktor={sesi.faktor} visible={showResults} />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Bottom cards overlay */}
+                {/* Hasil dan log di atas peta. Rincian Faktor bergulir bila tidak muat. */}
                 {(showResults || sesi.log.length > 0) && (
-                  <div className="absolute inset-x-4 bottom-4 z-10 grid gap-3 sm:inset-x-5 sm:bottom-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-                    <DaftarAlternatif
-                      items={sesi.alternatif}
-                      visible={showResults}
-                    />
-                    <LogTool
-                      items={sesi.log}
-                      visible={showResults || sesi.log.length > 0}
-                    />
+                  <div className="pointer-events-none absolute inset-x-4 bottom-10 top-4 z-10 flex flex-col gap-3 sm:inset-x-5 sm:top-5 [&>*]:pointer-events-auto">
+                    <div className="flex-none empty:hidden">
+                      <StatCards sesi={sesi} visible={showResults} />
+                    </div>
+                    <div className="min-h-0 max-w-[420px] flex-initial overflow-y-auto rounded-[14px] empty:hidden">
+                      <PanelSkor faktor={sesi.faktor} visible={showResults} />
+                    </div>
+                    <div className="mt-auto grid flex-none grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+                      <DaftarAlternatif
+                        items={sesi.alternatif}
+                        visible={showResults && sesi.alternatif !== undefined}
+                      />
+                      <LogTool items={sesi.log} visible ringkas={showResults} />
+                    </div>
                   </div>
                 )}
               </div>
@@ -420,6 +387,7 @@ export default function DashboardPage() {
                 onSetujuiAsumsi={handleSetujuiAsumsi}
                 onKirim={handleKirim}
                 onBatalAksi={handleBatalAksi}
+                onCobaLagi={handleCobaLagi}
                 onSubmitBrief={handleSubmitBrief}
                 canSubmitBrief={canSubmitBrief && !mengirimBrief}
                 isWide={panelWide}

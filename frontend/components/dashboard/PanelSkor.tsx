@@ -1,4 +1,5 @@
 import { Info } from "lucide-react";
+import { formatAngka } from "@/lib/analisis-machine";
 import type { FaktorSkor } from "@/lib/analisis-types";
 
 type PanelSkorProps = {
@@ -17,7 +18,7 @@ export function PanelSkor({ faktor, visible }: PanelSkorProps) {
             Rincian 6 Faktor
           </p>
           <p className="mt-0.5 text-[11px] text-[#8C8C88]">
-            Kontribusi ke skor (contoh data)
+            Nilai tiap Faktor dibanding Blok lain
           </p>
         </div>
         <span className="inline-flex items-center gap-1 rounded-full bg-[#F7F7F6] px-2 py-1 text-[10px] text-[#8C8C88]">
@@ -49,8 +50,13 @@ export function PanelSkor({ faktor, visible }: PanelSkorProps) {
                 style={{ width: `${Math.max(0, Math.min(100, f.persentil))}%` }}
               />
             </div>
-            <p className="mt-1 text-[10px] text-[#8C8C88]">
-              Sumber: {f.sumber}
+            {f.keterangan && (
+              <p className="mt-1 text-[11px] leading-4 text-[#5C5C59]">
+                {f.keterangan}
+              </p>
+            )}
+            <p className="mt-0.5 text-[10px] text-[#6B6B68]">
+              Bobot {formatAngka(f.bobot)}% · Sumber: {f.sumber}
             </p>
           </div>
         ))}

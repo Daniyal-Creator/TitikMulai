@@ -1,15 +1,26 @@
 """Sesi analisis."""
 
+import asyncio
 import hashlib
+import json
 import secrets
-from typing import Annotated
+import time
+from collections.abc import AsyncIterator
+from datetime import datetime
+from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, Header, Request
+from fastapi.responses import StreamingResponse
+from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
+from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, StringConstraints
 
 from app.agen.brief import BriefTerurai, urai_dengan_aturan
+from app.agen.kejadian import catat_di, ubah_status
+from app.agen.pelari import STATUS_KERJA, Pelari
+from app.agen.rencana import PilihanPengguna, Rencana
 from app.api.galat import Tolak
 from app.api.titik import Titik
 from app.db.pool import Koneksi
@@ -20,6 +31,8 @@ router = APIRouter(prefix="/sesi", tags=["sesi"])
 
 class SesiBaru(Titik):
     brief: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+    # Nama dari pencarian alamat, supaya hasil menyebut tempat yang dikenal pengguna.
+    nama: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] | None = None
 
 
 class TitikSesi(Titik):
@@ -74,12 +87,14 @@ async def buat(baru: SesiBaru, koneksi: Koneksi) -> SesiDibuat:
     brief = urai_dengan_aturan(baru.brief)
     _tolak_brief(brief)
     nama, blok = _tolak_titik(await cek_titik(koneksi, baru.lat, baru.lon))
+    nama = baru.nama or nama
     token = secrets.token_urlsafe(32)
     hasil = await koneksi.execute(
         """
-        insert into tm.sesi (token_hash, status, versi_parameter, brief_teks, brief, titik, blok)
+        insert into tm.sesi (token_hash, status, versi_parameter, brief_teks, brief, titik, blok,
+                             titik_nama)
         select %s, 'menyusun_rencana', versi, %s, %s,
-               st_setsrid(st_makepoint(%s, %s), 4326), %s
+               st_setsrid(st_makepoint(%s, %s), 4326), %s, %s
         from tm.parameter where aktif
         returning id, status
         """,
@@ -90,15 +105,171 @@ async def buat(baru: SesiBaru, koneksi: Koneksi) -> SesiDibuat:
             baru.lon,
             baru.lat,
             blok,
+            nama,
         ),
     )
     baris = await hasil.fetchone()
     if baris is None:
         raise Tolak(503, "DATA_KOSONG", "Data Kota Bogor belum tersedia di server.")
+    await catat_di(
+        koneksi,
+        str(baris[0]),
+        "tool_selesai",
+        {
+            "tool": "cek_wilayah_layanan",
+            "masukan": {"lat": round(baru.lat, 5), "lon": round(baru.lon, 5)},
+            "ringkas": f"Di dalam Kota Bogor dan bisa dinilai, Blok {blok}",
+            "hasil": {"boleh": True, "blok": blok},
+        },
+    )
     return SesiDibuat(
         id=baris[0],
         token=token,
         status=baris[1],
         brief=brief,
         titik=TitikSesi(lat=baru.lat, lon=baru.lon, nama=nama, blok=blok),
+    )
+
+
+async def _sesi_milik(
+    id: UUID, koneksi: Koneksi, authorization: Annotated[str, Header()] = ""
+) -> dict[str, Any]:
+    """Baris sesi, hanya bila tokennya benar. Sesi yang tidak ada dibalas sama."""
+    async with koneksi.cursor(row_factory=dict_row) as kursor:
+        await kursor.execute(
+            "select id::text, token_hash, status, brief_teks, brief, blok, titik_nama, rencana, "
+            "hasil, gagal_dari, dibuat, st_y(titik) as lat, st_x(titik) as lon "
+            "from tm.sesi where id = %s",
+            (id,),
+        )
+        baris = await kursor.fetchone()
+    token = authorization.removeprefix("Bearer ")
+    if baris is None or not secrets.compare_digest(baris["token_hash"], hash_token(token)):
+        raise Tolak(404, "SESI_TIDAK_ADA", "Analisis ini tidak ditemukan.")
+    return baris
+
+
+SesiMilik = Annotated[dict[str, Any], Depends(_sesi_milik)]
+
+
+class Kejadian(BaseModel):
+    id: int
+    tipe: str
+    isi: dict[str, Any]
+    dibuat: datetime
+
+
+class SesiLengkap(BaseModel):
+    id: UUID
+    status: str
+    brief_teks: str
+    brief: BriefTerurai
+    titik: TitikSesi
+    rencana: Rencana | None
+    hasil: dict[str, Any] | None
+    kejadian: list[Kejadian]
+    dibuat: datetime
+
+
+async def _kejadian(koneksi: Any, sesi_id: str, sejak: int) -> list[Kejadian]:
+    async with koneksi.cursor(row_factory=dict_row) as kursor:
+        await kursor.execute(
+            "select id, tipe, isi, dibuat from tm.kejadian "
+            "where sesi_id = %s and id > %s order by id",
+            (sesi_id, sejak),
+        )
+        return [Kejadian(**b) for b in await kursor.fetchall()]
+
+
+@router.get("/{id}")
+async def lihat(sesi: SesiMilik, koneksi: Koneksi) -> SesiLengkap:
+    """Keadaan lengkap sesi, untuk memuat ulang halaman."""
+    titik = TitikSesi(lat=sesi["lat"], lon=sesi["lon"], nama=sesi["titik_nama"], blok=sesi["blok"])
+    kejadian = await _kejadian(koneksi, sesi["id"], 0)
+    return SesiLengkap(**sesi, titik=titik, kejadian=kejadian)
+
+
+class StatusSesi(BaseModel):
+    status: str
+
+
+@router.post("/{id}/rencana")
+async def setujui_rencana(
+    sesi: SesiMilik, pilihan: PilihanPengguna, koneksi: Koneksi
+) -> StatusSesi:
+    """Persetujuan Rencana. Analisis baru boleh berjalan setelah ini."""
+    rencana = {**(sesi["rencana"] or {}), **pilihan.model_dump()}
+    if not await ubah_status(
+        koneksi, sesi["id"], "menunggu_rencana", "menganalisis", rencana=rencana
+    ):
+        raise Tolak(409, "STATUS_BERUBAH", "Rencana ini sudah diputuskan.")
+    await koneksi.execute(
+        "insert into tm.persetujuan (sesi_id, gerbang, keputusan, isi) "
+        "values (%s, 'rencana', 'jalankan', %s)",
+        (sesi["id"], Jsonb(pilihan.model_dump())),
+    )
+    return StatusSesi(status="menganalisis")
+
+
+@router.post("/{id}/lanjut")
+async def lanjutkan(sesi: SesiMilik, koneksi: Koneksi) -> StatusSesi:
+    """Coba lagi sesi yang gagal, mulai dari langkah terakhir yang tersimpan."""
+    tujuan = sesi["gagal_dari"]
+    if tujuan is None or not await ubah_status(
+        koneksi, sesi["id"], "gagal", tujuan, gagal_dari=None
+    ):
+        raise Tolak(409, "STATUS_BERUBAH", "Analisis ini tidak sedang gagal.")
+    return StatusSesi(status=tujuan)
+
+
+# Vercel memutus permintaan setelah 300 detik. Ditutup lebih dulu supaya frontend
+# menyambung ulang dengan rapi.
+LAMA_ALIRAN_DETIK = 270
+JEDA_PING_DETIK = 15
+JEDA_BACA_DETIK = 0.25
+
+
+@router.get("/{id}/kejadian")
+async def alirkan(
+    request: Request,
+    sesi: SesiMilik,
+    last_event_id: Annotated[int, Header(ge=0)] = 0,
+) -> StreamingResponse:
+    """Alirkan log sesi, sekaligus kerjakan sesinya bila belum ada yang mengerjakan.
+
+    Aliran ditutup saat agen berhenti di gerbang, supaya server tidak dibiarkan menunggu.
+    """
+    pool: AsyncConnectionPool = request.app.state.pool
+    pelari: Pelari = request.app.state.pelari
+    sesi_id: str = sesi["id"]
+
+    async def aliran() -> AsyncIterator[str]:
+        sejak = last_event_id
+        mulai = ping = time.monotonic()
+        yield ": tersambung\n\n"
+        while time.monotonic() - mulai < LAMA_ALIRAN_DETIK:
+            async with pool.connection() as koneksi:
+                # Status dibaca sebelum kejadian, jadi kejadian terakhir tidak terlewat.
+                hasil = await koneksi.execute(
+                    "select status from tm.sesi where id = %s", (sesi_id,)
+                )
+                baris = await hasil.fetchone()
+                kejadian = await _kejadian(koneksi, sesi_id, sejak)
+            for k in kejadian:
+                sejak = k.id
+                isi = json.dumps({**k.isi, "waktu": k.dibuat.isoformat()}, ensure_ascii=False)
+                yield f"id: {k.id}\nevent: {k.tipe}\ndata: {isi}\n\n"
+                ping = time.monotonic()
+            if baris is None or baris[0] not in STATUS_KERJA:
+                return
+            await pelari.ambil(sesi_id)
+            if time.monotonic() - ping > JEDA_PING_DETIK:
+                yield ": ping\n\n"
+                ping = time.monotonic()
+            await asyncio.sleep(JEDA_BACA_DETIK)
+
+    return StreamingResponse(
+        aliran(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
     )

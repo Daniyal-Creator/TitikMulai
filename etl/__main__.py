@@ -6,7 +6,7 @@ import geopandas as gpd
 import psycopg
 
 from app.config import pengaturan
-from app.db.migrasi import jalankan_migrasi
+from app.db.migrasi import jalankan_migrasi, siapkan_checkpoint
 from etl.batas_grid import METER, WGS84, baca_kelurahan, buat_blok
 from etl.faktor import hitung_faktor, hitung_skor_dasar
 from etl.lahan import beri_status, buat_lahan
@@ -49,6 +49,7 @@ def main() -> None:
     with psycopg.connect(pengaturan().database_url) as koneksi:
         jalankan_migrasi(koneksi)
         koneksi.commit()
+        siapkan_checkpoint(pengaturan().database_url)
         simpan_parameter(koneksi, par)
         simpan_blok(koneksi, kelurahan, blok)
         simpan_objek(koneksi, objek, lahan)

@@ -10,9 +10,7 @@ type StatCardsProps = {
 export function StatCards({ sesi, visible }: StatCardsProps) {
   if (!visible) return null;
 
-  const kompetitor = sesi.faktor?.find(
-    (f) => f.kunci === "kompetitor",
-  )?.nilaiMentah;
+  const kompetitor = sesi.jumlahKompetitor;
   const populasiSiang = sesi.faktor?.find(
     (f) => f.kunci === "aktivitas",
   )?.nilaiMentah;
@@ -24,7 +22,7 @@ export function StatCards({ sesi, visible }: StatCardsProps) {
         sesi.skor != null
           ? `${formatSkor(sesi.skor)} · ${sesi.labelSkor ?? ""}`
           : "-",
-      sub: "Contoh data",
+      sub: "Relatif terhadap titik lain, bukan peluang sukses",
       icon: BarChart3,
       iconBg: "bg-[#4CAF7A]",
     },
@@ -41,7 +39,7 @@ export function StatCards({ sesi, visible }: StatCardsProps) {
     {
       label: "Kompetitor",
       value: kompetitor != null ? `${formatAngka(kompetitor)} usaha` : "-",
-      sub: "Radius 500 m (contoh)",
+      sub: "Usaha sejenis dalam radius 500 m",
       icon: Building2,
       iconBg: "bg-[#4A90C8]",
     },
@@ -49,20 +47,20 @@ export function StatCards({ sesi, visible }: StatCardsProps) {
       label: "Populasi Siang",
       value:
         populasiSiang != null ? `${formatAngka(populasiSiang)} orang` : "-",
-      sub: "Estimasi (contoh)",
+      sub: `Estimasi dalam radius ${formatAngka(sesi.rencana?.radiusAnalisisM ?? 1000)} m`,
       icon: Users,
       iconBg: "bg-[#E07A9A]",
     },
   ];
 
   return (
-    <div className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-2 md:overflow-visible xl:grid-cols-4">
+    <div className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:grid xl:grid-cols-4 xl:overflow-visible">
       {cards.map((card) => {
         const Icon = card.icon;
         return (
           <div
             key={card.label}
-            className="min-w-[220px] rounded-[14px] border border-[#ECECEA] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)] md:min-w-0"
+            className="min-w-[220px] rounded-[14px] border border-[#ECECEA] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)] xl:min-w-0"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">

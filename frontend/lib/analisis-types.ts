@@ -33,6 +33,7 @@ export type FaktorKunci =
 export type FaktorSkor = {
   kunci: FaktorKunci;
   label: string;
+  keterangan?: string;
   nilaiMentah: number;
   persentil: number;
   bobot: number;
@@ -114,6 +115,7 @@ export type SesiAnalisis = {
   labelSkor?: string;
   peringkatKota?: number;
   faktor?: FaktorSkor[];
+  jumlahKompetitor?: number;
   alternatif?: TitikAlternatif[];
   asumsi?: AsumsiOmzet;
   omzet?: HasilOmzet;

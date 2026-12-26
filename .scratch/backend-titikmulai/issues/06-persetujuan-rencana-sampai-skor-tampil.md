@@ -8,11 +8,11 @@
 
 **PR:** 2
 
-**Status:** ready-for-agent
+**Status:** selesai
 
 ## Syarat selesai
 
-- [ ] Tidak ada tool analisis yang berjalan sebelum Jalankan ditekan.
-- [ ] Bobot dan radius bisa diubah, dan total bobot harus 100.
-- [ ] Setiap angka di panel hasil ada di log.
-- [ ] Analisis berlanjut setelah koneksi terputus, dan klik ganda tidak menjalankannya dua kali.
+- [x] Tidak ada tool analisis yang berjalan sebelum Jalankan ditekan.
+- [x] Bobot dan radius bisa diubah, dan total bobot harus 100.
+- [x] Setiap angka di panel hasil ada di log.
+- [x] Analisis berlanjut setelah koneksi terputus, dan klik ganda tidak menjalankannya dua kali.

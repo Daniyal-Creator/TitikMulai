@@ -6,19 +6,26 @@ from contextlib import asynccontextmanager
 import psycopg
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.middleware.gzip import GZipMiddleware
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from psycopg_pool import PoolTimeout
 
+from app.agen.graf import buat_graf
+from app.agen.pelari import Pelari
 from app.api import peta, sesi, titik, uji
 from app.api.galat import Tolak, balas_tolak
 from app.config import pengaturan
-from app.db.pool import buat_pool
+from app.db.pool import buat_pool, buat_pool_checkpoint
 
 
 @asynccontextmanager
 async def siklus_hidup(app: FastAPI) -> AsyncIterator[None]:
-    async with buat_pool(pengaturan().database_url) as pool:
+    url = pengaturan().database_url
+    async with buat_pool(url) as pool, buat_pool_checkpoint(url) as pool_checkpoint:
+        pelari = Pelari(pool, buat_graf(pool, AsyncPostgresSaver(pool_checkpoint)))
         app.state.pool = pool
+        app.state.pelari = pelari
         yield
+        await pelari.tutup()
 
 
 app = FastAPI(

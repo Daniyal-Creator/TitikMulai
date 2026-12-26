@@ -1,9 +1,16 @@
 """Isi database tes: tiga Blok berjejer dari barat ke timur, dengan sungai di Blok kedua."""
 
+import json
+from pathlib import Path
+
 import psycopg
 from psycopg.types.json import Jsonb
 
 # Sudut barat daya dalam meter (EPSG:32748). Setiap Blok 250 m x 250 m.
+PARAMETER = json.loads(
+    (Path(__file__).parents[2] / "etl/manual/parameter.json").read_text(encoding="utf-8")
+)
+
 X, Y = 699_000.0, 9_270_000.0
 
 ISI = f"""
@@ -32,7 +39,22 @@ insert into tm.objek (osm_id, faktor, subtipe, jenis_usaha, nama, orang, estimas
   values ('node/1', 'kompetitor', 'kafe', 'coffee_shop', 'Kopi A', null, false, 'OSM',
           st_setsrid(st_makepoint({X} + 100, {Y} + 100), 32748)),
          ('node/2', 'aktivitas', 'kampus', null, 'Kampus A', 5000, true, 'PDDikti',
-          st_setsrid(st_makepoint({X} + 300, {Y} + 100), 32748));
+          st_setsrid(st_makepoint({X} + 300, {Y} + 100), 32748)),
+         ('way/1', 'akses', 'jalan_utama', null, 'Jalan Pajajaran', null, false, 'OSM',
+          st_setsrid(st_makeline(st_makepoint({X}, {Y} + 25), st_makepoint({X} + 750, {Y} + 25)),
+                     32748)),
+         ('node/3', 'akses', 'halte', null, 'Halte', null, false, 'OSM',
+          st_setsrid(st_makepoint({X} + 125, {Y} + 25), 32748));
+-- Blok A1 unggul di semua Faktor kecuali Penduduk.
+insert into tm.faktor_sel (jenis_usaha, radius_m, faktor, sel_id, nilai_mentah, nilai)
+  select j, r, f, s,
+         case f when 'aktivitas' then 5000 when 'penduduk' then 100 else s end,
+         case when (f = 'penduduk') = (s = 1) then 20 else 80 end
+  from unnest(array['coffee_shop', 'kedai_makanan']) j,
+       unnest(array[500, 1000, 1500, 2000]) r,
+       unnest(array['aktivitas', 'kompetitor', 'penduduk', 'daya_beli', 'akses', 'magnet']) f,
+       unnest(array[1, 2]) s;
+update tm.sel set penduduk = 50 where id in (1, 2);
 insert into tm.tempat (nama, jenis, wilayah, geom)
   select nama, jenis, 'Babakan', st_transform(
     st_setsrid(st_makepoint({X} + dx, {Y} + 50), 32748), 4326)
@@ -48,9 +70,7 @@ truncate tm.kelurahan, tm.sel, tm.objek, tm.parameter, tm.lahan_non_usaha, tm.te
 
 def isi_kota(koneksi: psycopg.Connection) -> None:
     koneksi.execute(ISI.encode())
-    koneksi.execute(
-        "insert into tm.parameter (isi, aktif) values (%s, true)", (Jsonb({"selisih_setara": 5}),)
-    )
+    koneksi.execute("insert into tm.parameter (isi, aktif) values (%s, true)", (Jsonb(PARAMETER),))
 
 
 def lokasi(koneksi: psycopg.Connection, dx: float, dy: float = 125) -> dict[str, float]:

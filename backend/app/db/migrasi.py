@@ -3,6 +3,8 @@
 from pathlib import Path
 
 import psycopg
+from langgraph.checkpoint.postgres import PostgresSaver
+from psycopg.rows import dict_row
 
 FOLDER = Path(__file__).parent / "migrasi"
 
@@ -28,3 +30,10 @@ def jalankan_migrasi(koneksi: psycopg.Connection) -> list[str]:
             koneksi.execute("insert into tm.migrasi (nama) values (%s)", (berkas.name,))
             baru.append(berkas.name)
     return baru
+
+
+def siapkan_checkpoint(url: str) -> None:
+    """Buat tabel checkpoint LangGraph di skema tm, bukan public yang terbuka lewat Data API."""
+    with psycopg.connect(url, autocommit=True, row_factory=dict_row) as koneksi:
+        koneksi.execute("set search_path to tm, public")
+        PostgresSaver(koneksi).setup()
