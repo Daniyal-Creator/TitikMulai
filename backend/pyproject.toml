@@ -4,9 +4,11 @@ version = "0.1.0"
 description = "Backend dan ETL TitikMulai"
 requires-python = "==3.13.*"
 dependencies = [
+  "fastapi>=0.168.4",
   "numpy>=2.4",
   "psycopg[binary,pool]>=3.3.10",
   "pydantic-settings>=2.10",
+  "uvicorn>=0.58.0",
 ]
 
 [dependency-groups]
@@ -16,6 +18,7 @@ etl = [
   "shapely>=2.2.0",
 ]
 dev = [
+  "httpx2>=2.18.2",
   "mypy>=1.18",
   "pytest>=9.2.0",
   "ruff>=0.14",

@@ -1,0 +1,50 @@
+"""Aplikasi FastAPI TitikMulai."""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+import psycopg
+from fastapi import APIRouter, FastAPI, HTTPException, Request
+from fastapi.middleware.gzip import GZipMiddleware
+from psycopg_pool import PoolTimeout
+
+from app.api import peta
+from app.config import pengaturan
+from app.db.pool import buat_pool
+
+
+@asynccontextmanager
+async def siklus_hidup(app: FastAPI) -> AsyncIterator[None]:
+    async with buat_pool(pengaturan().database_url) as pool:
+        app.state.pool = pool
+        yield
+
+
+app = FastAPI(
+    title="TitikMulai",
+    lifespan=siklus_hidup,
+    docs_url="/api/docs",
+    redoc_url=None,
+    openapi_url="/api/openapi.json",
+)
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+
+v1 = APIRouter(prefix="/api/v1")
+v1.include_router(peta.router)
+
+
+@v1.get("/sehat", tags=["sistem"])
+async def sehat(request: Request) -> dict[str, int | str]:
+    """Memastikan database bisa dihubungi dan sudah terisi."""
+    try:
+        async with request.app.state.pool.connection() as koneksi:
+            hasil = await koneksi.execute("select versi from tm.parameter where aktif")
+            baris = await hasil.fetchone()
+    except (psycopg.Error, PoolTimeout) as galat:
+        raise HTTPException(503, "Database tidak bisa dihubungi.") from galat
+    if baris is None:
+        raise HTTPException(503, "Database belum diisi. Jalankan `npm run data`.")
+    return {"status": "sehat", "versi_parameter": baris[0]}
+
+
+app.include_router(v1)

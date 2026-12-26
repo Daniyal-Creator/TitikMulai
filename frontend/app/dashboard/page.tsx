@@ -96,6 +96,9 @@ export default function DashboardPage() {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
       else next.add(key);
+      // Kedua lapisan Peta Blok mewarnai Blok yang sama, jadi hanya satu yang tampil.
+      if (key === "status_lahan") next.delete("jenis_usaha_terbaik");
+      if (key === "jenis_usaha_terbaik") next.delete("status_lahan");
       return next;
     });
   };
