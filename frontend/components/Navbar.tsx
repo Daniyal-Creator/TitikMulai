@@ -28,7 +28,7 @@ export function Navbar() {
       <div className="mx-auto flex h-20 max-w-[1320px] items-center justify-between px-5 sm:px-8">
         <Link
           href="#beranda"
-          className="font-serif text-[28px] tracking-tight text-black"
+          className="font-script text-[34px] leading-none text-black"
         >
           TitikMulai
         </Link>

@@ -34,13 +34,12 @@ function applyCardStyles(swiper: SwiperType) {
     if (!card || !innerActive || !innerSide || !innerFar) continue;
 
     const width = 217 + 45 * (1 - Math.min(ap, 1));
-    const shift = clamp(p, -1, 1) * 105;
     const height =
       ap <= 1 ? lerp(385, 280, ap) : lerp(280, 185, Math.min(ap - 1, 1));
 
     card.style.width = `${width}px`;
     card.style.height = `${height}px`;
-    card.style.transform = `translateX(calc(-50% + ${shift}px))`;
+    card.style.transform = "translateX(-50%)";
     const z = String(20 - Math.round(ap * 10));
     card.style.zIndex = z;
     (slideEl as HTMLElement).style.zIndex = z;
@@ -129,7 +128,7 @@ export function ApproachCarousel() {
             centeredSlides
             loop
             speed={500}
-            spaceBetween={0}
+            spaceBetween={16}
             watchSlidesProgress
             slideToClickedSlide
             className="tm-swiper !overflow-visible"

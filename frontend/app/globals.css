@@ -30,10 +30,6 @@ html {
   scroll-behavior: auto;
 }
 
-[id] {
-  scroll-margin-top: 6rem;
-}
-
 body {
   background: var(--cream);
   color: var(--black);
@@ -77,33 +73,5 @@ body {
   }
   50% {
     transform: translateY(10px);
-  }
-}
-
-@keyframes tm-flow-left {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes tm-flow-right {
-  0% {
-    transform: translateX(-50%);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
-
-@keyframes tm-flow-bob {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
   }
 }

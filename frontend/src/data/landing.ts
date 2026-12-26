@@ -186,7 +186,7 @@ export const analysisExamples: AnalysisCard[] = [
 export const whyPoints = [
   {
     type: "stat" as const,
-    value: "6 / 68",
+    value: "Terkoneksi dengan",
     label: "Kecamatan / Kelurahan",
     note: "Wilayah Layanan Kota Bogor",
   },

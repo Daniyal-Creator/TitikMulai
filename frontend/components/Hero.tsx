@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import IconImage from "/public/logo.png";
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { heroContent } from "@/src/data/landing";
@@ -77,7 +78,7 @@ function ScatterCard({
 function Badge() {
   const text = heroContent.badge.repeat(2);
   return (
-    <div className="absolute left-1/2 top-0 z-30 -translate-x-1/2 -translate-y-1/2">
+    <div className="absolute left-1/2 top-0 z-30 -translate-x-1/2">
       <div className="relative flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-sm sm:h-32 sm:w-32">
         <svg
           viewBox="0 0 200 200"
@@ -90,11 +91,17 @@ function Badge() {
             />
           </defs>
           <text fontSize="22" letterSpacing="6" fill="#010101">
-            <textPath href="#badgeCircle">{text}</textPath>
+            {/* <textPath href="#badgeCircle">{text}</textPath> */}
           </text>
         </svg>
-        <span className="font-serif text-[22px] tracking-tight text-black sm:text-[26px]">
-          TM
+        <span className="relative block h-16 w-16 sm:h-20 sm:w-20">
+          <Image
+            src={IconImage}
+            alt="Logo TitikMulai"
+            fill
+            className="object-contain"
+            sizes="80px"
+          />
         </span>
       </div>
     </div>

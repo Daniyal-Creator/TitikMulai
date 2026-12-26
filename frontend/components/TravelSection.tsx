@@ -92,14 +92,6 @@ export function TravelSection() {
           {whyPoints.map((item, idx) => renderCard(item, idx))}
         </Stagger>
       </div>
-
-      <ParallaxImage
-        src="/images/wide.svg"
-        alt="Ilustrasi peta dan area Kota Bogor"
-        containerClassName="relative mt-0 h-[260px] sm:h-[340px] md:h-[420px] overflow-hidden"
-        className="object-cover object-center"
-        overlayClassName="absolute inset-0 bg-gradient-to-b from-blue-end/30 via-transparent to-blue-end/10"
-      />
     </section>
   );
 }

@@ -1,5 +1,6 @@
 ﻿import { footerContent } from "@/src/data/landing";
 import { Reveal } from "@/components/Reveal";
+import FooterImage from "/public/footerImage.jpg";
 import { ParallaxImage } from "@/components/ParallaxImage";
 
 export function Footer() {
@@ -9,7 +10,7 @@ export function Footer() {
         <Reveal>
           <div className="grid gap-12 lg:grid-cols-[1fr_2fr] lg:gap-8">
             <div className="max-w-[340px]">
-              <p className="font-serif text-[40px] tracking-tight">
+              <p className="font-script text-[46px] leading-none text-white">
                 TitikMulai
               </p>
               <p className="mt-5 text-[15px] leading-7 text-white/65">
@@ -91,7 +92,7 @@ export function Footer() {
         <Reveal delay={0.1} y={20}>
           <div className="relative mt-12 overflow-hidden rounded-[24px]">
             <ParallaxImage
-              src="/images/night.svg"
+              src={FooterImage}
               alt="Suasana malam Kota Bogor"
               containerClassName="relative h-[260px] sm:h-[340px] md:h-[420px] overflow-hidden"
               className="object-cover"
@@ -99,7 +100,7 @@ export function Footer() {
             />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-center overflow-hidden">
               <p className="translate-y-[18%] font-serif text-[18vw] leading-[0.85] tracking-tight text-white/90 md:text-[14vw]">
-                TITIKMULAI
+                {/*  */}
               </p>
             </div>
           </div>
