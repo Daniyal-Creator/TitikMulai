@@ -15,6 +15,21 @@ ID_KOTA = 14745927
 KOTAK = "(-6.70,106.71,-6.49,106.87)"
 
 KUERI = {
+    "poi": (
+        '(nwr[amenity~"^(cafe|restaurant|fast_food|food_court|university|college|school'
+        f'|bank|atm|marketplace)$"]{KOTAK};'
+        f'nwr[shop~"^(coffee|convenience|mall)$"]{KOTAK};nwr[office]{KOTAK};'
+        f'nwr[tourism~"^(attraction|museum|hotel)$"]{KOTAK};nwr[railway=station]{KOTAK};'
+        f"nwr[highway=bus_stop]{KOTAK};);out tags geom;"
+    ),
+    "jalan_utama": f'way[highway~"^(trunk|primary|secondary)$"]{KOTAK};out tags geom;',
+    "lahan": (
+        f"(way[natural=water]{KOTAK};rel[natural=water]{KOTAK};"
+        f'way[waterway~"^(riverbank|river|stream)$"]{KOTAK};rel[waterway=riverbank]{KOTAK};'
+        f'wr[landuse~"^(cemetery|forest|military)$"]{KOTAK};wr[amenity=grave_yard]{KOTAK};'
+        f'way[railway=rail]{KOTAK};wr[leisure~"^(park|garden|nature_reserve)$"]{KOTAK};'
+        f"nwr[historic]{KOTAK};);out geom;"
+    ),
     "batas": (
         f'(rel({ID_KOTA});rel["boundary"="administrative"]["admin_level"~"^(6|7)$"]'
         f'["ref:kemendagri"~"^32\\.71"]{KOTAK};);out geom;'

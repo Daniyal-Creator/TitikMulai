@@ -8,11 +8,23 @@
 
 **PR:** 1
 
-**Status:** ready-for-agent
+**Status:** menunggu keputusan rumus Faktor Kompetitor
 
 ## Syarat selesai
 
-- [ ] Ketiga Status Lahan ada, dan Blok tidak layak tidak punya skor.
-- [ ] Satu objek hanya dihitung di satu Faktor, dan semua nilai berada di 0–100.
-- [ ] Jumlah orang yang berupa perkiraan bertanda estimasi, dan sumber angka lainnya tercatat.
-- [ ] Perilaku Faktor Kompetitor di kawasan kafe padat diperiksa dan dilaporkan sebelum ticket ditutup.
+- [x] Ketiga Status Lahan ada, dan Blok tidak layak tidak punya skor.
+- [x] Satu objek hanya dihitung di satu Faktor, dan semua nilai berada di 0–100.
+- [x] Jumlah orang yang berupa perkiraan bertanda estimasi, dan sumber angka lainnya tercatat.
+- [x] Perilaku Faktor Kompetitor di kawasan kafe padat diperiksa dan dilaporkan sebelum ticket ditutup.
+
+## Temuan: Faktor Kompetitor
+
+Dengan rumus PRD, 60% Blok tidak punya coffee shop dalam 500 m. Persentil terkecil Blok yang berkompetitor menjadi 60, sama dengan P1, sehingga bagian "naik" tidak pernah terpakai.
+
+| Coffee shop                                          | Rumus PRD | Persentil hanya antar-Blok yang berkompetitor |
+| ---------------------------------------------------- | --------- | --------------------------------------------- |
+| Kafe di Blok yang nilainya di bawah Blok kosong (40) | 59%       | 33%                                           |
+| AUC Faktor Kompetitor saja                           | 0,459     | 0,718                                         |
+| AUC skor penuh                                       | 0,812     | 0,860                                         |
+
+AUC skor tanpa Faktor Kompetitor adalah 0,856. Semua AUC di sini hanya petunjuk awal: memakai seluruh kafe OSM, tanpa _leave-one-out_ dan tanpa data uji terpisah. Uji validasi resmi ada di ticket 15.

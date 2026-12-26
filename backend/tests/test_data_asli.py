@@ -34,3 +34,21 @@ def test_landmark_berada_di_kecamatan_yang_benar(
             (lon, lat),
         ).fetchall()
     assert baris == ([(kecamatan,)] if kecamatan else [])
+
+
+@pytest.mark.parametrize(
+    ("lat", "lon", "status"),
+    [
+        (-6.5976, 106.7996, "tidak_layak"),  # Kebun Raya Bogor
+        (-6.6018, 106.8052, None),  # sekitar Tugu Kujang, harus bisa dinilai
+    ],
+)
+def test_status_lahan_landmark(lat: float, lon: float, status: str | None) -> None:
+    with psycopg.connect(pengaturan().database_url) as k:
+        baris = k.execute(
+            "select status_lahan from tm.sel "
+            "where st_covers(geom, st_setsrid(st_makepoint(%s, %s), 4326))",
+            (lon, lat),
+        ).fetchone()
+    assert baris is not None
+    assert baris[0] == status if status else baris[0] != "tidak_layak"

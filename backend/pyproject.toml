@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Backend dan ETL TitikMulai"
 requires-python = "==3.13.*"
 dependencies = [
+  "numpy>=2.4",
   "psycopg[binary,pool]>=3.3.10",
   "pydantic-settings>=2.10",
 ]

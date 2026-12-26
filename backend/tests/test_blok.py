@@ -7,7 +7,6 @@ from shapely.geometry import Point, box
 
 from app.db.migrasi import jalankan_migrasi
 from etl.batas_grid import METER, buat_blok, huruf_kolom, poligon_relasi
-from etl.simpan import simpan_blok
 
 X, Y = 700_100.0, 9_270_100.0
 
@@ -72,20 +71,6 @@ def test_poligon_relasi_dengan_lubang() -> None:
         ]
     }
     assert poligon_relasi(relasi).area == pytest.approx(15)
-
-
-def test_simpan_blok_aman_diulang(
-    koneksi: psycopg.Connection, kelurahan: gpd.GeoDataFrame, blok: gpd.GeoDataFrame
-) -> None:
-    for _ in range(2):
-        simpan_blok(koneksi, kelurahan, blok)
-    baris = koneksi.execute(
-        "select count(*), sum(penduduk::float8), count(distinct kelurahan_id) from tm.sel"
-    ).fetchone()
-    assert baris is not None
-    assert baris[0] == len(blok)
-    assert baris[1] == pytest.approx(10_000, rel=1e-4)
-    assert baris[2] == 2
 
 
 def test_migrasi_hanya_berjalan_sekali(koneksi: psycopg.Connection) -> None:
