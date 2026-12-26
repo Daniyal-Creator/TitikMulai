@@ -42,6 +42,7 @@ type Props = {
   onCobaLagi: () => void;
   onSubmitBrief: (brief: string) => Promise<boolean>;
   canSubmitBrief: boolean;
+  membacaBrief: boolean;
   isWide: boolean;
   onToggleWide: () => void;
   minimized: boolean;
@@ -84,6 +85,7 @@ export function PanelAgen({
   onCobaLagi,
   onSubmitBrief,
   canSubmitBrief,
+  membacaBrief,
   isWide,
   onToggleWide,
   minimized,
@@ -259,6 +261,15 @@ export function PanelAgen({
               </div>
             );
           })}
+
+          {membacaBrief && (
+            <p
+              role="status"
+              className="rounded-[14px] border border-[#D7E6F1] bg-[#F7FAFC] px-4 py-3 text-[13px] text-[#1A1A1A]"
+            >
+              Agen sedang membaca brief...
+            </p>
+          )}
 
           {sesi.status === "menunggu_rencana" && sesi.rencana && (
             <KartuRencana

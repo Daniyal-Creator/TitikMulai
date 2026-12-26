@@ -22,6 +22,7 @@ class Kompetitor(BaseModel):
 
 class DaftarKompetitor(HasilTool):
     jenis_usaha: str
+    radius_m: int
     jumlah: int
     data_tipis: bool
     terdekat: list[Kompetitor]
@@ -36,6 +37,7 @@ async def cari_kompetitor(k: Konteks, radius_m: int) -> DaftarKompetitor:
     )
     return DaftarKompetitor(
         jenis_usaha=k.jenis_usaha,
+        radius_m=radius_m,
         jumlah=len(objek),
         data_tipis=len(objek) < BATAS_TIPIS,
         terdekat=[Kompetitor(**o) for o in objek[:5]],

@@ -10,6 +10,7 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from psycopg_pool import PoolTimeout
 
 from app.agen.graf import buat_graf
+from app.agen.llm import buat_llm
 from app.agen.pelari import Pelari
 from app.api import akun, kirim, laporan, peta, sesi, titik
 from app.api.galat import Tolak, balas_tolak
@@ -22,12 +23,15 @@ from app.tools.kirim_whatsapp import PengirimTiruan
 async def siklus_hidup(app: FastAPI) -> AsyncIterator[None]:
     url = pengaturan().database_url
     async with buat_pool(url) as pool, buat_pool_checkpoint(url) as pool_checkpoint:
-        pelari = Pelari(pool, buat_graf(pool, AsyncPostgresSaver(pool_checkpoint)))
+        llm = buat_llm(pengaturan())
+        pelari = Pelari(pool, buat_graf(pool, AsyncPostgresSaver(pool_checkpoint), llm))
         app.state.pool = pool
         app.state.pelari = pelari
+        app.state.llm = llm
         app.state.pengirim = PengirimTiruan()
         yield
         await pelari.tutup()
+        await llm.tutup()
 
 
 app = FastAPI(

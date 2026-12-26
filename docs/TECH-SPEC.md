@@ -506,33 +506,30 @@ class BriefTerurai(BaseModel):
 }
 ```
 
-LLM hanya mengusulkan bobot yang ingin diubah beserta alasannya. Kode menjalankan `sesuaikan_bobot()`, membulatkan radius ke pilihan terdekat, dan melengkapi langkah wajib yang terlewat.
+Brief dan rencana dibaca dalam **satu** panggilan, supaya hemat kuota. LLM hanya mengusulkan bobot yang ingin diubah beserta alasannya. Alasan yang memuat angka diganti kalimat umum. Kode menjalankan `sesuaikan_bobot()`, membulatkan radius ke pilihan terdekat, dan melengkapi langkah wajib yang terlewat.
 
 ### 8.4 Loop analisis
 
-Node `analisis` menjalankan _function calling_ manual, jadi setiap panggilan melewati kode kita:
+Gemini hanya **memilih** tool. Kode yang memeriksa, menjalankan, dan mencatatnya. Setiap tool adalah satu langkah graf yang tersimpan:
 
 ```text
-pesan = [instruksi, brief, rencana yang disetujui]
-ulangi maksimal 8 putaran atau 25 detik:
-    respons = gemini(pesan, tools = tool analisis)
-    jika tidak ada function call: selesai
-    untuk tiap function call:
-        tolak bila tool tidak diizinkan atau prasyaratnya belum terpenuhi
-        validasi argumen → jalankan → catat kejadian → kirim hasil balik
-jalankan sendiri tool wajib yang belum dipanggil
+ulangi maksimal 8 putaran atau 25 detik, selama masih ada tool wajib:
+    minta_langkah: gemini(instruksi, target, hasil sejauh ini, tools yang belum jalan)
+    buang panggilan yang tidak diizinkan, berulang, atau prasyaratnya belum terpenuhi
+    tidak ada panggilan yang sah: kode melanjutkan sisanya sendiri
+    jalankan_langkah: jalankan → catat kejadian, satu per satu
 minta LLM menulis penjelasan (bila gagal, pakai templat)
 ```
 
+- Setiap permintaan **berdiri sendiri**. Hasil sejauh ini dikirim ulang, bukan riwayat percakapan. Tanda tangan penalaran Gemini terikat pada modelnya, jadi dengan riwayat, analisis tidak bisa pindah model atau dilanjutkan server lain dari _checkpoint_.
 - Matikan _automatic function calling_ di SDK.
-- Kembalikan `candidates[0].content` dari model **tanpa diubah** ke riwayat pesan, karena bisa berisi data penalaran yang dibutuhkan di putaran berikutnya.
-- Kode mengisi `titik`, `jenis_usaha`, dan `bobot` dari sesi. LLM hanya boleh mengatur argumen yang disebut di bagian 9.
+- Kode mengisi Titik, Jenis Usaha, bobot, dan radius dari rencana yang disetujui. LLM hanya boleh memilih radius perluasan kompetitor.
 - `kirim_whatsapp`, `buat_laporan_pdf`, dan `estimasi_omzet` **tidak pernah** diberikan ke loop ini.
 - Prasyarat: `hitung_skor` membutuhkan penduduk, aktivitas, kompetitor, akses, dan klasifikasi blok. `cari_titik_alternatif` membutuhkan `hitung_skor`.
 
 **Perilaku adaptif yang harus terlihat di demo:** kalau `cari_kompetitor` mengembalikan `data_tipis = true` (kurang dari 3 dalam 500 m), agen boleh memanggilnya lagi dengan radius sampai 2000 m untuk memberi konteks, lalu menulis catatan keterbatasan. Faktor skor tetap memakai 500 m.
 
-**Penjelasan LLM.** Kode memeriksa semua angka dalam teks. Kalau ada angka yang tidak ada di hasil _tool_, pakai penjelasan templat.
+**Penjelasan LLM.** Kode memeriksa semua angka dalam teks. Kalau ada angka yang tidak ada di hasil _tool_, persen selain Peringkat Kota, tautan, atau klaim peluang berhasil, pakai penjelasan templat.
 
 ### 8.5 Ketahanan LLM
 
@@ -542,7 +539,7 @@ minta LLM menulis penjelasan (bila gagal, pakai templat)
 | 2      | `gemini-3.5-flash-lite` | Kondisi yang sama                                                              |
 | 3      | Rencana bawaan          | Tanpa LLM: parser aturan, bobot dasar, urutan _tool_ tetap, penjelasan templat |
 
-Setelah model utama gagal tiga kali berturut-turut, lewati model itu selama 60 detik. Mode 3 menampilkan "AI sedang tidak tersedia, memakai rencana standar". `LLM_MODE=mati` memaksa mode 3 untuk pengujian.
+Setelah model utama gagal tiga kali berturut-turut, lewati model itu selama 60 detik. Mode 3 menampilkan "AI sedang tidak tersedia, memakai rencana standar". `LLM_MODE=mati` memaksa mode 3 untuk pengujian. Kalau brief sudah dibaca tanpa AI, sisa sesinya juga berjalan tanpa AI. Tingkat berpikir memakai `low`, karena `gemini-3.8-flash` tidak mendukung `minimal`.
 
 ---
 
@@ -776,7 +773,7 @@ Cukup satu _worker_ per _instance_. Hak mengerjakan sesi dicatat di database, ja
 ```text
 # backend
 DATABASE_URL=            SECRET_KEY=              CORS_ORIGINS=
-GEMINI_API_KEY=          LLM_MODEL_UTAMA=gemini-3.8-flash
+GEMINI_API_KEY=          LLM_MODEL_UTAMA=gemini-3.8-flash          KUOTA_AI=300
 LLM_MODEL_CADANGAN=gemini-3.5-flash-lite          LLM_MODE=hidup
 FONNTE_TOKEN=            WA_MODE=terbuka          WA_DAFTAR_IZIN=
 KUOTA_KIRIM_PENGUNJUNG=3 KUOTA_KIRIM_TOTAL=50     ALAMAT_PUBLIK=

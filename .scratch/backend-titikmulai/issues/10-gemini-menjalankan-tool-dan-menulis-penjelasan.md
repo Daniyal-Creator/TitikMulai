@@ -8,11 +8,18 @@
 
 **PR:** 3
 
-**Status:** ready-for-agent
+**Status:** menunggu kunci Gemini (kode dan tes selesai dengan AI tiruan)
 
 ## Syarat selesai
 
-- [ ] Tool wajib yang terlewat tetap dijalankan kode.
-- [ ] Penjelasan yang memuat angka di luar hasil tool diganti templat.
-- [ ] Agen memperluas pencarian saat kompetitor sedikit.
+- [x] Tool wajib yang terlewat tetap dijalankan kode.
+- [x] Penjelasan yang memuat angka di luar hasil tool diganti templat.
+- [x] Agen memperluas pencarian saat kompetitor sedikit.
 - [ ] Hasil tampil paling lama 45 detik setelah Jalankan.
+
+## Catatan
+
+Dibangun dan diuji dengan AI tiruan. Saat `GEMINI_API_KEY` sudah diisi, yang masih perlu diperiksa dengan Gemini asli:
+
+- Waktu dari Jalankan sampai hasil. Batas kode: 25 detik untuk memilih tool dan 8 detik untuk penjelasan.
+- Seberapa sering penjelasannya ditolak pemeriksa angka.

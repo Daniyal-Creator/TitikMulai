@@ -1,4 +1,5 @@
 import asyncio
+import os
 import sys
 from collections.abc import Iterator
 
@@ -11,7 +12,8 @@ from psycopg import conninfo, sql
 from app.config import pengaturan
 from app.db.migrasi import jalankan_migrasi, siapkan_checkpoint
 
-DB_UJI = "titikmulai_uji"
+# BAGIAN_UJI membedakan database, supaya tes bisa dibagi dan dijalankan bersamaan.
+DB_UJI = f"titikmulai_uji{os.environ.get('BAGIAN_UJI', '')}"
 
 if sys.platform == "win32":
     # psycopg async tidak mendukung event loop bawaan Windows.
@@ -44,6 +46,8 @@ def koneksi(url_uji: str) -> Iterator[psycopg.Connection]:
 def klien_api(url_uji: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     """Aplikasi sungguhan yang terhubung ke database tes."""
     monkeypatch.setenv("DATABASE_URL", url_uji)
+    # Tes tidak pernah memanggil AI sungguhan, walaupun kuncinya ada di .env.
+    monkeypatch.setenv("LLM_MODE", "mati")
     pengaturan.cache_clear()
     from app.main import app
 
