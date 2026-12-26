@@ -54,13 +54,13 @@ export function StatCards({ sesi, visible }: StatCardsProps) {
   ];
 
   return (
-    <div className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:grid xl:grid-cols-4 xl:overflow-visible">
+    <div className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden @3xl:grid @3xl:grid-cols-4 @3xl:overflow-visible">
       {cards.map((card) => {
         const Icon = card.icon;
         return (
           <div
             key={card.label}
-            className="min-w-[220px] rounded-[14px] border border-[#ECECEA] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)] xl:min-w-0"
+            className="min-w-[220px] rounded-[14px] border border-[#ECECEA] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)] @3xl:min-w-0"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">

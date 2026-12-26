@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from shapely.geometry.base import BaseGeometry
 
+from app.inti.huff import saingan_per_blok
 from app.inti.skor import Angka, nilai_kompetitor, persentil, skor_total
 
 
@@ -108,3 +109,38 @@ def hitung_skor_dasar(faktor: pd.DataFrame, par: dict[str, Any]) -> pd.DataFrame
             )
         )
     return pd.concat(hasil, ignore_index=True)
+
+
+def isi_populasi_siang(blok: gpd.GeoDataFrame, objek: gpd.GeoDataFrame) -> pd.Series:
+    """Jumlah mahasiswa, siswa, dan pekerja yang tempatnya berada di dalam setiap Blok."""
+    aktivitas = objek.loc[objek["faktor"] == "aktivitas", ["orang", "geometry"]]
+    di_blok = aktivitas.sjoin(blok[["kode", "geometry"]], predicate="within")
+    orang = di_blok["orang"].astype(float).groupby(di_blok["kode"]).sum()
+    return blok["kode"].map(orang).fillna(0.0)
+
+
+def hitung_saingan(
+    blok: gpd.GeoDataFrame, objek: gpd.GeoDataFrame, par: dict[str, Any]
+) -> pd.DataFrame:
+    """Tarikan semua kompetitor di setiap Blok, untuk model Huff."""
+    xy = _koordinat(gpd.GeoSeries(blok["pusat"], crs=blok.crs))
+    return pd.concat(
+        [
+            pd.DataFrame(
+                {
+                    "jenis_usaha": jenis,
+                    "lambda": lam,
+                    "kode": blok["kode"].to_numpy(),
+                    "jumlah": saingan_per_blok(
+                        xy,
+                        _koordinat(objek[objek["jenis_usaha"] == jenis].geometry),
+                        lam,
+                        par["omzet"]["jarak_min_m"],
+                    ),
+                }
+            )
+            for jenis in par["bobot"]
+            for lam in par["omzet"]["lambda"]
+        ],
+        ignore_index=True,
+    )

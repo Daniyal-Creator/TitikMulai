@@ -19,16 +19,18 @@ import type {
 import { labelStatus, statusTone } from "@/lib/analisis-machine";
 import { CONTOH_BRIEF } from "@/lib/analisis-mock";
 import { FormBrief } from "./FormBrief";
-import { KartuAksi } from "./KartuAksi";
 import { KartuAsumsi } from "./KartuAsumsi";
+import { KartuLaporan } from "./KartuLaporan";
 import { KartuRencana } from "./KartuRencana";
 
 type Props = {
   sesi: SesiAnalisis;
   onJalankan: (rencana: RencanaAgen) => void;
-  onSetujuiAsumsi: (asumsi: AsumsiOmzet, omzet: HasilOmzet) => void;
-  onKirim: (p: { nama: string; nomor: string }) => void;
-  onBatalAksi: () => void;
+  onPratinjauAsumsi: (
+    asumsi: AsumsiOmzet,
+    signal: AbortSignal,
+  ) => Promise<HasilOmzet>;
+  onSetujuiAsumsi: (asumsi: AsumsiOmzet) => void;
   onCobaLagi: () => void;
   onSubmitBrief: (brief: string) => Promise<boolean>;
   canSubmitBrief: boolean;
@@ -66,9 +68,8 @@ function statusBadge(status: SesiAnalisis["status"]) {
 export function PanelAgen({
   sesi,
   onJalankan,
+  onPratinjauAsumsi,
   onSetujuiAsumsi,
-  onKirim,
-  onBatalAksi,
   onCobaLagi,
   onSubmitBrief,
   canSubmitBrief,
@@ -81,10 +82,16 @@ export function PanelAgen({
   const daftarPesanRef = useRef<HTMLDivElement>(null);
   const pesanTerakhir = sesi.pesan.at(-1)?.id;
   useEffect(() => {
-    // Pesan baru bisa berada di atas kartu keputusan, jadi pastikan terlihat.
-    daftarPesanRef.current
-      ?.querySelector(`[data-pesan="${pesanTerakhir}"]`)
-      ?.scrollIntoView({ block: "nearest" });
+    const daftar = daftarPesanRef.current;
+    const pesan = daftar?.querySelector(`[data-pesan="${pesanTerakhir}"]`);
+    const wadah = daftar?.parentElement;
+    if (!pesan || !wadah) return;
+    // Pesan terbaru ditaruh di atas, supaya kartu keputusan di bawahnya ikut terlihat.
+    // Hanya panelnya yang digulir, bukan seluruh halaman.
+    wadah.scrollTop +=
+      pesan.getBoundingClientRect().top -
+      wadah.getBoundingClientRect().top -
+      12;
   }, [pesanTerakhir]);
 
   if (minimized) {
@@ -265,18 +272,19 @@ export function PanelAgen({
               className="rounded-[14px] border border-[#F2D2CF] bg-[#FDECEC] px-4 py-3"
             >
               <p className="text-[13px] font-medium text-[#1A1A1A]">
-                Analisis terhenti
+                {sesi.omzet ? "Laporan gagal dibuat" : "Analisis terhenti"}
               </p>
               <p className="mt-1 text-[12px] leading-5 text-[#5C5C59]">
-                Ada langkah yang gagal. Langkah yang sudah selesai tetap
-                tersimpan.
+                {sesi.omzet
+                  ? "Skor dan omzetmu tetap tersimpan. Laporannya bisa dibuat ulang tanpa mengulang analisis."
+                  : "Ada langkah yang gagal. Langkah yang sudah selesai tetap tersimpan."}
               </p>
               <button
                 type="button"
                 onClick={onCobaLagi}
                 className="mt-3 rounded-full bg-[#F5821F] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#E47518] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
               >
-                Coba lagi
+                {sesi.omzet ? "Buat ulang laporan" : "Coba lagi"}
               </button>
             </div>
           )}
@@ -292,28 +300,28 @@ export function PanelAgen({
             </div>
           )}
 
-          {sesi.status === "menunggu_asumsi" && sesi.asumsi && sesi.omzet && (
+          {/* Persetujuan Aksi (KartuAksi) menyusul bersama WhatsApp di ticket 13. */}
+          {sesi.laporan && <KartuLaporan laporan={sesi.laporan} />}
+
+          {sesi.status !== "menganalisis" && sesi.asumsi && sesi.omzet && (
             <KartuAsumsi
+              key={`${sesi.id}-${sesi.status === "menunggu_asumsi"}`}
               asumsi={sesi.asumsi}
+              alasanDayaTarik={sesi.alasanDayaTarik}
               omzet={sesi.omzet}
+              terkunci={sesi.status !== "menunggu_asumsi"}
+              onPratinjau={onPratinjauAsumsi}
               onSetujui={onSetujuiAsumsi}
             />
           )}
 
-          {(sesi.status === "menunggu_aksi" ||
-            sesi.status === "mengirim" ||
-            sesi.status === "selesai") && (
-            <KartuAksi
-              onKirim={onKirim}
-              onBatal={onBatalAksi}
-              statusKirim={
-                sesi.status === "selesai"
-                  ? "selesai"
-                  : sesi.status === "mengirim"
-                    ? "mengirim"
-                    : "idle"
-              }
-            />
+          {sesi.status === "membuat_laporan" && (
+            <p
+              role="status"
+              className="rounded-[14px] border border-[#D7E6F1] bg-[#F7FAFC] px-4 py-3 text-[13px] text-[#1A1A1A]"
+            >
+              Agen sedang membuat Laporan Lokasi...
+            </p>
           )}
         </div>
       </div>

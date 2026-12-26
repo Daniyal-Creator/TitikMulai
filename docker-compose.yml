@@ -17,15 +17,19 @@ services:
       timeout: 3s
       retries: 30
 
-  # Backend di kontainer yang sama dengan versi live: docker compose up --build backend
+  # Kontainer yang sama dengan versi live. Kode di backend/app langsung dipakai ulang saat diubah.
   backend:
     build: backend
     profiles: ["backend"]
+    command: uvicorn app.main:app --host 0.0.0.0 --port 80 --reload --reload-dir app
     environment:
       DATABASE_URL: postgresql://titikmulai:lokal@db:5432/titikmulai
-      UJI_DEPLOY: "true"
+      DEMO_USER: demo@titikmulai.vercel.app
+      DEMO_PASSWORD: bogor-kopi-2027
     ports:
-      - "127.0.0.1:8001:80"
+      - "127.0.0.1:8000:80"
+    volumes:
+      - ./backend/app:/srv/app:ro
     depends_on:
       db:
         condition: service_healthy

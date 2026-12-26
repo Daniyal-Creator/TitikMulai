@@ -8,7 +8,12 @@ import psycopg
 from app.config import pengaturan
 from app.db.migrasi import jalankan_migrasi, siapkan_checkpoint
 from etl.batas_grid import METER, WGS84, baca_kelurahan, buat_blok
-from etl.faktor import hitung_faktor, hitung_skor_dasar
+from etl.faktor import (
+    hitung_faktor,
+    hitung_saingan,
+    hitung_skor_dasar,
+    isi_populasi_siang,
+)
 from etl.lahan import beri_status, buat_lahan
 from etl.objek import MANUAL, buat_objek, geometri
 from etl.periksa import periksa
@@ -43,7 +48,9 @@ def main() -> None:
     tempat = buat_tempat(
         {"tempat": ambil("tempat"), "poi": poi, "jalan": ambil("jalan")}, kelurahan
     )
+    blok["populasi_siang"] = isi_populasi_siang(blok, objek)
     faktor = hitung_faktor(blok, objek, par)
+    saingan = hitung_saingan(blok, objek, par)
     skor = hitung_skor_dasar(faktor, par)
 
     with psycopg.connect(pengaturan().database_url) as koneksi:
@@ -53,7 +60,7 @@ def main() -> None:
         simpan_parameter(koneksi, par)
         simpan_blok(koneksi, kelurahan, blok)
         simpan_objek(koneksi, objek, lahan)
-        simpan_faktor(koneksi, faktor, skor)
+        simpan_faktor(koneksi, faktor, skor, saingan)
         simpan_tempat(koneksi, tempat)
         if gagal := periksa(koneksi):
             koneksi.rollback()

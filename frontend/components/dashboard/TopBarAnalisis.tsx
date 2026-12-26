@@ -5,16 +5,12 @@ import { useEffect, useState } from "react";
 import { cariTempat, type Tempat } from "@/lib/api";
 
 type TopBarAnalisisProps = {
-  canDownload: boolean;
+  /** Jalur PDF, bila laporannya sudah dibuat. */
+  laporan?: string;
   onPickPlace: (place: Tempat) => void;
-  onDownload: () => void;
 };
 
-export function TopBarAnalisis({
-  canDownload,
-  onPickPlace,
-  onDownload,
-}: TopBarAnalisisProps) {
+export function TopBarAnalisis({ laporan, onPickPlace }: TopBarAnalisisProps) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
 
@@ -97,19 +93,19 @@ export function TopBarAnalisis({
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={onDownload}
-        disabled={!canDownload}
-        className="inline-flex h-10 flex-none items-center gap-2 rounded-[10px] border border-[#ECECEA] bg-white px-4 text-[13px] font-medium text-[#1A1A1A] transition hover:bg-[#F7F7F6] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
-        aria-disabled={!canDownload}
-        title={
-          canDownload ? "Unduh laporan" : "Tersedia setelah persetujuan aksi"
-        }
+      <a
+        href={laporan && `${laporan}?unduh=1`}
+        aria-disabled={!laporan}
+        role={laporan ? undefined : "link"}
+        className={`inline-flex h-10 flex-none items-center gap-2 rounded-[10px] border border-[#ECECEA] bg-white px-4 text-[13px] font-medium text-[#1A1A1A] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black ${
+          laporan ? "hover:bg-[#F7F7F6]" : "cursor-not-allowed opacity-45"
+        }`}
+        title={laporan ? "Unduh laporan" : "Tersedia setelah asumsi disetujui"}
       >
         <Download size={15} aria-hidden="true" />
         <span className="hidden sm:inline">Unduh laporan</span>
-      </button>
+        <span className="sr-only sm:hidden">Unduh laporan</span>
+      </a>
     </div>
   );
 }

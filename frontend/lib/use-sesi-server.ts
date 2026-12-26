@@ -12,7 +12,11 @@ import type { SesiAnalisis, StatusSesi } from "./analisis-types";
 import { bacaKejadian, GalatApi, lihatSesi, type SesiBaru } from "./api";
 import { hapusRiwayat, simpanRiwayat } from "./penyimpanan";
 
-const STATUS_KERJA = new Set<StatusSesi>(["menyusun_rencana", "menganalisis"]);
+const STATUS_KERJA = new Set<StatusSesi>([
+  "menyusun_rencana",
+  "menganalisis",
+  "membuat_laporan",
+]);
 const BATAS_GAGAL = 6;
 
 const tunggu = (ms: number) =>

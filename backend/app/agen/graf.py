@@ -16,8 +16,10 @@ from app.agen.brief import BriefTerurai
 from app.agen.kejadian import ubah_status
 from app.agen.penjelasan import KOMPETITOR_LUAS, catatan_keterbatasan, jelaskan
 from app.agen.rencana import rencana_bawaan
-from app.tools.daftar import jalankan_tool
+from app.tools.buat_laporan_pdf import buat_laporan_pdf
+from app.tools.daftar import TOOL, jalankan_tool
 from app.tools.dasar import RADIUS_KOMPETITOR_LUAS_M, RADIUS_KOMPETITOR_M, Konteks
+from app.tools.estimasi_omzet import asumsi_bawaan, estimasi_omzet, parameter_omzet
 
 
 class Keadaan(TypedDict, total=False):
@@ -26,6 +28,7 @@ class Keadaan(TypedDict, total=False):
     brief: dict[str, Any]
     rencana: dict[str, Any]
     hasil_tool: dict[str, dict[str, Any]]
+    omzet: dict[str, Any]
 
 
 def buat_graf(pool: AsyncConnectionPool, penyimpan: BaseCheckpointSaver) -> CompiledStateGraph:
@@ -75,15 +78,44 @@ def buat_graf(pool: AsyncConnectionPool, penyimpan: BaseCheckpointSaver) -> Comp
             state["sesi_id"],
             nama,
             masukan,
-            lambda koneksi: Konteks(
-                koneksi=koneksi,
-                blok=state["blok"],
-                jenis_usaha=state["brief"]["jenis_usaha"],
-                bobot=rencana["bobot"],
-                radius_analisis_m=rencana["radius_analisis_m"],
+            lambda koneksi: TOOL[nama](
+                Konteks(
+                    koneksi=koneksi,
+                    blok=state["blok"],
+                    jenis_usaha=state["brief"]["jenis_usaha"],
+                    bobot=rencana["bobot"],
+                    radius_analisis_m=rencana["radius_analisis_m"],
+                ),
+                **masukan,
             ),
         )
         return {"hasil_tool": {**state["hasil_tool"], langkah: hasil}}
+
+    async def hitung_omzet(state: Keadaan) -> Keadaan:
+        """Omzet dengan asumsi bawaan. Pengguna memeriksanya di Persetujuan Asumsi."""
+        brief = BriefTerurai.model_validate(state["brief"])
+        async with pool.connection() as koneksi:
+            asumsi, alasan = asumsi_bawaan(
+                await parameter_omzet(koneksi), brief.jenis_usaha, brief.modal_rupiah
+            )
+        omzet = await jalankan_tool(
+            pool,
+            state["sesi_id"],
+            "estimasi_omzet",
+            asumsi.model_dump(),
+            lambda koneksi: estimasi_omzet(koneksi, state["sesi_id"], brief.jenis_usaha, asumsi),
+        )
+        return {
+            "omzet": {
+                "asumsi": asumsi.model_dump(),
+                "alasan_daya_tarik": alasan,
+                "omzet": omzet,
+            }
+        }
+
+    async def gerbang_asumsi(state: Keadaan) -> Keadaan:
+        interrupt({"gerbang": "asumsi"})
+        return {}
 
     async def rangkum(state: Keadaan) -> Keadaan:
         t = state["hasil_tool"]
@@ -93,6 +125,7 @@ def buat_graf(pool: AsyncConnectionPool, penyimpan: BaseCheckpointSaver) -> Comp
             "blok": t["klasifikasi_blok"],
             "alternatif": t["cari_titik_alternatif"]["alternatif"],
             "sudah_terbaik": t["cari_titik_alternatif"]["sudah_terbaik"],
+            **state["omzet"],
             "catatan": catatan_keterbatasan(t, state["rencana"]["radius_analisis_m"]),
         }
         hasil["penjelasan"] = jelaskan(hasil, state["brief"]["jenis_usaha"])
@@ -102,17 +135,35 @@ def buat_graf(pool: AsyncConnectionPool, penyimpan: BaseCheckpointSaver) -> Comp
             )
         return {}
 
+    async def buat_laporan(state: Keadaan) -> Keadaan:
+        await jalankan_tool(
+            pool,
+            state["sesi_id"],
+            "buat_laporan_pdf",
+            {},
+            lambda koneksi: buat_laporan_pdf(koneksi, state["sesi_id"]),
+        )
+        async with pool.connection() as koneksi:
+            await ubah_status(koneksi, state["sesi_id"], "membuat_laporan", "menunggu_aksi")
+        return {}
+
     def masih_ada(state: Keadaan) -> str:
-        return "jalankan_langkah" if langkah_berikutnya(state) else "rangkum"
+        return "jalankan_langkah" if langkah_berikutnya(state) else "hitung_omzet"
 
     graf = StateGraph(Keadaan)
     graf.add_node("susun_rencana", susun_rencana)
     graf.add_node("gerbang_rencana", gerbang_rencana)
     graf.add_node("jalankan_langkah", jalankan_langkah)
+    graf.add_node("hitung_omzet", hitung_omzet)
     graf.add_node("rangkum", rangkum)
+    graf.add_node("gerbang_asumsi", gerbang_asumsi)
+    graf.add_node("buat_laporan", buat_laporan)
     graf.add_edge(START, "susun_rencana")
     graf.add_edge("susun_rencana", "gerbang_rencana")
-    graf.add_conditional_edges("gerbang_rencana", masih_ada, ["jalankan_langkah", "rangkum"])
-    graf.add_conditional_edges("jalankan_langkah", masih_ada, ["jalankan_langkah", "rangkum"])
-    graf.add_edge("rangkum", END)
+    graf.add_conditional_edges("gerbang_rencana", masih_ada, ["jalankan_langkah", "hitung_omzet"])
+    graf.add_conditional_edges("jalankan_langkah", masih_ada, ["jalankan_langkah", "hitung_omzet"])
+    graf.add_edge("hitung_omzet", "rangkum")
+    graf.add_edge("rangkum", "gerbang_asumsi")
+    graf.add_edge("gerbang_asumsi", "buat_laporan")
+    graf.add_edge("buat_laporan", END)
     return graf.compile(checkpointer=penyimpan)

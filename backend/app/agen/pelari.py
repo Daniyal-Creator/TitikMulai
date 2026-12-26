@@ -22,7 +22,7 @@ from app.agen.kejadian import ubah_status
 log = logging.getLogger(__name__)
 
 # Status ketika agen, bukan pengguna, yang harus bekerja.
-STATUS_KERJA = ("menyusun_rencana", "menganalisis")
+STATUS_KERJA = ("menyusun_rencana", "menganalisis", "membuat_laporan")
 MASA_HAK_DETIK = 15
 
 

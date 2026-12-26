@@ -36,12 +36,18 @@ def catatan_keterbatasan(tool: dict[str, dict[str, Any]], radius_m: int) -> list
     catatan = []
     if luas := tool.get(KOMPETITOR_LUAS):
         jenis = NAMA_JENIS[luas["jenis_usaha"]]
-        dekat = tool["cari_kompetitor"]["jumlah"]
-        tercatat = f"hanya mencatat {angka(dekat)}" if dekat else "belum mencatat"
+        dekat, jauh = tool["cari_kompetitor"]["jumlah"], luas["jumlah"]
+        if jauh == 0:
+            tercatat = f"belum mencatat {jenis} dalam {angka(RADIUS_KOMPETITOR_LUAS_M)} m"
+        else:
+            sedikit = f"hanya mencatat {angka(dekat)}" if dekat else "belum mencatat"
+            tercatat = (
+                f"{sedikit} {jenis} dalam {angka(RADIUS_KOMPETITOR_M)} m, sedangkan dalam "
+                f"{angka(RADIUS_KOMPETITOR_LUAS_M)} m ada {angka(jauh)}"
+            )
         catatan.append(
-            f"OpenStreetMap {tercatat} {jenis} dalam {angka(RADIUS_KOMPETITOR_M)} m, sedangkan "
-            f"dalam {angka(RADIUS_KOMPETITOR_LUAS_M)} m ada {angka(luas['jumlah'])}. Datanya bisa "
-            "belum lengkap, jadi hitung langsung pesaing di lapangan."
+            f"OpenStreetMap {tercatat}. Datanya bisa belum lengkap, jadi hitung langsung "
+            "pesaing di lapangan."
         )
     if tool["query_penduduk"]["dekat_batas_kota"]:
         catatan.append(

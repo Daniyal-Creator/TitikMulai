@@ -14,12 +14,14 @@ import { SidebarAnalisis } from "@/components/dashboard/SidebarAnalisis";
 import { StatCards } from "@/components/dashboard/StatCards";
 import { TopBarAnalisis } from "@/components/dashboard/TopBarAnalisis";
 import { createInitialSesi } from "@/lib/analisis-mock";
-import { tambahPesan } from "@/lib/analisis-machine";
+import { dariOmzet, tambahPesan } from "@/lib/analisis-machine";
 import {
   GalatApi,
   buatSesi,
   cekTitik,
   lanjutkanSesi,
+  pratinjauOmzet,
+  setujuiAsumsi,
   setujuiRencana,
   type SesiBaru,
   type TitikPengganti,
@@ -35,7 +37,6 @@ import {
 import { useSesiServer } from "@/lib/use-sesi-server";
 import type {
   AsumsiOmzet,
-  HasilOmzet,
   LayerPeta,
   RencanaAgen,
   SesiAnalisis,
@@ -149,18 +150,6 @@ export default function DashboardPage() {
     if (item) bukaSesi(item);
     else mulaiBaru();
   }, [bukaSesi, mulaiBaru]);
-  const timersRef = useRef<number[]>([]);
-
-  useEffect(() => {
-    return () => {
-      timersRef.current.forEach((t) => window.clearTimeout(t));
-    };
-  }, []);
-
-  const schedule = (fn: () => void, ms: number) => {
-    const t = window.setTimeout(fn, ms);
-    timersRef.current.push(t);
-  };
 
   const toggleLayer = (key: LayerPeta) => {
     setActiveLayers((prev) => {
@@ -178,6 +167,7 @@ export default function DashboardPage() {
     sesi.status === "belum_ada" ||
     sesi.status === "menunggu_rencana" ||
     sesi.status === "menunggu_asumsi" ||
+    sesi.status === "menunggu_aksi" ||
     sesi.status === "selesai" ||
     sesi.status === "gagal";
 
@@ -274,7 +264,10 @@ export default function DashboardPage() {
   };
 
   /** Kirim keputusan pengguna, lalu ikuti lagi agen di server. */
-  const putuskan = async (kirim: (akses: SesiBaru) => Promise<unknown>) => {
+  const putuskan = async (
+    kirim: (akses: SesiBaru) => Promise<unknown>,
+    statusSementara?: SesiAnalisis["status"],
+  ) => {
     const akses = aksesRef.current;
     if (!akses) return;
     try {
@@ -286,90 +279,35 @@ export default function DashboardPage() {
         return;
       }
     }
-    setSesi((prev) => ({ ...prev, status: "menganalisis" }));
+    if (statusSementara) {
+      setSesi((prev) => ({ ...prev, status: statusSementara }));
+    }
     void ikutiSesi(akses);
   };
 
   const handleJalankan = (rencana: RencanaAgen) =>
-    void putuskan((akses) => setujuiRencana(akses, rencana));
+    void putuskan((akses) => setujuiRencana(akses, rencana), "menganalisis");
 
-  const handleCobaLagi = () => void putuskan(lanjutkanSesi);
-
-  const handleSetujuiAsumsi = (asumsi: AsumsiOmzet, omzet: HasilOmzet) => {
-    setSesi((prev) => ({
-      ...prev,
-      asumsi,
-      omzet,
-      status: "menunggu_aksi",
-      pesan: [
-        ...prev.pesan,
-        {
-          id: "p-asumsi",
-          peran: "sistem",
-          judul: "Asumsi disetujui",
-          isi: "Asumsi omzet dikunci (contoh). Laporan siap dibuat dan dikirim jika kamu setujui.",
-          waktu: "10:22",
-        },
-      ],
-    }));
-  };
-
-  const handleKirim = () => {
-    setSesi((prev) => ({ ...prev, status: "mengirim" }));
-    schedule(() => {
-      setSesi((prev) => ({
-        ...prev,
-        status: "selesai",
-        pesan: [
-          ...prev.pesan,
-          {
-            id: "p-selesai",
-            peran: "sistem",
-            judul: "Selesai",
-            isi: "Aksi kirim disetujui (simulasi). Tidak ada pengiriman nyata pada versi UI ini.",
-            waktu: "10:23",
-          },
-        ],
-      }));
-    }, 900);
-  };
-
-  const handleBatalAksi = () => {
-    setSesi((prev) => ({
-      ...prev,
-      status: "menunggu_aksi",
-      pesan: [
-        ...prev.pesan.filter((p) => p.id !== "p-batal"),
-        {
-          id: "p-batal",
-          peran: "sistem",
-          judul: "Aksi dibatalkan",
-          isi: "Pengiriman dibatalkan. Tidak ada pesan yang dikirim.",
-          waktu: "10:23",
-        },
-      ],
-    }));
-  };
-
-  const handleDownload = () => {
-    // UI-only placeholder
-    window.alert(
-      "Unduh laporan (contoh UI). Laporan PDF akan tersedia saat backend terhubung.",
+  const handleCobaLagi = () =>
+    void putuskan(
+      lanjutkanSesi,
+      sesi.omzet ? "membuat_laporan" : "menganalisis",
     );
-  };
+
+  const handlePratinjauAsumsi = useCallback(
+    async (asumsi: AsumsiOmzet, signal: AbortSignal) => {
+      if (!aksesRef.current) throw new Error("Tidak ada sesi yang terbuka.");
+      return dariOmzet(await pratinjauOmzet(aksesRef.current, asumsi, signal));
+    },
+    [],
+  );
+
+  const handleSetujuiAsumsi = (asumsi: AsumsiOmzet) =>
+    void putuskan((akses) => setujuiAsumsi(akses, asumsi), "membuat_laporan");
 
   const sesiDiPeta = titikBaru ? { ...sesi, titik: titikBaru } : sesi;
-  const canDownload =
-    sesi.status === "menunggu_aksi" ||
-    sesi.status === "mengirim" ||
-    sesi.status === "selesai";
-  const showResults = [
-    "menunggu_asumsi",
-    "membuat_laporan",
-    "menunggu_aksi",
-    "mengirim",
-    "selesai",
-  ].includes(sesi.status);
+  // Hasil yang sudah ada tetap tampil walaupun laporannya gagal dibuat.
+  const showResults = sesi.skor !== undefined;
   return (
     <div className="min-h-[100dvh] bg-[#F7F7F6] text-[#1A1A1A] lg:h-[100dvh] lg:overflow-hidden">
       <div className="flex min-h-[100dvh] lg:h-full">
@@ -386,7 +324,7 @@ export default function DashboardPage() {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBarAnalisis
-            canDownload={canDownload}
+            laporan={sesi.laporan}
             onPickPlace={(p) =>
               handlePickPoint({
                 lat: p.lat,
@@ -394,7 +332,6 @@ export default function DashboardPage() {
                 nama: `${p.nama}, ${p.wilayah}`,
               })
             }
-            onDownload={handleDownload}
           />
           <LayerChips
             active={activeLayers}
@@ -432,7 +369,7 @@ export default function DashboardPage() {
 
                 {/* Hasil di atas peta. Bagian bawahnya bergulir bila tidak muat. */}
                 {showResults && !petaPenuh && (
-                  <div className="pointer-events-none absolute inset-x-4 bottom-10 top-4 z-10 flex flex-col gap-3 sm:inset-x-5 sm:top-5 [&>*]:pointer-events-auto">
+                  <div className="@container pointer-events-none absolute inset-x-4 bottom-10 top-4 z-10 flex flex-col gap-3 sm:inset-x-5 sm:top-5 [&>*]:pointer-events-auto">
                     <div className="flex-none">
                       <StatCards sesi={sesi} visible />
                     </div>
@@ -443,7 +380,7 @@ export default function DashboardPage() {
                     >
                       Lihat peta
                     </button>
-                    <div className="grid min-h-0 grid-cols-1 items-start gap-3 overflow-y-auto rounded-[14px] xl:grid-cols-2">
+                    <div className="grid min-h-0 grid-cols-1 items-start gap-3 overflow-y-auto rounded-[14px] @2xl:grid-cols-2">
                       <PanelSkor faktor={sesi.faktor} visible />
                       <div className="grid grid-cols-1 gap-3">
                         <DaftarAlternatif
@@ -476,9 +413,8 @@ export default function DashboardPage() {
               <PanelAgen
                 sesi={sesi}
                 onJalankan={handleJalankan}
+                onPratinjauAsumsi={handlePratinjauAsumsi}
                 onSetujuiAsumsi={handleSetujuiAsumsi}
-                onKirim={handleKirim}
-                onBatalAksi={handleBatalAksi}
                 onCobaLagi={handleCobaLagi}
                 onSubmitBrief={handleSubmitBrief}
                 canSubmitBrief={canSubmitBrief && !mengirimBrief}

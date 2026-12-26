@@ -21,7 +21,7 @@ npm run data
 
 Perintah ini aman diulang. Data mentah disimpan di `etl/mentah/` dan tidak masuk ke Git.
 
-Jalankan aplikasinya di dua terminal, lalu buka <http://localhost:3000>:
+Backend berjalan di Docker, sama seperti versi live, karena pembuat PDF tidak tersedia di Windows. Jalankan aplikasinya di dua terminal, lalu buka <http://localhost:3000>:
 
 ```bash
 npm run backend

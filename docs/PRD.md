@@ -241,8 +241,10 @@ Bobot dasar berikut adalah asumsi awal tim yang akan dikalibrasi lewat uji valid
 Peluang orang di sel _i_ memilih toko _j_:
 
 ```text
-P_ij = (A_j / d_ij^λ) / Σ_k (A_k / d_ik^λ)
+P_ij = (A_j / d_ij^λ) / (Σ_k (A_k / d_ik^λ) + n / 250^λ)
 ```
+
+- **n**: jumlah pesaing tak tercatat, yaitu usaha sejenis yang dianggap selalu ada 250 m dari setiap pembeli walaupun tidak ada di OSM (keputusan 26 Desember 2026). Nilai awalnya 5 untuk coffee shop dan 20 untuk kedai makanan. Keduanya asumsi yang perlu diperiksa lewat survei transaksi harian. Tanpa suku ini, toko di tempat sepi mendapat semua pembeli di sekitarnya, sehingga lokasi berskor rendah justru beromzet lebih tinggi.
 
 - **A**: daya tarik toko. Untuk toko pengguna, nilainya mengikuti **Daya Tarik Bawaan** dari modal, dan bisa diubah pengguna di Persetujuan Asumsi. Untuk kompetitor, nilai bawaannya seragam (bisa disesuaikan bila data rating tersedia).
 - **d**: jarak antarsel. **λ**: sensitivitas jarak.

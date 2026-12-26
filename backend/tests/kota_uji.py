@@ -15,7 +15,7 @@ X, Y = 699_000.0, 9_270_000.0
 
 ISI = f"""
 truncate tm.kelurahan, tm.sel, tm.objek, tm.parameter, tm.lahan_non_usaha,
-  tm.tempat, tm.sesi, tm.kuota
+  tm.tempat, tm.sesi, tm.kuota, tm.saingan_sel, tm.laporan
   restart identity cascade;
 insert into tm.kelurahan (kode, nama, kecamatan, penduduk, geom)
   values ('01', 'Babakan', 'Bogor Tengah', 100, st_multi(st_transform(
@@ -56,6 +56,11 @@ insert into tm.faktor_sel (jenis_usaha, radius_m, faktor, sel_id, nilai_mentah, 
        unnest(array['aktivitas', 'kompetitor', 'penduduk', 'daya_beli', 'akses', 'magnet']) f,
        unnest(array[1, 2]) s;
 update tm.sel set penduduk = 50 where id in (1, 2);
+update tm.sel set populasi_siang = 5000 where id = 2;
+insert into tm.saingan_sel (jenis_usaha, lambda, sel_id, jumlah)
+  select j, l, s, 3e-5 / s
+  from unnest(array['coffee_shop', 'kedai_makanan']) j,
+       unnest(array[1.5, 2.0, 2.5]) l, unnest(array[1, 2, 3]) s;
 insert into tm.tempat (nama, jenis, wilayah, geom)
   select nama, jenis, 'Babakan', st_transform(
     st_setsrid(st_makepoint({X} + dx, {Y} + 50), 32748), 4326)
@@ -65,7 +70,7 @@ insert into tm.tempat (nama, jenis, wilayah, geom)
 
 KOSONGKAN = """
 truncate tm.kelurahan, tm.sel, tm.objek, tm.parameter, tm.lahan_non_usaha,
-  tm.tempat, tm.sesi, tm.kuota
+  tm.tempat, tm.sesi, tm.kuota, tm.saingan_sel, tm.laporan
   restart identity cascade
 """
 

@@ -3,3 +3,5 @@ next-env.d.ts
 .claude/
 .venv/
 .vercel/
+# Templat Jinja, bukan HTML murni
+backend/app/laporan/templat/

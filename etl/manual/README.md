@@ -11,3 +11,5 @@ Berkas CSV di folder ini boleh disunting tim. Jalankan `npm run data` setelah me
 | `parameter.json`         | Bobot dasar, bentuk Faktor Kompetitor, radius, dan ambang Status Lahan           | PRD bagian 9 dan Tech Spec bagian 6                                                                                                                                                           |
 
 Data OSM: © OpenStreetMap contributors, lisensi ODbL.
+
+Belanja makanan dan minuman jadi di `parameter.json` berasal dari [BPS, pengeluaran per kapita seminggu menurut kabupaten/kota](https://www.bps.go.id/indicator/5/2123/1/rata-rata-pengeluaran-perkapita-seminggu-menurut-kelompok-makanan-minuman-jadi-per-kabupaten-kota.html): Rp93.298 per minggu di Kota Bogor tahun 2025, dikali 30/7.

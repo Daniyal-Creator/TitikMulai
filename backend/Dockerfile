@@ -3,7 +3,7 @@ FROM python:3.13-slim
 # Pango dan font dibutuhkan WeasyPrint untuk membuat PDF.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
-    libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core \
+    libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-inter fonts-dejavu-core \
   && rm -rf /var/lib/apt/lists/*
 
 COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /bin/uv
