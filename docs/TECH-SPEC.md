@@ -328,18 +328,15 @@ from skor;
 ### 6.3 Faktor Kompetitor
 
 ```python
-def f_kompetitor(kepadatan, p, p0, P1=60, P2=80):
-    """p: persentil kepadatan. p0: persentil terkecil di antara sel berkompetitor."""
-    if kepadatan == 0:
-        return 40.0
-    if p < P1:
-        return 40 + 60 * (p - p0) / (P1 - p0)
-    if p <= P2:
-        return 100.0
-    return 100 - 80 * (p - P2) / (100 - P2)
+def nilai_kompetitor(kepadatan, p1=60, p2=80, kosong=40, jenuh=20):
+    nilai = np.full(len(kepadatan), kosong)
+    ada = kepadatan > 0
+    p = persentil(kepadatan[ada])   # hanya di antara sel yang punya kompetitor
+    nilai[ada] = np.interp(p, [0, p1, p2, 100], [kosong, 100, 100, jenuh])
+    return nilai
 ```
 
-Kalau `p0 ≥ P1`, bagian naik tidak pernah terpakai dan fungsi langsung bernilai 100. Ini bisa terjadi di Kota Bogor, lihat [bagian 18](#18-catatan-implementasi-dan-hal-terbuka).
+Sel tanpa kompetitor sengaja tidak ikut dalam persentil. Alasan dan angkanya ada di [bagian 18](#18-catatan-implementasi-dan-hal-terbuka).
 
 ### 6.4 Validasi bobot dari agen
 
@@ -813,12 +810,12 @@ Kontrak API dan bentuk JSON di bagian 8–10 disepakati lebih dulu. Dengan begit
 
 Spec ini mengikuti rumus PRD v1.2. Perhitungan awal dengan data OSM 23 Desember menunjukkan dua hal yang perlu diperiksa ulang setelah ETL selesai. Batas kota masih diperkirakan dari sebaran objek, jadi angkanya berupa rentang.
 
-| Temuan                                                                                        | Akibat                                                                                       | Cara menangani di kode                                                                                          |
-| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| 47–66% sel tidak punya coffee shop dalam 500 m, dan 76–89% coffee shop berada di atas P2 = 80 | Faktor Kompetitor bisa memberi kawasan kafe nilai lebih rendah (20) daripada sel kosong (40) | P1, P2, nilai sel kosong (40), dan nilai jenuh (20) disimpan di `tm.parameter`. Tinjau saat kalibrasi 2 Januari |
-| Kepadatan coffee shop saja sudah menghasilkan AUC 0,92–0,95 terhadap sel tanpa coffee shop    | AUC skor penuh tidak bisa dibaca sebagai bukti untuk Faktor lain                             | Laporkan juga AUC tanpa Faktor Kompetitor                                                                       |
-| Data uji 30% dari 30 toko hanya 9 toko                                                        | AUC perlu sekitar 0,71 agar batas bawah selang kepercayaan > 0,5                             | Kumpulkan sampel lebih dari 30 kalau waktu memungkinkan                                                         |
-| Skor dua Jenis Usaha memakai bobot berbeda                                                    | Selisih kecil di Peta Blok kurang bermakna                                                   | Aturan "setara" < 5 poin, dan kartu Blok juga menampilkan Peringkat Kota                                        |
+| Temuan                                                                                        | Akibat                                                                                       | Cara menangani di kode                                                                                                                                                                                         |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 47–66% sel tidak punya coffee shop dalam 500 m, dan 76–89% coffee shop berada di atas P2 = 80 | Faktor Kompetitor bisa memberi kawasan kafe nilai lebih rendah (20) daripada sel kosong (40) | Sudah ditangani 26 Desember: persentil hanya dihitung antar-sel yang berkompetitor. P1, P2, nilai sel kosong (40), dan nilai jenuh (20) disimpan di `tm.parameter` dan tetap ditinjau saat kalibrasi 2 Januari |
+| Kepadatan coffee shop saja sudah menghasilkan AUC 0,92–0,95 terhadap sel tanpa coffee shop    | AUC skor penuh tidak bisa dibaca sebagai bukti untuk Faktor lain                             | Laporkan juga AUC tanpa Faktor Kompetitor                                                                                                                                                                      |
+| Data uji 30% dari 30 toko hanya 9 toko                                                        | AUC perlu sekitar 0,71 agar batas bawah selang kepercayaan > 0,5                             | Kumpulkan sampel lebih dari 30 kalau waktu memungkinkan                                                                                                                                                        |
+| Skor dua Jenis Usaha memakai bobot berbeda                                                    | Selisih kecil di Peta Blok kurang bermakna                                                   | Aturan "setara" < 5 poin, dan kartu Blok juga menampilkan Peringkat Kota                                                                                                                                       |
 
 ### Nilai yang masih harus diputuskan
 

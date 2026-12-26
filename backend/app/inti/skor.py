@@ -20,16 +20,15 @@ def persentil(nilai: Angka) -> Angka:
 def nilai_kompetitor(
     kepadatan: Angka, p1: float = 60, p2: float = 80, kosong: float = 40, jenuh: float = 20
 ) -> Angka:
-    """Bentuk lonceng: naik dari `kosong` ke 100 di p1, datar sampai p2, lalu turun ke `jenuh`."""
-    p = persentil(kepadatan)
+    """Bentuk lonceng: naik dari `kosong` ke 100 di p1, datar sampai p2, lalu turun ke `jenuh`.
+
+    Persentil dihitung hanya di antara Blok yang punya kompetitor. Bila Blok kosong ikut
+    dihitung, sebagian besar Blok yang berkompetitor langsung dianggap jenuh.
+    """
+    nilai = np.full(len(kepadatan), kosong, dtype=np.float64)
     ada = kepadatan > 0
-    if not ada.any():
-        return np.full(len(kepadatan), kosong, dtype=np.float64)
-    # Persentil terkecil di antara Blok yang punya kompetitor menjadi awal bagian naik.
-    p0 = p[ada].min()
-    naik = kosong + (100 - kosong) * (p - p0) / (p1 - p0) if p0 < p1 else np.full(len(p), 100.0)
-    turun = 100 - (100 - jenuh) * (p - p2) / (100 - p2)
-    return np.where(~ada, kosong, np.where(p < p1, naik, np.where(p <= p2, 100.0, turun)))
+    nilai[ada] = np.interp(persentil(kepadatan[ada]), [0, p1, p2, 100], [kosong, 100, 100, jenuh])
+    return nilai
 
 
 def skor_total(nilai: Mapping[str, Angka], bobot: Mapping[str, float]) -> Angka:

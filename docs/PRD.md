@@ -221,12 +221,14 @@ Persetujuan Rencana terjadi sebelum _tool_ analisis pertama dipanggil.
 
 Perubahan dari v1.1 (R3): stasiun hanya di Akses. Mal hanya di Magnet. Kafe premium hanya di Kompetitor. Populasi Siang kini menjadi ukuran Pusat aktivitas, bukan Faktor tersendiri, sehingga kampus, sekolah, dan kantor tidak dihitung dua kali. Pasar dipindah ke Magnet. Penduduk tetap (Dukcapil) dan Populasi Siang tetap berbeda sumbernya. Sedikit tumpang tindih mahasiswa kos tetap mungkin dan dicatat sebagai keterbatasan.
 
-**Bentuk Faktor Kompetitor (R2).** Kepadatan = jumlah kompetitor sejenis dalam radius 500 m, dibobot jarak. Persentil kepadatan _p_ diubah menjadi skor Faktor _f(p)_:
+**Bentuk Faktor Kompetitor (R2).** Kepadatan = jumlah kompetitor sejenis dalam radius 500 m, dibobot jarak. Persentil kepadatan _p_ dihitung hanya di antara sel yang punya kompetitor, lalu diubah menjadi skor Faktor _f(p)_:
 
 - sel tanpa kompetitor: 40 (tidak ada bukti permintaan, tetapi tidak dihukum berat)
-- naik linear sampai 100 di _p_ = P1 (kluster yang menandakan pasar sudah terbukti)
+- naik linear dari 40 sampai 100 di _p_ = P1 (kluster yang menandakan pasar sudah terbukti)
 - datar 100 sampai _p_ = P2
 - turun linear ke 20 di _p_ = 100 (jenuh)
+
+Sel tanpa kompetitor tidak ikut dalam persentil ini (keputusan 26 Desember 2026). Di Kota Bogor sekitar 60% sel tidak punya coffee shop dalam 500 m. Bila sel itu ikut dihitung, hampir semua sel yang punya coffee shop langsung dianggap jenuh.
 
 Nilai awal P1 = 60 dan P2 = 80 adalah hipotesis. Keduanya dikalibrasi lewat uji validasi (bagian 9.3), dan hipotesis pembanding "makin padat makin buruk" diuji di data yang sama. Efek persaingan pada omzet ditangani terpisah oleh model Huff (bagian 9.2). Faktor ini hanya menangkap kluster dan kejenuhan di tingkat skor.
 

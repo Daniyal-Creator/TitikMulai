@@ -8,7 +8,7 @@
 
 **PR:** 1
 
-**Status:** menunggu keputusan rumus Faktor Kompetitor
+**Status:** selesai
 
 ## Syarat selesai
 
@@ -18,6 +18,8 @@
 - [x] Perilaku Faktor Kompetitor di kawasan kafe padat diperiksa dan dilaporkan sebelum ticket ditutup.
 
 ## Temuan: Faktor Kompetitor
+
+Keputusan 26 Desember 2026: memakai persentil yang hanya dihitung antar-Blok yang berkompetitor.
 
 Dengan rumus PRD, 60% Blok tidak punya coffee shop dalam 500 m. Persentil terkecil Blok yang berkompetitor menjadi 60, sama dengan P1, sehingga bagian "naik" tidak pernah terpakai.
 

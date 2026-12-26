@@ -11,11 +11,9 @@ def test_persentil_adalah_porsi_blok_lain_yang_lebih_kecil() -> None:
 
 
 def test_kompetitor_naik_datar_lalu_turun() -> None:
-    # Hanya satu Blok kosong, jadi persentil terkecil yang berkompetitor adalah 1.
-    nilai = nilai_kompetitor(np.arange(101.0))
-    assert nilai[0] == 40
-    assert nilai[1] == pytest.approx(40)
-    assert np.all(np.diff(nilai[1:61]) > 0)
+    nilai = nilai_kompetitor(np.arange(1.0, 102.0))
+    assert nilai[0] == pytest.approx(40)
+    assert np.all(np.diff(nilai[:61]) > 0)
     assert nilai[60:81] == pytest.approx(100)
     assert np.all(np.diff(nilai[80:]) < 0)
     assert nilai[100] == pytest.approx(20)
@@ -25,11 +23,13 @@ def test_kompetitor_kosong_di_seluruh_kota() -> None:
     assert nilai_kompetitor(np.zeros(5)).tolist() == [40] * 5
 
 
-def test_kompetitor_tidak_gagal_saat_sebagian_besar_blok_kosong() -> None:
-    nilai = nilai_kompetitor(np.array([0.0] * 90 + list(range(1, 11))))
-    assert np.isfinite(nilai).all()
-    assert nilai.min() >= 20
-    assert nilai.max() <= 100
+def test_banyaknya_blok_kosong_tidak_mengubah_nilai_blok_lain() -> None:
+    ramai = np.arange(1.0, 12.0)
+    nilai = nilai_kompetitor(np.concatenate([np.zeros(500), ramai]))
+    assert nilai[:500].tolist() == [40] * 500
+    assert nilai[500:] == pytest.approx(nilai_kompetitor(ramai))
+    # Kluster sedang harus lebih baik daripada tempat tanpa kompetitor.
+    assert nilai[506] == pytest.approx(100)
 
 
 def test_skor_total_mengikuti_bobot() -> None:
