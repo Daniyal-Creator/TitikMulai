@@ -2,14 +2,19 @@
   "name": "titikmulai",
   "version": "0.0.0",
   "private": true,
-  "description": "Pemeriksaan dokumen dan konfigurasi repo TitikMulai",
+  "description": "Pemeriksaan dan perintah pengembangan repo TitikMulai",
   "engines": {
     "node": "24.x"
   },
   "scripts": {
     "lint": "markdownlint-cli2",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db": "docker compose up -d --wait db",
+    "data": "npm run db && uv run --project backend python -m etl",
+    "cek:frontend": "cd frontend && npm run lint && npm run build",
+    "cek:backend": "cd backend && uv run ruff check . ../etl && uv run ruff format --check . ../etl && uv run mypy app ../etl && uv run pytest",
+    "cek:data": "cd backend && uv run pytest -m data"
   },
   "devDependencies": {
     "markdownlint-cli2": "0.25.0",

@@ -7,7 +7,7 @@ TitikMulai membantu calon pemilik usaha F&B kecil di Kota Bogor menilai dan memi
 ### Pengguna dan usaha
 
 **Calon Pemilik Usaha**:
-Pelanggan utama, yaitu perorangan yang akan membuka usaha F&B mikro atau kecil di Kota Bogor dengan modal sekitar Rp50 juta sampai Rp300 juta.
+Pelanggan utama, yaitu perorangan atau kelompok yang akan membuka usaha F&B mikro atau kecil di Kota Bogor, berapa pun modalnya.
 _Avoid_: user, UMKM (terlalu luas), investor
 
 **Jenis Usaha**:
@@ -28,6 +28,18 @@ _Avoid_: lokasi (terlalu umum), spot, pin
 Batas administratif Kota Bogor (6 kecamatan, 68 kelurahan). Titik di luar batas ini tidak dinilai.
 _Avoid_: Bogor (ambigu dengan Kabupaten Bogor)
 
+**Blok**:
+Satu kotak 250 m × 250 m di Wilayah Layanan dengan kode seperti "C14". Skor sebuah Titik adalah skor Blok tempat Titik itu berada.
+_Avoid_: sel, grid (di UI), zona, area
+
+**Status Lahan**:
+Penilaian apakah sebuah Blok bisa dipakai untuk usaha menurut data peta: **Layak**, **Layak bersyarat**, atau **Tidak layak**. Ini estimasi, bukan zonasi atau izin resmi.
+_Avoid_: zonasi, izin lokasi
+
+**Peta Blok**:
+Peta seluruh Blok di Wilayah Layanan yang menampilkan Status Lahan dan Jenis Usaha terbaik, dihitung dengan bobot standar, bukan bobot Rencana Agen.
+_Avoid_: heatmap, monitor area, peta keramaian
+
 **Skor Kecocokan Lokasi**:
 Angka 0–100 yang menunjukkan seberapa cocok satu Jenis Usaha dengan lingkungan sebuah Titik, dibanding titik lain di Wilayah Layanan. Skor ini relatif, **bukan** peluang usaha berhasil, dan ditulis "78/100", bukan "78%".
 _Avoid_: persentase keberhasilan, persentase kecocokan, prediksi keberhasilan, peluang sukses, skor kelayakan
@@ -41,7 +53,7 @@ Satu aspek penilaian Titik (misalnya pusat aktivitas atau kepadatan kompetitor) 
 _Avoid_: variabel, fitur, parameter
 
 **Penduduk**:
-Orang yang tinggal di sekitar Titik, menurut data BPS per kelurahan.
+Orang yang tinggal di sekitar Titik, menurut data kependudukan per kelurahan.
 _Avoid_: populasi (ambigu)
 
 **Populasi Siang**:
@@ -55,6 +67,10 @@ _Avoid_: rekomendasi lokasi, saran titik
 **Estimasi Omzet**:
 Rentang perkiraan omzet bulanan (pesimis, moderat, optimis) untuk satu Jenis Usaha di sebuah Titik, berdasarkan asumsi yang disetujui pengguna. Tidak mencakup laba, biaya sewa, atau balik modal.
 _Avoid_: proyeksi keuangan, prediksi omzet, ramalan, keuntungan
+
+**Daya Tarik Bawaan**:
+Skala toko (kecil, sedang, besar) yang ditentukan aturan tetap dari modal di Brief Usaha dan dipakai dalam Estimasi Omzet. Tidak memengaruhi Skor Kecocokan Lokasi.
+_Avoid_: kelas modal, rating toko
 
 ### Kolaborasi agen dan pengguna
 
@@ -74,7 +90,7 @@ Gerbang Persetujuan kedua: pengguna memvalidasi asumsi (misalnya harga jual dan 
 _Avoid_: Gate 1
 
 **Persetujuan Aksi**:
-Gerbang Persetujuan ketiga: pengguna mengizinkan aksi yang keluar dari sistem, yaitu mengirim Laporan Lokasi lewat WhatsApp ke Penerima Laporan.
+Gerbang Persetujuan ketiga: pengguna mengizinkan aksi yang keluar dari sistem, yaitu mengirim Laporan Lokasi lewat WhatsApp ke Penerima Laporan. Pilihan **Batal** bersifat final: tidak ada pesan yang terkirim, dan Laporan Lokasi tetap bisa diunduh.
 _Avoid_: Gate 2
 
 **Laporan Lokasi**:

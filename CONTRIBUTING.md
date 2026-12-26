@@ -4,13 +4,22 @@ Panduan ini berlaku untuk semua orang yang mengubah repo TitikMulai, termasuk pe
 
 ## Persiapan
 
-Pasang Node.js 24, Git, dan [GitHub CLI](https://cli.github.com/), lalu:
+Pasang Node.js 24, Git, dan [GitHub CLI](https://cli.github.com/). Untuk backend dan data, pasang juga [uv](https://docs.astral.sh/uv/) dan Docker. Lalu:
 
 ```bash
 git clone https://github.com/Daniyal-Creator/TitikMulai.git
 cd TitikMulai
 npm ci
+npm ci --prefix frontend
 ```
+
+Siapkan database lokal beserta data Kota Bogor:
+
+```bash
+npm run data
+```
+
+Perintah ini aman diulang. Data mentah disimpan di `etl/mentah/` dan tidak masuk ke Git.
 
 ## 1. `main` selalu siap rilis
 
@@ -44,11 +53,16 @@ Jalankan pemeriksaan yang sama dengan CI:
 ```bash
 npm run lint
 npm run format:check
+npm run cek:frontend
+npm run db
+npm run cek:backend
 ```
 
 Bila `format:check` gagal, jalankan `npm run format`, lalu periksa perubahannya sebelum commit.
 
-Repo belum berisi kode aplikasi, jadi typecheck, tes, dan build belum tersedia. PR pertama yang membuat `frontend/` atau `backend/` wajib menambahkan pemeriksaan tersebut ke [ci.yml](.github/workflows/ci.yml), bagian ini, dan [template PR](.github/pull_request_template.md). Nama job CI tidak boleh diubah karena dipakai oleh branch protection. Build di CI memakai nilai environment variable palsu, dan tes yang butuh layanan asli tidak dijalankan di CI.
+Bila PR mengubah ETL atau data, jalankan juga `npm run data` lalu `npm run cek:data`. Keduanya memakai data asli, jadi tidak berjalan di CI.
+
+Pemeriksaan baru ditambahkan ke [ci.yml](.github/workflows/ci.yml), bagian ini, dan [template PR](.github/pull_request_template.md). Nama job CI tidak boleh diubah karena dipakai oleh branch protection. Build di CI memakai nilai environment variable palsu, dan tes yang butuh layanan asli tidak dijalankan di CI.
 
 ## 4. Tulis pesan commit dan judul PR
 

@@ -184,7 +184,7 @@ Prinsip pembagian peran:
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | `geocode_titik`         | Ubah alamat atau klik peta menjadi koordinat                                                                                                                                    | —                                  |
 | `cek_wilayah_layanan`   | Pastikan Titik berada di dalam Kota Bogor dan bukan Blok "Tidak layak", atau cari titik layak terdekat di dalamnya (R5)                                                         | —                                  |
-| `query_penduduk`        | Hitung Penduduk dalam radius dari data BPS per kelurahan yang dibagi ke grid                                                                                                    | —                                  |
+| `query_penduduk`        | Hitung Penduduk dalam radius dari data Dukcapil per kelurahan yang dibagi ke grid                                                                                               | —                                  |
 | `cari_pusat_aktivitas`  | Ambil kampus, sekolah, dan kantor di sekitar Titik (OSM) beserta Populasi Siang-nya (mahasiswa, siswa, pekerja). Menggantikan `query_populasi_siang` yang digabung ke sini (R3) | —                                  |
 | `cari_kompetitor`       | Ambil usaha sejenis dari database OSM milik sendiri. Tidak ada panggilan ke sumber lain (R1)                                                                                    | —                                  |
 | `hitung_akses`          | Jarak ke jalan utama dan halte/stasiun                                                                                                                                          | —                                  |
@@ -214,19 +214,21 @@ Persetujuan Rencana terjadi sebelum _tool_ analisis pertama dipanggil.
 | ---------------------------------------------- | ----------- | ------------- | ------------------------------- | ----------------------------------------------------------------------------- |
 | Pusat aktivitas, diukur sebagai Populasi Siang | 30%         | 20%           | makin banyak makin baik         | kampus (jumlah mahasiswa), sekolah (jumlah siswa), kantor (perkiraan pekerja) |
 | Kompetitor sejenis                             | 20%         | 20%           | bentuk lonceng (lihat di bawah) | usaha sejenis dari OSM, termasuk kafe premium                                 |
-| Penduduk dalam radius 1 km                     | 15%         | 25%           | makin banyak makin baik         | penduduk tetap (BPS)                                                          |
+| Penduduk dalam radius 1 km                     | 15%         | 25%           | makin banyak makin baik         | penduduk tetap (Dukcapil)                                                     |
 | Indikator daya beli                            | 15%         | 10%           | makin tinggi makin baik         | bank, ATM, dan minimarket modern                                              |
 | Akses jalan utama dan transportasi umum        | 12%         | 15%           | makin dekat makin baik          | jalan utama, halte, stasiun                                                   |
 | Magnet pengunjung luar kota                    | 8%          | 10%           | makin dekat makin baik          | wisata, hotel, mal, pasar                                                     |
 
-Perubahan dari v1.1 (R3): stasiun hanya di Akses. Mal hanya di Magnet. Kafe premium hanya di Kompetitor. Populasi Siang kini menjadi ukuran Pusat aktivitas, bukan Faktor tersendiri, sehingga kampus, sekolah, dan kantor tidak dihitung dua kali. Pasar dipindah ke Magnet. Penduduk tetap (BPS) dan Populasi Siang tetap berbeda sumbernya. Sedikit tumpang tindih mahasiswa kos tetap mungkin dan dicatat sebagai keterbatasan.
+Perubahan dari v1.1 (R3): stasiun hanya di Akses. Mal hanya di Magnet. Kafe premium hanya di Kompetitor. Populasi Siang kini menjadi ukuran Pusat aktivitas, bukan Faktor tersendiri, sehingga kampus, sekolah, dan kantor tidak dihitung dua kali. Pasar dipindah ke Magnet. Penduduk tetap (Dukcapil) dan Populasi Siang tetap berbeda sumbernya. Sedikit tumpang tindih mahasiswa kos tetap mungkin dan dicatat sebagai keterbatasan.
 
-**Bentuk Faktor Kompetitor (R2).** Kepadatan = jumlah kompetitor sejenis dalam radius 500 m, dibobot jarak. Persentil kepadatan _p_ diubah menjadi skor Faktor _f(p)_:
+**Bentuk Faktor Kompetitor (R2).** Kepadatan = jumlah kompetitor sejenis dalam radius 500 m, dibobot jarak. Persentil kepadatan _p_ dihitung hanya di antara sel yang punya kompetitor, lalu diubah menjadi skor Faktor _f(p)_:
 
 - sel tanpa kompetitor: 40 (tidak ada bukti permintaan, tetapi tidak dihukum berat)
-- naik linear sampai 100 di _p_ = P1 (kluster yang menandakan pasar sudah terbukti)
+- naik linear dari 40 sampai 100 di _p_ = P1 (kluster yang menandakan pasar sudah terbukti)
 - datar 100 sampai _p_ = P2
 - turun linear ke 20 di _p_ = 100 (jenuh)
+
+Sel tanpa kompetitor tidak ikut dalam persentil ini (keputusan 26 Desember 2026). Di Kota Bogor sekitar 60% sel tidak punya coffee shop dalam 500 m. Bila sel itu ikut dihitung, hampir semua sel yang punya coffee shop langsung dianggap jenuh.
 
 Nilai awal P1 = 60 dan P2 = 80 adalah hipotesis. Keduanya dikalibrasi lewat uji validasi (bagian 9.3), dan hipotesis pembanding "makin padat makin buruk" diuji di data yang sama. Efek persaingan pada omzet ditangani terpisah oleh model Huff (bagian 9.2). Faktor ini hanya menangkap kluster dan kejenuhan di tingkat skor.
 
@@ -294,7 +296,7 @@ Semua data diambil sekali, dibersihkan, lalu disimpan di database sendiri, supay
 
 | Faktor / kebutuhan               | Sumber                                                                                                                                                                  | Sifat                        |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| Penduduk                         | BPS: Kota Bogor Dalam Angka dan Kecamatan Dalam Angka (per kelurahan), dibagi rata ke grid                                                                              | Data resmi, dibagi ke grid   |
+| Penduduk                         | Dukcapil Kota Bogor, Data Agregat Penduduk Semester I 2025 (per kelurahan), dibagi rata ke grid                                                                         | Data resmi, dibagi ke grid   |
 | Pusat aktivitas (Populasi Siang) | Jumlah mahasiswa per kampus (PDDikti), siswa per sekolah (Dapodik), perkiraan pekerja per kantor (OSM, diisi tim)                                                       | Estimasi                     |
 | Kompetitor                       | OpenStreetMap via Overpass API, disimpan. Kekurangan data ditambal lewat pendataan lapangan tim yang dimasukkan ke OSM, bukan dari sumber lain (R1)                     | Data terbuka (ODbL)          |
 | Daya beli                        | Kepadatan bank, ATM, dan minimarket modern dari OSM                                                                                                                     | Estimasi                     |
@@ -302,7 +304,7 @@ Semua data diambil sekali, dibersihkan, lalu disimpan di database sendiri, supay
 | Magnet luar kota                 | Tempat wisata, hotel, mal, dan pasar dari OSM, ditambah data kunjungan wisata BPS                                                                                       | Estimasi                     |
 | Status Lahan                     | Tutupan lahan OSM (`waterway`, `natural=water`, `landuse`, `railway`, `leisure`, `historic`, `amenity=grave_yard`, tag bangunan) dilengkapi pendataan lapangan tim (R5) | Data terbuka + pendataan tim |
 | Belanja per orang                | BPS pengeluaran per kapita untuk makanan dan minuman jadi                                                                                                               | Data resmi + asumsi porsi    |
-| Batas Wilayah Layanan            | Batas administrasi Kota Bogor (BPS/Badan Informasi Geospasial)                                                                                                          | Data resmi                   |
+| Batas Wilayah Layanan            | Batas administrasi kelurahan dari OSM, berkode Kemendagri                                                                                                               | Data resmi                   |
 
 Kepatuhan:
 
@@ -326,14 +328,14 @@ Kepatuhan:
 
 ## 12. Arsitektur dan _tech stack_
 
-| Lapisan  | Pilihan                                                                                   |
-| -------- | ----------------------------------------------------------------------------------------- |
-| Frontend | Next.js (TypeScript), Tailwind CSS, MapLibre GL atau Leaflet, _deploy_ di Vercel          |
-| Backend  | Python FastAPI (GeoPandas, Shapely), _deploy_ di Cloud Run, Railway, atau Render          |
-| Agen     | Gemini API dengan _function calling_ (Google ADK atau LangGraph), ditambah model cadangan |
-| Database | Supabase PostgreSQL + PostGIS                                                             |
-| Laporan  | WeasyPrint atau ReportLab                                                                 |
-| WhatsApp | Fonnte atau WhatsApp Cloud API                                                            |
+| Lapisan  | Pilihan                                                                                       |
+| -------- | --------------------------------------------------------------------------------------------- |
+| Frontend | Next.js (TypeScript), Tailwind CSS, MapLibre GL atau Leaflet, _deploy_ di Vercel              |
+| Backend  | Python FastAPI (GeoPandas, Shapely), _deploy_ di Vercel (Container Runtime), cadangan Railway |
+| Agen     | Gemini API dengan _function calling_ (Google ADK atau LangGraph), ditambah model cadangan     |
+| Database | Supabase PostgreSQL + PostGIS                                                                 |
+| Laporan  | WeasyPrint atau ReportLab                                                                     |
+| WhatsApp | Fonnte atau WhatsApp Cloud API                                                                |
 
 Versi setiap pustaka dicatat saat proyek dibuat, karena wajib dicantumkan di proposal dan pitch deck beserta lisensinya.
 
@@ -371,12 +373,12 @@ Versi setiap pustaka dicatat saat proyek dibuat, karena wajib dicantumkan di pro
 
 ## 15. Jadwal dan peran (4 anggota)
 
-| Peran            | Tanggung jawab                                                                                                                   |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Backend & data   | ETL BPS dan OSM, pusat aktivitas dan Populasi Siang, Status Lahan, PostGIS, grid, mesin skor, model Huff, uji validasi           |
-| Agen AI          | Orkestrator Gemini, definisi _tool_, Rencana Agen dan validasi bobot, tiga gerbang, rencana bawaan, log _tool call_, WhatsApp    |
-| Frontend & UI/UX | Peta, Peta Blok, kartu rencana, panel skor, layar persetujuan, laporan PDF, poster                                               |
-| Dokumen & QA     | Proposal, README, video demo, uji alur dari awal sampai akhir, pitch deck, pendataan lapangan dan verifikasi sampel uji validasi |
+| Peran            | Tanggung jawab                                                                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Backend & data   | ETL Dukcapil, BPS, dan OSM, pusat aktivitas dan Populasi Siang, Status Lahan, PostGIS, grid, mesin skor, model Huff, uji validasi |
+| Agen AI          | Orkestrator Gemini, definisi _tool_, Rencana Agen dan validasi bobot, tiga gerbang, rencana bawaan, log _tool call_, WhatsApp     |
+| Frontend & UI/UX | Peta, Peta Blok, kartu rencana, panel skor, layar persetujuan, laporan PDF, poster                                                |
+| Dokumen & QA     | Proposal, README, video demo, uji alur dari awal sampai akhir, pitch deck, pendataan lapangan dan verifikasi sampel uji validasi  |
 
 | Periode       | Target                                                                                                                                                                                                                    |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,0 +1,37 @@
+{
+  "bobot": {
+    "coffee_shop": {
+      "aktivitas": 30,
+      "kompetitor": 20,
+      "penduduk": 15,
+      "daya_beli": 15,
+      "akses": 12,
+      "magnet": 8
+    },
+    "kedai_makanan": {
+      "aktivitas": 20,
+      "kompetitor": 20,
+      "penduduk": 25,
+      "daya_beli": 10,
+      "akses": 15,
+      "magnet": 10
+    }
+  },
+  "kompetitor": {
+    "p1": 60,
+    "p2": 80,
+    "kosong": 40,
+    "jenuh": 20,
+    "radius_m": 500
+  },
+  "radius_m": [500, 1000, 1500, 2000],
+  "radius_bawaan_m": 1000,
+  "selisih_setara": 5,
+  "lahan": {
+    "tidak_layak": 0.5,
+    "bersyarat": 0.1,
+    "buffer_m": { "sungai": 10, "kali": 3, "rel": 6 },
+    "padat_per_ha": 125,
+    "tanpa_akses_m": 500
+  }
+}

@@ -1,0 +1,4 @@
+# Dibuat otomatis atau milik alat lokal
+next-env.d.ts
+.claude/
+.venv/
