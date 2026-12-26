@@ -16,3 +16,4 @@
 - [ ] Bobot bergeser paling banyak 10 poin, dan pemangkasannya terlihat.
 - [ ] Bila AI gagal, model cadangan lalu rencana standar dipakai tanpa memutus alur.
 - [ ] Nomor dan nama penerima tidak pernah dikirim ke Gemini.
+- [ ] Setelah 300 analisis dalam sehari, rencana standar dipakai tanpa memanggil Gemini.

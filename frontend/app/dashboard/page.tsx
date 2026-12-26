@@ -2,8 +2,8 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { FileText, Home, LogOut, PlusCircle, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FileText, Home, LogIn, LogOut, PlusCircle, X } from "lucide-react";
 import { DaftarAlternatif } from "@/components/dashboard/DaftarAlternatif";
 import { DialogTitikDitolak } from "@/components/dashboard/DialogTitikDitolak";
 import { LayerChips } from "@/components/dashboard/LayerChips";
@@ -13,29 +13,33 @@ import { PanelSkor } from "@/components/dashboard/PanelSkor";
 import { SidebarAnalisis } from "@/components/dashboard/SidebarAnalisis";
 import { StatCards } from "@/components/dashboard/StatCards";
 import { TopBarAnalisis } from "@/components/dashboard/TopBarAnalisis";
+import { createInitialSesi } from "@/lib/analisis-mock";
+import { tambahPesan } from "@/lib/analisis-machine";
 import {
-  CONTOH_RIWAYAT_SESI,
-  CONTOH_TITIK,
-  alternatifMock,
-  asumsiMock,
-  contohTitikTidakLayak,
-  createInitialSesi,
-  faktorMock,
-  logToolMock,
-  omzetMock,
-  rencanaMock,
-} from "@/lib/analisis-mock";
+  GalatApi,
+  buatSesi,
+  cekTitik,
+  lanjutkanSesi,
+  setujuiRencana,
+  type SesiBaru,
+  type TitikPengganti,
+} from "@/lib/api";
 import {
-  applyBrief,
-  isTitikTidakLayak,
-  withHasilPesan,
-} from "@/lib/analisis-machine";
+  bacaRiwayat,
+  keluarAkun,
+  useAkun,
+  useRiwayat,
+  waktuRelatif,
+  type ItemRiwayat,
+} from "@/lib/penyimpanan";
+import { useSesiServer } from "@/lib/use-sesi-server";
 import type {
   AsumsiOmzet,
   HasilOmzet,
   LayerPeta,
   RencanaAgen,
   SesiAnalisis,
+  TitikAlternatif,
   TitikKoordinat,
 } from "@/lib/analisis-types";
 
@@ -50,6 +54,15 @@ const PetaUtama = dynamic(
     ),
   },
 );
+
+type TitikDitolak = {
+  nama: string;
+  alasan: string;
+  pengganti: TitikPengganti | null;
+};
+
+// Penolakan yang bisa diselesaikan dengan memperbaiki brief.
+const KODE_BRIEF = new Set(["BRIEF_KURANG", "JENIS_TIDAK_DIDUKUNG"]);
 
 const DEFAULT_LAYERS = new Set<LayerPeta>(["titik_alternatif"]);
 
@@ -71,8 +84,71 @@ export default function DashboardPage() {
   }, []);
   const [panelWide, setPanelWide] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [dialogTolak, setDialogTolak] = useState(false);
-  const [pendingTitik, setPendingTitik] = useState<TitikKoordinat | null>(null);
+  const [titikDitolak, setTitikDitolak] = useState<TitikDitolak | null>(null);
+  const [mengirimBrief, setMengirimBrief] = useState(false);
+  // Titik yang baru dipilih. Hasil lama tetap tampil sampai brief baru dikirim.
+  const [titikBaru, setTitikBaru] = useState<TitikKoordinat | null>(null);
+  const [fokus, setFokus] = useState<TitikAlternatif | null>(null);
+  const [petaPenuh, setPetaPenuh] = useState(false);
+  const aksesRef = useRef<SesiBaru | null>(null);
+  const permintaanTitikRef = useRef(0);
+
+  const beriTahu = useCallback(
+    (judul: string, isi: string) =>
+      setSesi((prev) => tambahPesan(prev, { peran: "sistem", judul, isi })),
+    [],
+  );
+  const { ikuti: ikutiSesi, berhenti } = useSesiServer(
+    setSesi,
+    useCallback(
+      (hilang: boolean) =>
+        hilang
+          ? beriTahu(
+              "Analisis tidak ditemukan",
+              "Analisis ini sudah tidak tersimpan di server. Kirim brief baru untuk memulai lagi.",
+            )
+          : beriTahu(
+              "Sambungan terputus",
+              "Server tidak bisa dihubungi. Analisismu tersimpan, coba lagi beberapa saat lagi.",
+            ),
+      [beriTahu],
+    ),
+  );
+
+  const riwayat = useRiwayat();
+  const akun = useAkun();
+
+  const bersihkan = useCallback(() => {
+    setTitikBaru(null);
+    setFokus(null);
+    setPetaPenuh(false);
+  }, []);
+
+  const bukaSesi = useCallback(
+    (item: ItemRiwayat) => {
+      bersihkan();
+      aksesRef.current = item;
+      setSesi({ ...createInitialSesi(), id: item.id, nama: item.nama });
+      void ikutiSesi(item);
+    },
+    [bersihkan, ikutiSesi],
+  );
+
+  const mulaiBaru = useCallback(() => {
+    berhenti();
+    bersihkan();
+    aksesRef.current = null;
+    setSesi(createInitialSesi());
+  }, [berhenti, bersihkan]);
+
+  // Alamat halaman memuat id sesi, jadi memuat ulang membuka sesi yang sama. Efek ini juga
+  // berjalan saat pengguna kembali dari halaman lain.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("sesi");
+    const item = bacaRiwayat().find((r) => r.id === id);
+    if (item) bukaSesi(item);
+    else mulaiBaru();
+  }, [bukaSesi, mulaiBaru]);
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
@@ -80,11 +156,6 @@ export default function DashboardPage() {
       timersRef.current.forEach((t) => window.clearTimeout(t));
     };
   }, []);
-
-  const clearTimers = () => {
-    timersRef.current.forEach((t) => window.clearTimeout(t));
-    timersRef.current = [];
-  };
 
   const schedule = (fn: () => void, ms: number) => {
     const t = window.setTimeout(fn, ms);
@@ -96,102 +167,133 @@ export default function DashboardPage() {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
       else next.add(key);
+      // Kedua lapisan Peta Blok mewarnai Blok yang sama, jadi hanya satu yang tampil.
+      if (key === "status_lahan") next.delete("jenis_usaha_terbaik");
+      if (key === "jenis_usaha_terbaik") next.delete("status_lahan");
       return next;
     });
   };
 
-  const handlePickPoint = (titik: TitikKoordinat) => {
-    if (isTitikTidakLayak(titik)) {
-      setPendingTitik(titik);
-      setDialogTolak(true);
-      return;
-    }
-    setSesi((prev) => ({
-      ...prev,
-      titik,
-      pesan:
-        prev.pesan.length === 0
-          ? [
-              ...prev.pesan,
-              {
-                id: "p-titik",
-                peran: "sistem",
-                judul: "Titik dipilih",
-                isi: `Titik dipilih: ${titik.nama ?? `${titik.lat.toFixed(4)}, ${titik.lon.toFixed(4)}`}. (Contoh data)`,
-                waktu: "10:19",
-              },
-            ]
-          : prev.pesan,
-    }));
-  };
+  const canSubmitBrief =
+    sesi.status === "belum_ada" ||
+    sesi.status === "menunggu_rencana" ||
+    sesi.status === "menunggu_asumsi" ||
+    sesi.status === "selesai" ||
+    sesi.status === "gagal";
 
-  const handleSubmitBrief = (brief: string) => {
-    const titik = sesi.titik ?? CONTOH_TITIK;
-    if (isTitikTidakLayak(titik)) {
-      setPendingTitik(titik);
-      setDialogTolak(true);
-      return;
-    }
-    clearTimers();
-    setSesi((prev) => ({
-      ...applyBrief(prev, brief, titik),
-      rencana: rencanaMock,
-    }));
-  };
+  const pesanGalat = (galat: unknown) =>
+    galat instanceof GalatApi ? galat.message : "Terjadi kesalahan. Coba lagi.";
 
-  const handleJalankan = (rencana: RencanaAgen) => {
-    clearTimers();
-    setSesi((prev) => ({
-      ...prev,
-      status: "menganalisis",
-      rencana,
-      log: [],
-      pesan: [
-        ...prev.pesan,
-        {
-          id: "p-run",
-          peran: "sistem",
-          judul: "Analisis dimulai",
-          isi: "Rencana disetujui. Agen mulai menjalankan tool secara berurutan. (Contoh data)",
-          waktu: "10:21",
-        },
-      ],
-    }));
-
-    // Simulasi log tool bertahap
-    logToolMock.forEach((entry, index) => {
-      schedule(
-        () => {
-          setSesi((prev) => ({
-            ...prev,
-            log: [...prev.log, entry],
-          }));
-        },
-        500 + index * 550,
-      );
-    });
-
-    // Setelah log selesai, tampilkan hasil
-    schedule(
-      () => {
-        setSesi((prev) =>
-          withHasilPesan({
-            ...prev,
-            status: "menunggu_asumsi",
-            skor: 62,
-            labelSkor: "Cocok",
-            peringkatKota: 71,
-            faktor: faktorMock,
-            alternatif: alternatifMock,
-            asumsi: asumsiMock,
-            omzet: omzetMock,
-          }),
+  const handlePickPoint = async (titik: TitikKoordinat) => {
+    // Titik analisis yang sudah berjalan tidak boleh berubah di tengah jalan.
+    if (!canSubmitBrief || mengirimBrief) return;
+    const urutan = ++permintaanTitikRef.current;
+    try {
+      const hasil = await cekTitik(titik.lat, titik.lon);
+      // Abaikan jawaban lama bila pengguna sudah memilih Titik lain.
+      if (urutan !== permintaanTitikRef.current) return;
+      const nama = titik.nama ?? hasil.nama ?? "Titik dipilih di peta";
+      if (!hasil.boleh) {
+        setTitikDitolak({
+          nama,
+          alasan: hasil.pesan ?? "Titik ini tidak bisa dinilai.",
+          pengganti: hasil.titik_terdekat,
+        });
+        return;
+      }
+      setTitikBaru({ ...titik, nama });
+      if (sesi.status !== "belum_ada") {
+        beriTahu(
+          "Titik baru dipilih",
+          `${nama}. Kirim brief lagi untuk menilainya.`,
         );
-        setActiveLayers((prev) => new Set([...prev, "titik_alternatif"]));
-      },
-      500 + logToolMock.length * 550 + 500,
-    );
+      }
+    } catch (galat) {
+      if (urutan !== permintaanTitikRef.current) return;
+      beriTahu("Titik belum bisa diperiksa", pesanGalat(galat));
+    }
   };
+
+  const handleSubmitBrief = async (brief: string): Promise<boolean> => {
+    const titik = titikBaru ?? sesi.titik;
+    setSesi((prev) => tambahPesan(prev, { peran: "pengguna", isi: brief }));
+    if (!titik) {
+      setSesi((prev) =>
+        tambahPesan(prev, {
+          peran: "agen",
+          judul: "Pilih titik dulu",
+          isi: "Klik lokasi incaranmu di peta atau cari alamatnya di atas, lalu kirim brief-nya lagi.",
+        }),
+      );
+      return false;
+    }
+    setMengirimBrief(true);
+    try {
+      const akses = await buatSesi(brief, titik);
+      aksesRef.current = akses;
+      bersihkan();
+      window.history.replaceState(null, "", `/dashboard?sesi=${akses.id}`);
+      setSesi((prev) => ({
+        ...createInitialSesi(),
+        id: akses.id,
+        status: "menyusun_rencana",
+        brief,
+        titik,
+        // Pesan brief yang barusan dikirim diganti versi server begitu datang.
+        pesan: prev.pesan.map((p, i) =>
+          i === prev.pesan.length - 1 ? { ...p, id: `${akses.id}-brief` } : p,
+        ),
+      }));
+      void ikutiSesi(akses);
+      return true;
+    } catch (galat) {
+      if (galat instanceof GalatApi && galat.titikTerdekat) {
+        setTitikDitolak({
+          nama: titik.nama ?? "Titik dipilih di peta",
+          alasan: galat.message,
+          pengganti: galat.titikTerdekat,
+        });
+        return false;
+      }
+      setSesi((prev) =>
+        tambahPesan(prev, {
+          peran: "agen",
+          judul:
+            galat instanceof GalatApi && KODE_BRIEF.has(galat.kode)
+              ? "Agen butuh info tambahan"
+              : galat instanceof GalatApi && galat.kode === "KUOTA_HABIS"
+                ? "Batas harian tercapai"
+                : "Brief belum terkirim",
+          isi: pesanGalat(galat),
+        }),
+      );
+      return false;
+    } finally {
+      setMengirimBrief(false);
+    }
+  };
+
+  /** Kirim keputusan pengguna, lalu ikuti lagi agen di server. */
+  const putuskan = async (kirim: (akses: SesiBaru) => Promise<unknown>) => {
+    const akses = aksesRef.current;
+    if (!akses) return;
+    try {
+      await kirim(akses);
+    } catch (galat) {
+      // Sudah diputuskan di klik atau tab lain, jadi cukup diikuti.
+      if (!(galat instanceof GalatApi && galat.kode === "STATUS_BERUBAH")) {
+        beriTahu("Belum terkirim", pesanGalat(galat));
+        return;
+      }
+    }
+    setSesi((prev) => ({ ...prev, status: "menganalisis" }));
+    void ikutiSesi(akses);
+  };
+
+  const handleJalankan = (rencana: RencanaAgen) =>
+    void putuskan((akses) => setujuiRencana(akses, rencana));
+
+  const handleCobaLagi = () => void putuskan(lanjutkanSesi);
 
   const handleSetujuiAsumsi = (asumsi: AsumsiOmzet, omzet: HasilOmzet) => {
     setSesi((prev) => ({
@@ -256,6 +358,7 @@ export default function DashboardPage() {
     );
   };
 
+  const sesiDiPeta = titikBaru ? { ...sesi, titik: titikBaru } : sesi;
   const canDownload =
     sesi.status === "menunggu_aksi" ||
     sesi.status === "mengirim" ||
@@ -267,12 +370,6 @@ export default function DashboardPage() {
     "mengirim",
     "selesai",
   ].includes(sesi.status);
-  const canSubmitBrief =
-    sesi.status === "belum_ada" ||
-    sesi.status === "menunggu_rencana" ||
-    sesi.status === "selesai" ||
-    sesi.status === "gagal";
-
   return (
     <div className="min-h-[100dvh] bg-[#F7F7F6] text-[#1A1A1A] lg:h-[100dvh] lg:overflow-hidden">
       <div className="flex min-h-[100dvh] lg:h-full">
@@ -281,7 +378,9 @@ export default function DashboardPage() {
             collapsed={sidebarCollapsed}
             onToggle={() => setSidebarCollapsed((v) => !v)}
             active="dashboard"
-            recent={CONTOH_RIWAYAT_SESI}
+            riwayat={riwayat}
+            onBaru={mulaiBaru}
+            onBuka={bukaSesi}
           />
         </div>
 
@@ -289,7 +388,11 @@ export default function DashboardPage() {
           <TopBarAnalisis
             canDownload={canDownload}
             onPickPlace={(p) =>
-              handlePickPoint({ lat: p.lat, lon: p.lon, nama: p.nama })
+              handlePickPoint({
+                lat: p.lat,
+                lon: p.lon,
+                nama: `${p.nama}, ${p.wilayah}`,
+              })
             }
             onDownload={handleDownload}
           />
@@ -304,34 +407,59 @@ export default function DashboardPage() {
             <div className="min-w-0 flex-1 p-3 md:p-4">
               <div className="relative h-full min-h-[420px] overflow-hidden rounded-[16px] border border-[#ECECEA] bg-[#F0EFEB] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                 <PetaUtama
-                  sesi={sesi}
+                  sesi={sesiDiPeta}
                   activeLayers={activeLayers}
                   onPickPoint={handlePickPoint}
+                  fokus={fokus}
                 />
 
-                {/* Stat cards overlay */}
-                {showResults && (
-                  <div className="pointer-events-none absolute inset-x-4 top-4 z-10 sm:inset-x-5 sm:top-5">
-                    <div className="pointer-events-auto space-y-3">
-                      <StatCards sesi={sesi} visible={showResults} />
-                      <div className="max-w-[860px]">
-                        <PanelSkor faktor={sesi.faktor} visible={showResults} />
-                      </div>
-                    </div>
+                {showResults && petaPenuh && (
+                  <button
+                    type="button"
+                    onClick={() => setPetaPenuh(false)}
+                    className="absolute bottom-10 left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#1A1A1A] px-4 py-2.5 text-[13px] font-medium text-white shadow-md hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                  >
+                    Tampilkan hasil
+                  </button>
+                )}
+
+                {/* Selama analisis berjalan, hanya log yang tampil di atas peta. */}
+                {!showResults && sesi.log.length > 0 && (
+                  <div className="absolute inset-x-4 bottom-10 z-10 sm:inset-x-5">
+                    <LogTool items={sesi.log} visible />
                   </div>
                 )}
 
-                {/* Bottom cards overlay */}
-                {(showResults || sesi.log.length > 0) && (
-                  <div className="absolute inset-x-4 bottom-4 z-10 grid gap-3 sm:inset-x-5 sm:bottom-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-                    <DaftarAlternatif
-                      items={sesi.alternatif}
-                      visible={showResults}
-                    />
-                    <LogTool
-                      items={sesi.log}
-                      visible={showResults || sesi.log.length > 0}
-                    />
+                {/* Hasil di atas peta. Bagian bawahnya bergulir bila tidak muat. */}
+                {showResults && !petaPenuh && (
+                  <div className="pointer-events-none absolute inset-x-4 bottom-10 top-4 z-10 flex flex-col gap-3 sm:inset-x-5 sm:top-5 [&>*]:pointer-events-auto">
+                    <div className="flex-none">
+                      <StatCards sesi={sesi} visible />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPetaPenuh(true)}
+                      className="flex-none self-start rounded-full border border-[#DCDCD9] bg-white px-4 py-2 text-[12px] font-medium text-[#1A1A1A] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:bg-[#F7F7F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                    >
+                      Lihat peta
+                    </button>
+                    <div className="grid min-h-0 grid-cols-1 items-start gap-3 overflow-y-auto rounded-[14px] xl:grid-cols-2">
+                      <PanelSkor faktor={sesi.faktor} visible />
+                      <div className="grid grid-cols-1 gap-3">
+                        <DaftarAlternatif
+                          items={sesi.alternatif}
+                          visible={sesi.alternatif !== undefined}
+                          onLihat={(item) => {
+                            setFokus({ ...item });
+                            setPetaPenuh(true);
+                          }}
+                          onNilai={({ lat, lon, nama }) =>
+                            void handlePickPoint({ lat, lon, nama })
+                          }
+                        />
+                        <LogTool items={sesi.log} visible />
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
@@ -351,8 +479,9 @@ export default function DashboardPage() {
                 onSetujuiAsumsi={handleSetujuiAsumsi}
                 onKirim={handleKirim}
                 onBatalAksi={handleBatalAksi}
+                onCobaLagi={handleCobaLagi}
                 onSubmitBrief={handleSubmitBrief}
-                canSubmitBrief={canSubmitBrief}
+                canSubmitBrief={canSubmitBrief && !mengirimBrief}
                 isWide={panelWide}
                 onToggleWide={() => setPanelWide((v) => !v)}
                 minimized={panelMinimized}
@@ -409,11 +538,15 @@ export default function DashboardPage() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    window.history.replaceState(null, "", "/dashboard");
+                    mulaiBaru();
+                  }}
                   className="flex w-full items-center gap-3 rounded-[10px] bg-[#F7F7F6] px-3 py-2.5 text-left text-[14px] font-medium text-[#1A1A1A]"
                 >
                   <PlusCircle size={18} aria-hidden="true" />
-                  <span>Analisis Lokasi</span>
+                  <span>Analisis baru</span>
                 </button>
                 <Link
                   href="/dashboard/laporan"
@@ -425,55 +558,70 @@ export default function DashboardPage() {
                 </Link>
               </nav>
 
-              <div className="mt-6 border-t border-[#ECECEA] pt-4">
-                <p className="px-3 pb-2 text-[11px] font-medium tracking-[0.06em] text-[#8C8C88] uppercase">
-                  Sesi terbaru
-                </p>
-                <ul className="space-y-1">
-                  {CONTOH_RIWAYAT_SESI.map((s) => (
-                    <li key={s.id}>
-                      <div className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left text-[#5C5C59]">
-                        <span
-                          className="h-1.5 w-1.5 flex-none rounded-full bg-[#C9C9C6]"
-                          aria-hidden="true"
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px]">
+              {riwayat.length > 0 && (
+                <div className="mt-6 border-t border-[#ECECEA] pt-4">
+                  <p className="px-3 pb-2 text-[11px] font-medium tracking-[0.06em] text-[#6B6B68] uppercase">
+                    Terbaru
+                  </p>
+                  <ul className="space-y-1">
+                    {riwayat.slice(0, 5).map((s) => (
+                      <li key={s.id}>
+                        <Link
+                          href={`/dashboard?sesi=${s.id}`}
+                          onClick={() => {
+                            setMobileMenuOpen(false);
+                            bukaSesi(s);
+                          }}
+                          className="block rounded-[10px] px-3 py-2.5 text-[#5C5C59] hover:bg-[#F7F7F6]"
+                        >
+                          <span className="block truncate text-[13px] text-[#1A1A1A]">
                             {s.nama}
                           </span>
-                          <span className="block text-[11px] text-[#8C8C88]">
-                            {s.waktu} · Contoh
+                          <span className="block text-[11px] text-[#6B6B68]">
+                            {waktuRelatif(s.dibuat)}
                           </span>
-                        </span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
 
             <div className="border-t border-[#ECECEA] p-3">
-              <Link
-                href="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] text-[#5C5C59] hover:bg-[#F7F7F6] hover:text-[#1A1A1A]"
-              >
-                <LogOut size={18} aria-hidden="true" />
-                <span>Keluar</span>
-              </Link>
+              {akun ? (
+                <button
+                  type="button"
+                  onClick={keluarAkun}
+                  className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] text-[#5C5C59] hover:bg-[#F7F7F6] hover:text-[#1A1A1A]"
+                >
+                  <LogOut size={18} aria-hidden="true" />
+                  <span>Keluar dari akun demo</span>
+                </button>
+              ) : (
+                <Link
+                  href="/login"
+                  className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] text-[#5C5C59] hover:bg-[#F7F7F6] hover:text-[#1A1A1A]"
+                >
+                  <LogIn size={18} aria-hidden="true" />
+                  <span>Masuk (opsional)</span>
+                </Link>
+              )}
             </div>
           </div>
         </div>
       )}
 
       <DialogTitikDitolak
-        open={dialogTolak}
-        namaTitik={pendingTitik?.nama ?? contohTitikTidakLayak.nama}
-        alasan={contohTitikTidakLayak.alasan}
-        onClose={() => setDialogTolak(false)}
+        open={titikDitolak !== null}
+        namaTitik={titikDitolak?.nama ?? ""}
+        alasan={titikDitolak?.alasan ?? ""}
+        pengganti={titikDitolak?.pengganti ?? null}
+        onClose={() => setTitikDitolak(null)}
         onPindah={() => {
-          setDialogTolak(false);
-          handlePickPoint(contohTitikTidakLayak.saran);
+          const pengganti = titikDitolak?.pengganti;
+          setTitikDitolak(null);
+          if (pengganti) void handlePickPoint(pengganti);
         }}
       />
     </div>

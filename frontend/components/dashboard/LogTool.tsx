@@ -39,7 +39,7 @@ export function LogTool({ items, visible }: Props) {
           <div>
             <p className="text-[13px] font-medium text-[#1A1A1A]">Log Tool</p>
             <p className="text-[11px] text-[#8C8C88]">
-              Langkah analisis (contoh data)
+              Setiap langkah agen dan hasilnya
             </p>
           </div>
         </div>

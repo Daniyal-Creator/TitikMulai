@@ -3,11 +3,13 @@
 import { ChevronDown, ChevronUp, MapPin } from "lucide-react";
 import { useState } from "react";
 import type { TitikAlternatif } from "@/lib/analisis-types";
-import { formatSkor } from "@/lib/analisis-machine";
+import { formatAngka, formatSkor } from "@/lib/analisis-machine";
 
 type Props = {
   items?: TitikAlternatif[];
   visible: boolean;
+  onLihat: (item: TitikAlternatif) => void;
+  onNilai: (item: TitikAlternatif) => void;
 };
 
 function badgeStatus(status: TitikAlternatif["statusLahan"]) {
@@ -28,7 +30,7 @@ function badgeStatus(status: TitikAlternatif["statusLahan"]) {
   return map[status];
 }
 
-export function DaftarAlternatif({ items, visible }: Props) {
+export function DaftarAlternatif({ items, visible, onLihat, onNilai }: Props) {
   const [collapsed, setCollapsed] = useState(false);
   if (!visible) return null;
 
@@ -42,7 +44,9 @@ export function DaftarAlternatif({ items, visible }: Props) {
               Titik Alternatif
             </p>
             <p className="text-[11px] text-[#8C8C88]">
-              3 saran di sekitar (contoh data)
+              {items?.length
+                ? "Skor lebih tinggi di sekitar titikmu"
+                : "Tidak ada yang lebih tinggi di sekitar"}
             </p>
           </div>
         </div>
@@ -58,51 +62,65 @@ export function DaftarAlternatif({ items, visible }: Props) {
       </div>
 
       {!collapsed && (
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-left text-[12px]">
-            <thead className="bg-[#FAFAF9] text-[#8C8C88]">
-              <tr>
-                <th className="px-4 py-2.5 font-medium">Titik</th>
-                <th className="px-4 py-2.5 font-medium">Skor</th>
-                <th className="px-4 py-2.5 font-medium">Alasan</th>
-                <th className="px-4 py-2.5 font-medium">Status Lahan</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(items ?? []).map((item) => {
+        <div>
+          {!items?.length ? (
+            <p className="px-4 py-3 text-[12px] leading-5 text-[#5C5C59]">
+              Titik kamu sudah yang terbaik di radius ini.
+            </p>
+          ) : (
+            <ol className="divide-y divide-[#F0F0EE]">
+              {items.map((item, i) => {
                 const badge = badgeStatus(item.statusLahan);
                 return (
-                  <tr
-                    key={item.id}
-                    className="border-t border-[#F0F0EE] align-top"
-                  >
-                    <td className="px-4 py-3 text-[#1A1A1A]">
-                      <div className="font-medium">{item.nama}</div>
-                      <div className="mt-0.5 text-[11px] text-[#8C8C88]">
-                        {item.lat.toFixed(4)}, {item.lon.toFixed(4)}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <span className="font-medium text-[#1A1A1A]">
-                        {formatSkor(item.skor)}
-                      </span>
-                      <span className="ml-1 text-[#8C8C88]">
-                        · {item.label}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-[#5C5C59]">{item.alasan}</td>
-                    <td className="px-4 py-3">
+                  <li key={item.id} className="px-4 py-3 text-[12px]">
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="min-w-0 font-medium text-[#1A1A1A]">
+                        <span className="mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#457CA4] text-[11px] text-white">
+                          {i + 1}
+                        </span>
+                        {item.nama}
+                      </p>
+                      <p className="flex-none whitespace-nowrap">
+                        <span className="font-medium text-[#1A1A1A]">
+                          {formatSkor(item.skor)}
+                        </span>
+                        <span className="text-[#6B6B68]"> · {item.label}</span>
+                      </p>
+                    </div>
+                    <p className="mt-1 leading-5 text-[#5C5C59]">
+                      {item.alasan}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
                       <span
-                        className={`inline-flex rounded-full border px-2 py-1 text-[11px] font-medium ${badge.cls}`}
+                        className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-medium ${badge.cls}`}
                       >
                         {badge.label}
                       </span>
-                    </td>
-                  </tr>
+                      <span className="text-[11px] text-[#6B6B68]">
+                        {formatAngka(item.jarakM)} m dari titikmu
+                      </span>
+                      <span className="ml-auto flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onLihat(item)}
+                          className="rounded-full border border-[#DCDCD9] px-3 py-1 font-medium text-[#1A1A1A] hover:bg-[#F7F7F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                        >
+                          Lihat di peta
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onNilai(item)}
+                          className="rounded-full border border-[#DCDCD9] px-3 py-1 font-medium text-[#1A1A1A] hover:bg-[#F7F7F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                        >
+                          Pilih titik ini
+                        </button>
+                      </span>
+                    </div>
+                  </li>
                 );
               })}
-            </tbody>
-          </table>
+            </ol>
+          )}
         </div>
       )}
     </div>

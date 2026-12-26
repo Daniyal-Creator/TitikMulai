@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff, Lock, UserRound } from "lucide-react";
+import { GalatApi, masuk } from "@/lib/api";
+import { simpanAkun } from "@/lib/penyimpanan";
 
 type FieldErrors = {
   email?: string;
@@ -13,7 +15,6 @@ type FieldErrors = {
 function validateEmail(value: string): string | undefined {
   const trimmed = value.trim();
   if (!trimmed) return "Email wajib diisi.";
-  // Validasi sederhana untuk UI (tanpa autentikasi sungguhan).
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
     return "Masukkan alamat email yang valid.";
   }
@@ -34,7 +35,9 @@ export function LoginForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const [mengirim, setMengirim] = useState(false);
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setStatusMessage(null);
 
@@ -47,10 +50,16 @@ export function LoginForm() {
     const isValid = !nextErrors.email && !nextErrors.password;
     if (!isValid) return;
 
-    // UI saja: tidak ada autentikasi sungguhan dan password tidak disimpan.
-    // Karena backend belum ada, arahkan ke dashboard setelah validasi form.
-    setStatusMessage("Mengarahkan ke dashboard...");
-    router.push("/dashboard");
+    setMengirim(true);
+    try {
+      simpanAkun(await masuk(email, password));
+      router.push("/dashboard");
+    } catch (galat) {
+      setStatusMessage(
+        galat instanceof GalatApi ? galat.message : "Belum bisa masuk.",
+      );
+      setMengirim(false);
+    }
   };
 
   return (
@@ -149,35 +158,31 @@ export function LoginForm() {
 
       <button
         type="submit"
-        className="inline-flex w-full items-center justify-center rounded-full bg-black px-6 py-3.5 text-[15px] font-medium text-white transition hover:bg-black/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+        disabled={mengirim}
+        className="inline-flex w-full items-center justify-center rounded-full bg-black px-6 py-3.5 text-[15px] font-medium text-white transition hover:bg-black/85 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
       >
-        Masuk
+        {mengirim ? "Memeriksa..." : "Masuk"}
       </button>
 
       {statusMessage ? (
         <div
-          role="status"
-          aria-live="polite"
+          role="alert"
           className="mt-5 rounded-[14px] border border-black/8 bg-cream px-4 py-3 text-[13px] leading-6 text-black/75"
         >
           <p>{statusMessage}</p>
-          <Link
-            href="/"
-            className="mt-1 inline-flex font-medium text-blue-start underline decoration-blue-start/40 underline-offset-2 hover:decoration-blue-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
-          >
-            Lanjut sebagai tamu
-          </Link>
         </div>
       ) : null}
 
       <div className="mt-5 space-y-2 text-center">
         <p className="text-[14px] text-muted">
-          Belum punya akun?{" "}
+          Akun ini khusus untuk demo. Semua fitur bisa dipakai tanpa masuk.
+        </p>
+        <p className="text-[14px]">
           <Link
-            href="/register"
+            href="/dashboard"
             className="font-medium text-black underline decoration-black/20 underline-offset-4 transition-colors hover:decoration-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
           >
-            Daftar
+            Lanjut sebagai tamu
           </Link>
         </p>
       </div>

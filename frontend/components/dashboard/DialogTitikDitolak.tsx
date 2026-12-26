@@ -1,11 +1,14 @@
 "use client";
 
 import { AlertTriangle, X } from "lucide-react";
+import { formatAngka } from "@/lib/analisis-machine";
+import type { TitikPengganti } from "@/lib/api";
 
 type Props = {
   open: boolean;
   namaTitik: string;
   alasan: string;
+  pengganti: TitikPengganti | null;
   onClose: () => void;
   onPindah: () => void;
 };
@@ -14,6 +17,7 @@ export function DialogTitikDitolak({
   open,
   namaTitik,
   alasan,
+  pengganti,
   onClose,
   onPindah,
 }: Props) {
@@ -35,9 +39,7 @@ export function DialogTitikDitolak({
               <h2 className="text-[15px] font-semibold text-[#1A1A1A]">
                 Titik tidak bisa dianalisis
               </h2>
-              <p className="mt-1 text-[12px] text-[#8C8C88]">
-                {namaTitik} · Contoh data
-              </p>
+              <p className="mt-1 text-[12px] text-[#8C8C88]">{namaTitik}</p>
             </div>
           </div>
           <button
@@ -52,17 +54,21 @@ export function DialogTitikDitolak({
 
         <p className="mt-4 text-[13px] leading-6 text-[#5C5C59]">{alasan}</p>
         <p className="mt-2 text-[12px] leading-5 text-[#8C8C88]">
-          Kamu bisa memilih titik lain atau pindah ke titik layak terdekat.
+          {pengganti
+            ? `Titik terdekat yang bisa dinilai ada di ${pengganti.nama}, sekitar ${formatAngka(pengganti.jarak_m)} m dari sini.`
+            : "Pilih titik lain di peta."}
         </p>
 
         <div className="mt-5 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onPindah}
-            className="inline-flex items-center rounded-full bg-[#F5821F] px-4 py-2.5 text-[13px] font-medium text-white hover:bg-[#E47518] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
-          >
-            Pindah ke titik layak terdekat
-          </button>
+          {pengganti && (
+            <button
+              type="button"
+              onClick={onPindah}
+              className="inline-flex items-center rounded-full bg-[#F5821F] px-4 py-2.5 text-[13px] font-medium text-white hover:bg-[#E47518] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+            >
+              Pindah ke titik terdekat
+            </button>
+          )}
           <button
             type="button"
             onClick={onClose}

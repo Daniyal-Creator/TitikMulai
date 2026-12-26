@@ -8,11 +8,11 @@
 
 **PR:** 2
 
-**Status:** ready-for-agent
+**Status:** selesai
 
 ## Syarat selesai
 
-- [ ] Klik Blok menampilkan kode, status, penyebab, skor kedua Jenis Usaha, dan tulisan "memakai bobot standar".
-- [ ] Selisih skor di bawah 5 poin ditandai setara.
-- [ ] "Monitor area" dan kotak contoh hilang.
-- [ ] Atribusi OSM selalu terlihat.
+- [x] Klik Blok menampilkan kode, status, penyebab, skor kedua Jenis Usaha, dan tulisan "memakai bobot standar".
+- [x] Selisih skor di bawah 5 poin ditandai setara.
+- [x] "Monitor area" dan kotak contoh hilang.
+- [x] Atribusi OSM selalu terlihat.

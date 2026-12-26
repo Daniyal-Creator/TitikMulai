@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
   ChevronLeft,
@@ -29,7 +29,8 @@ type Props = {
   onSetujuiAsumsi: (asumsi: AsumsiOmzet, omzet: HasilOmzet) => void;
   onKirim: (p: { nama: string; nomor: string }) => void;
   onBatalAksi: () => void;
-  onSubmitBrief: (brief: string) => void;
+  onCobaLagi: () => void;
+  onSubmitBrief: (brief: string) => Promise<boolean>;
   canSubmitBrief: boolean;
   isWide: boolean;
   onToggleWide: () => void;
@@ -68,6 +69,7 @@ export function PanelAgen({
   onSetujuiAsumsi,
   onKirim,
   onBatalAksi,
+  onCobaLagi,
   onSubmitBrief,
   canSubmitBrief,
   isWide,
@@ -76,6 +78,14 @@ export function PanelAgen({
   onToggleMinimize,
 }: Props) {
   const [expanded, setExpanded] = useState(false);
+  const daftarPesanRef = useRef<HTMLDivElement>(null);
+  const pesanTerakhir = sesi.pesan.at(-1)?.id;
+  useEffect(() => {
+    // Pesan baru bisa berada di atas kartu keputusan, jadi pastikan terlihat.
+    daftarPesanRef.current
+      ?.querySelector(`[data-pesan="${pesanTerakhir}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [pesanTerakhir]);
 
   if (minimized) {
     return (
@@ -177,19 +187,23 @@ export function PanelAgen({
               rencana dan menunggu persetujuanmu sebelum analisis berjalan.
             </p>
             <p className="mt-2 text-[11px] text-[#8C8C88]">
-              Semua fitur bisa dipakai tanpa masuk. Contoh data.
+              Semua fitur bisa dipakai tanpa masuk.
             </p>
           </div>
         )}
 
-        <div className="space-y-4">
+        <div ref={daftarPesanRef} className="space-y-4">
           {sesi.pesan.map((pesan) => {
             if (pesan.peran === "pengguna") {
               const long = pesan.isi.length > 90;
               const text =
                 !expanded && long ? `${pesan.isi.slice(0, 90)}...` : pesan.isi;
               return (
-                <div key={pesan.id} className="flex justify-end">
+                <div
+                  key={pesan.id}
+                  data-pesan={pesan.id}
+                  className="flex justify-end"
+                >
                   <div className="max-w-[88%] rounded-[16px] rounded-br-[6px] bg-[#F7F7F6] px-4 py-3">
                     <p className="text-[13px] leading-6 text-[#1A1A1A]">
                       {text}
@@ -212,7 +226,11 @@ export function PanelAgen({
             }
 
             return (
-              <div key={pesan.id} className="border-t border-[#ECECEA] pt-4">
+              <div
+                key={pesan.id}
+                data-pesan={pesan.id}
+                className="border-t border-[#ECECEA] pt-4"
+              >
                 <p className="text-[10px] font-medium tracking-[0.06em] text-[#8C8C88] uppercase">
                   {pesan.judul ?? "Agen"}
                 </p>
@@ -225,7 +243,42 @@ export function PanelAgen({
           })}
 
           {sesi.status === "menunggu_rencana" && sesi.rencana && (
-            <KartuRencana rencana={sesi.rencana} onJalankan={onJalankan} />
+            <KartuRencana
+              key={sesi.id}
+              rencana={sesi.rencana}
+              onJalankan={onJalankan}
+            />
+          )}
+
+          {sesi.status === "menyusun_rencana" && (
+            <p
+              role="status"
+              className="rounded-[14px] border border-[#D7E6F1] bg-[#F7FAFC] px-4 py-3 text-[13px] text-[#1A1A1A]"
+            >
+              Agen sedang menyusun rencana...
+            </p>
+          )}
+
+          {sesi.status === "gagal" && (
+            <div
+              role="alert"
+              className="rounded-[14px] border border-[#F2D2CF] bg-[#FDECEC] px-4 py-3"
+            >
+              <p className="text-[13px] font-medium text-[#1A1A1A]">
+                Analisis terhenti
+              </p>
+              <p className="mt-1 text-[12px] leading-5 text-[#5C5C59]">
+                Ada langkah yang gagal. Langkah yang sudah selesai tetap
+                tersimpan.
+              </p>
+              <button
+                type="button"
+                onClick={onCobaLagi}
+                className="mt-3 rounded-full bg-[#F5821F] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#E47518] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+              >
+                Coba lagi
+              </button>
+            </div>
           )}
 
           {sesi.status === "menganalisis" && (

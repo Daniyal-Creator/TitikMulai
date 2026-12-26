@@ -8,10 +8,10 @@
 
 **PR:** 2
 
-**Status:** ready-for-agent
+**Status:** selesai
 
 ## Syarat selesai
 
-- [ ] Semua alternatif berada di Kota Bogor, skornya lebih tinggi dari Titik awal, dan tidak berstatus tidak layak.
-- [ ] Blok layak bersyarat diberi catatan.
-- [ ] Kompetitor yang terlalu sedikit memunculkan catatan keterbatasan.
+- [x] Semua alternatif berada di Kota Bogor, skornya lebih tinggi dari Titik awal, dan tidak berstatus tidak layak.
+- [x] Blok layak bersyarat diberi catatan.
+- [x] Kompetitor yang terlalu sedikit memunculkan catatan keterbatasan.

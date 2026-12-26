@@ -21,6 +21,13 @@ npm run data
 
 Perintah ini aman diulang. Data mentah disimpan di `etl/mentah/` dan tidak masuk ke Git.
 
+Jalankan aplikasinya di dua terminal, lalu buka <http://localhost:3000>:
+
+```bash
+npm run backend
+npm run dev --prefix frontend
+```
+
 ## 1. `main` selalu siap rilis
 
 `main` hanya berubah lewat pull request (PR) yang lolos CI. Tidak ada push langsung, termasuk oleh pemilik repo.

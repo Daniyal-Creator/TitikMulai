@@ -4,7 +4,8 @@ import { useState } from "react";
 import { ArrowUp } from "lucide-react";
 
 type Props = {
-  onSubmit: (brief: string) => void;
+  /** Mengembalikan true bila brief diterima. Bila tidak, isinya tetap bisa disunting. */
+  onSubmit: (brief: string) => Promise<boolean>;
   disabled?: boolean;
   contoh: string;
 };
@@ -12,11 +13,10 @@ type Props = {
 export function FormBrief({ onSubmit, disabled, contoh }: Props) {
   const [value, setValue] = useState("");
 
-  const submit = () => {
+  const submit = async () => {
     const trimmed = value.trim();
     if (!trimmed || disabled) return;
-    onSubmit(trimmed);
-    setValue("");
+    if (await onSubmit(trimmed)) setValue("");
   };
 
   return (
@@ -32,11 +32,12 @@ export function FormBrief({ onSubmit, disabled, contoh }: Props) {
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
-              submit();
+              void submit();
             }
           }}
           placeholder="Ceritakan rencana usahamu..."
           rows={3}
+          maxLength={500}
           className="w-full resize-none bg-transparent text-[13px] leading-6 text-[#1A1A1A] placeholder:text-[#8C8C88] outline-none"
           disabled={disabled}
         />
@@ -60,7 +61,7 @@ export function FormBrief({ onSubmit, disabled, contoh }: Props) {
         </div>
       </div>
       <p className="mt-2 text-[11px] text-[#8C8C88]">
-        Pilih titik di peta dulu, lalu kirim brief. Contoh data.
+        Pilih titik di peta dulu, lalu kirim brief. Jangan tulis data pribadi.
       </p>
     </div>
   );

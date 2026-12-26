@@ -1,13 +1,10 @@
-import {
-  createHasilPesan,
-  createRencanaPesan,
-  contohTitikTidakLayak,
-} from "./analisis-mock";
 import type {
+  LogToolEntry,
+  PesanAgen,
   SesiAnalisis,
   StatusSesi,
-  TitikKoordinat,
 } from "./analisis-types";
+import { bacaIsiTool, type KejadianServer, type SesiServer } from "./api";
 
 export function labelStatus(status: StatusSesi): string {
   const map: Record<StatusSesi, string> = {
@@ -15,7 +12,8 @@ export function labelStatus(status: StatusSesi): string {
     menyusun_rencana: "Menyusun rencana",
     menunggu_rencana: "Menunggu persetujuan rencana",
     menganalisis: "Sedang menganalisis",
-    menunggu_asumsi: "Menunggu persetujuan asumsi",
+    // Persetujuan Asumsi menyusul di ticket 11.
+    menunggu_asumsi: "Hasil siap",
     membuat_laporan: "Membuat laporan",
     menunggu_aksi: "Menunggu persetujuan aksi",
     mengirim: "Mengirim",
@@ -56,38 +54,179 @@ export function formatAngka(value: number): string {
   return new Intl.NumberFormat("id-ID").format(value);
 }
 
-export function isTitikTidakLayak(titik: TitikKoordinat): boolean {
-  // Contoh data: titik dekat area sungai contoh dianggap tidak layak.
-  const dLat = Math.abs(titik.lat - contohTitikTidakLayak.lat);
-  const dLon = Math.abs(titik.lon - contohTitikTidakLayak.lon);
-  return dLat < 0.0025 && dLon < 0.0025;
+function jam(waktu: Date, detik = false): string {
+  return new Intl.DateTimeFormat("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: detik ? "2-digit" : undefined,
+  }).format(waktu);
 }
 
-export function applyBrief(
+export function tambahPesan(
   sesi: SesiAnalisis,
-  brief: string,
-  titik: TitikKoordinat,
+  pesan: Omit<PesanAgen, "id" | "waktu">,
 ): SesiAnalisis {
-  const jenisUsaha = /kedai|makan|warung/i.test(brief)
-    ? "kedai_makanan"
-    : "coffee_shop";
   return {
     ...sesi,
-    brief,
-    jenisUsaha,
-    titik,
-    status: "menunggu_rencana",
-    nama:
-      jenisUsaha === "coffee_shop"
-        ? "Coffee shop - analisis"
-        : "Kedai makanan - analisis",
-    pesan: createRencanaPesan(brief),
-    log: [],
+    pesan: [
+      ...sesi.pesan,
+      { ...pesan, id: crypto.randomUUID(), waktu: jam(new Date()) },
+    ],
   };
 }
 
-export function withHasilPesan(sesi: SesiAnalisis): SesiAnalisis {
-  const sudahAda = sesi.pesan.some((p) => p.id === "p-3");
-  if (sudahAda) return sesi;
-  return { ...sesi, pesan: [...sesi.pesan, createHasilPesan()] };
+const NAMA_JENIS = {
+  coffee_shop: "Coffee shop",
+  kedai_makanan: "Kedai makanan",
+} as const;
+
+const STATUS_TOOL: Record<string, LogToolEntry["status"]> = {
+  tool_mulai: "mulai",
+  tool_selesai: "selesai",
+  tool_gagal: "gagal",
+};
+
+/** Tambahkan satu kejadian ke log. Baris "Mulai" diganti begitu hasil tool-nya datang. */
+export function tambahLog(
+  log: LogToolEntry[],
+  { id, tipe, isi, dibuat }: KejadianServer,
+): LogToolEntry[] {
+  const status = STATUS_TOOL[tipe];
+  const data = bacaIsiTool(isi);
+  if (!status || !data.success || log.some((l) => l.id === String(id))) {
+    return log;
+  }
+  const { tool, masukan, ringkas, durasi_ms } = data.data;
+  const terakhir = log.at(-1);
+  const sisanya =
+    terakhir?.status === "mulai" && terakhir.tool === tool
+      ? log.slice(0, -1)
+      : log;
+  return [
+    ...sisanya,
+    {
+      id: String(id),
+      tool,
+      status,
+      masukan: Object.keys(masukan).length > 0 ? masukan : undefined,
+      ringkas: ringkas || "Sedang berjalan...",
+      durasiMs: durasi_ms,
+      waktu: jam(new Date(dibuat), true),
+    },
+  ];
+}
+
+function pesanDariServer(server: SesiServer): PesanAgen[] {
+  const waktuStatus = (status: string) => {
+    const kejadian = server.kejadian.find((k) => k.isi.status === status);
+    return kejadian ? jam(new Date(kejadian.dibuat)) : "";
+  };
+  const pesan: PesanAgen[] = [
+    {
+      id: `${server.id}-brief`,
+      peran: "pengguna",
+      isi: server.brief_teks,
+      waktu: jam(new Date(server.dibuat)),
+    },
+  ];
+  if (server.rencana) {
+    pesan.push({
+      id: `${server.id}-rencana`,
+      peran: "agen",
+      judul: "Rencana Agen",
+      isi: "Ini cara saya akan menilai titikmu. Analisis baru berjalan setelah kamu menekan Jalankan.",
+      waktu: waktuStatus("menunggu_rencana"),
+    });
+  }
+  if (waktuStatus("menganalisis")) {
+    pesan.push({
+      id: `${server.id}-jalan`,
+      peran: "sistem",
+      judul: "Analisis dimulai",
+      isi: "Rencana disetujui. Setiap langkah agen tercatat di log.",
+      waktu: waktuStatus("menganalisis"),
+    });
+  }
+  if (server.hasil) {
+    pesan.push({
+      id: `${server.id}-hasil`,
+      peran: "agen",
+      judul: "Hasil analisis",
+      isi: server.hasil.penjelasan,
+      waktu: waktuStatus("menunggu_asumsi"),
+    });
+    server.hasil.catatan.forEach((isi, i) =>
+      pesan.push({
+        id: `${server.id}-catatan-${i}`,
+        peran: "sistem",
+        judul: "Catatan keterbatasan",
+        isi,
+        waktu: waktuStatus("menunggu_asumsi"),
+      }),
+    );
+  }
+  return pesan;
+}
+
+export const namaSesi = (server: SesiServer) =>
+  `${NAMA_JENIS[server.brief.jenis_usaha]} - ${server.titik.nama}`;
+
+/** Keadaan di layar selalu mengikuti server. Pesan sebelum sesi ini dipertahankan. */
+export function dariServer(
+  sesi: SesiAnalisis,
+  server: SesiServer,
+): SesiAnalisis {
+  const { rencana, hasil } = server;
+  return {
+    ...sesi,
+    id: server.id,
+    nama: namaSesi(server),
+    status: server.status,
+    brief: server.brief_teks,
+    jenisUsaha: server.brief.jenis_usaha,
+    titik: server.titik,
+    rencana: rencana
+      ? {
+          langkah: rencana.langkah,
+          bobot: rencana.bobot,
+          radiusAnalisisM: rencana.radius_analisis_m,
+          radiusCariM: rencana.radius_cari_m,
+          penyesuaian: rencana.penyesuaian,
+          catatan: rencana.catatan,
+          mode: rencana.mode,
+        }
+      : undefined,
+    skor: hasil?.skor,
+    labelSkor: hasil?.label,
+    peringkatKota: hasil?.peringkat_kota,
+    jumlahKompetitor: hasil?.jumlah_kompetitor,
+    faktor: hasil?.faktor.map((f) => ({
+      kunci: f.kunci,
+      label: f.label,
+      keterangan: f.keterangan,
+      nilaiMentah: f.nilai_mentah,
+      persentil: f.nilai,
+      bobot: f.bobot,
+      kontribusi: f.kontribusi,
+      sumber: f.sumber,
+      estimasi: f.estimasi,
+    })),
+    alternatif: hasil?.alternatif.map((a) => ({
+      id: a.blok,
+      nama: a.nama,
+      lat: a.lat,
+      lon: a.lon,
+      skor: a.skor,
+      label: a.label,
+      alasan: a.alasan,
+      statusLahan: a.status,
+      jarakM: a.jarak_m,
+    })),
+    log: server.kejadian.reduce<LogToolEntry[]>(tambahLog, []),
+    pesan: [
+      ...sesi.pesan.filter((p) => !p.id.startsWith(server.id)),
+      ...pesanDariServer(server),
+    ],
+    contohData: false,
+  };
 }
