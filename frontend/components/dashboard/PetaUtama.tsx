@@ -102,7 +102,9 @@ export function PetaUtama({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [ready, setReady] = useState(false);
+  // Peta yang gayanya sudah selesai dimuat. Halaman yang dibuka kembali membuat peta baru,
+  // jadi yang dibandingkan petanya, bukan sekadar benar atau salah.
+  const [petaSiap, setPetaSiap] = useState<maplibregl.Map | null>(null);
   const [gagalMuat, setGagalMuat] = useState(false);
   const [blokDipilih, setBlokDipilih] = useState<BlokDipilih | null>(null);
   const termuatRef = useRef(new Set<SumberPeta>());
@@ -115,6 +117,7 @@ export function PetaUtama({
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
+    const termuat = termuatRef.current;
     try {
       const map = new maplibregl.Map({
         container: containerRef.current,
@@ -209,7 +212,7 @@ export function PetaUtama({
           },
           layout: { visibility: "none" },
         });
-        setReady(true);
+        setPetaSiap(map);
       });
 
       map.on("error", (e) => {
@@ -255,6 +258,7 @@ export function PetaUtama({
       markersRef.current = [];
       mapRef.current?.remove();
       mapRef.current = null;
+      termuat.clear();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -321,7 +325,7 @@ export function PetaUtama({
   // sync layer visibility
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !ready) return;
+    if (!map || petaSiap !== map) return;
     const setVis = (id: string, on: boolean) => {
       if (map.getLayer(id))
         map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
@@ -331,13 +335,13 @@ export function PetaUtama({
     setVis("layer-status-lahan-fill", activeLayers.has("status_lahan"));
     setVis("layer-jenis-usaha-fill", activeLayers.has("jenis_usaha_terbaik"));
     setVis("layer-blok-line", adaLapisanBlok(activeLayers));
-  }, [activeLayers, ready]);
+  }, [activeLayers, petaSiap]);
 
   // Ambil data asli saat lapisannya pertama kali dinyalakan.
   useEffect(() => {
     lapisanRef.current = activeLayers;
     const map = mapRef.current;
-    if (!map || !ready) return;
+    if (!map || petaSiap !== map) return;
     const perlu = new Set(
       [...activeLayers].flatMap((lapisan) => SUMBER[lapisan] ?? []),
     );
@@ -356,27 +360,29 @@ export function PetaUtama({
           setGagalMuat(true);
         });
     }
-  }, [activeLayers, ready]);
+  }, [activeLayers, petaSiap]);
 
   // Kompetitor yang ditampilkan mengikuti Jenis Usaha yang sedang dinilai.
   useEffect(() => {
-    if (!ready) return;
-    mapRef.current?.setFilter(
+    const map = mapRef.current;
+    if (!map || petaSiap !== map) return;
+    map.setFilter(
       "layer-kompetitor",
       sesi.jenisUsaha ? ["==", ["get", "jenis_usaha"], sesi.jenisUsaha] : null,
     );
-  }, [sesi.jenisUsaha, ready]);
+  }, [sesi.jenisUsaha, petaSiap]);
 
   // Garis tepi menandai Blok yang ringkasannya sedang dibuka.
   const blokTampil = adaLapisanBlok(activeLayers) ? blokDipilih : null;
   useEffect(() => {
-    if (!ready) return;
-    mapRef.current?.setFilter("layer-blok-dipilih", [
+    const map = mapRef.current;
+    if (!map || petaSiap !== map) return;
+    map.setFilter("layer-blok-dipilih", [
       "==",
       ["get", "kode"],
       blokTampil?.blok.kode ?? "",
     ]);
-  }, [blokTampil, ready]);
+  }, [blokTampil, petaSiap]);
 
   const legenda = [...activeLayers].flatMap((l) => LEGENDA[l] ?? []);
 
