@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FileText, Home, LogOut, PlusCircle, X } from "lucide-react";
+import { FileText, Home, LogIn, LogOut, PlusCircle, X } from "lucide-react";
 import { DaftarAlternatif } from "@/components/dashboard/DaftarAlternatif";
 import { DialogTitikDitolak } from "@/components/dashboard/DialogTitikDitolak";
 import { LayerChips } from "@/components/dashboard/LayerChips";
@@ -13,7 +13,7 @@ import { PanelSkor } from "@/components/dashboard/PanelSkor";
 import { SidebarAnalisis } from "@/components/dashboard/SidebarAnalisis";
 import { StatCards } from "@/components/dashboard/StatCards";
 import { TopBarAnalisis } from "@/components/dashboard/TopBarAnalisis";
-import { CONTOH_RIWAYAT_SESI, createInitialSesi } from "@/lib/analisis-mock";
+import { createInitialSesi } from "@/lib/analisis-mock";
 import { tambahPesan } from "@/lib/analisis-machine";
 import {
   GalatApi,
@@ -24,6 +24,14 @@ import {
   type SesiBaru,
   type TitikPengganti,
 } from "@/lib/api";
+import {
+  bacaRiwayat,
+  keluarAkun,
+  useAkun,
+  useRiwayat,
+  waktuRelatif,
+  type ItemRiwayat,
+} from "@/lib/penyimpanan";
 import { useSesiServer } from "@/lib/use-sesi-server";
 import type {
   AsumsiOmzet,
@@ -90,17 +98,55 @@ export default function DashboardPage() {
       setSesi((prev) => tambahPesan(prev, { peran: "sistem", judul, isi })),
     [],
   );
-  const ikutiSesi = useSesiServer(
+  const { ikuti: ikutiSesi, berhenti } = useSesiServer(
     setSesi,
     useCallback(
-      () =>
-        beriTahu(
-          "Sambungan terputus",
-          "Server tidak bisa dihubungi. Analisismu tersimpan, coba lagi beberapa saat lagi.",
-        ),
+      (hilang: boolean) =>
+        hilang
+          ? beriTahu(
+              "Analisis tidak ditemukan",
+              "Analisis ini sudah tidak tersimpan di server. Kirim brief baru untuk memulai lagi.",
+            )
+          : beriTahu(
+              "Sambungan terputus",
+              "Server tidak bisa dihubungi. Analisismu tersimpan, coba lagi beberapa saat lagi.",
+            ),
       [beriTahu],
     ),
   );
+
+  const riwayat = useRiwayat();
+  const akun = useAkun();
+
+  const bersihkan = useCallback(() => {
+    setTitikBaru(null);
+    setFokus(null);
+    setPetaPenuh(false);
+  }, []);
+
+  const bukaSesi = useCallback(
+    (item: ItemRiwayat) => {
+      bersihkan();
+      aksesRef.current = item;
+      setSesi({ ...createInitialSesi(), id: item.id, nama: item.nama });
+      void ikutiSesi(item);
+    },
+    [bersihkan, ikutiSesi],
+  );
+
+  const mulaiBaru = () => {
+    berhenti();
+    bersihkan();
+    aksesRef.current = null;
+    setSesi(createInitialSesi());
+  };
+
+  // Alamat halaman memuat id sesi, jadi memuat ulang membuka sesi yang sama.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("sesi");
+    const item = bacaRiwayat().find((r) => r.id === id);
+    if (item) bukaSesi(item);
+  }, [bukaSesi]);
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
@@ -183,16 +229,18 @@ export default function DashboardPage() {
     try {
       const akses = await buatSesi(brief, titik);
       aksesRef.current = akses;
-      setTitikBaru(null);
-      setFokus(null);
-      setPetaPenuh(false);
+      bersihkan();
+      window.history.replaceState(null, "", `/dashboard?sesi=${akses.id}`);
       setSesi((prev) => ({
         ...createInitialSesi(),
         id: akses.id,
         status: "menyusun_rencana",
         brief,
         titik,
-        pesan: prev.pesan,
+        // Pesan brief yang barusan dikirim diganti versi server begitu datang.
+        pesan: prev.pesan.map((p, i) =>
+          i === prev.pesan.length - 1 ? { ...p, id: `${akses.id}-brief` } : p,
+        ),
       }));
       void ikutiSesi(akses);
       return true;
@@ -211,7 +259,9 @@ export default function DashboardPage() {
           judul:
             galat instanceof GalatApi && KODE_BRIEF.has(galat.kode)
               ? "Agen butuh info tambahan"
-              : "Brief belum terkirim",
+              : galat instanceof GalatApi && galat.kode === "KUOTA_HABIS"
+                ? "Batas harian tercapai"
+                : "Brief belum terkirim",
           isi: pesanGalat(galat),
         }),
       );
@@ -326,7 +376,9 @@ export default function DashboardPage() {
             collapsed={sidebarCollapsed}
             onToggle={() => setSidebarCollapsed((v) => !v)}
             active="dashboard"
-            recent={CONTOH_RIWAYAT_SESI}
+            riwayat={riwayat}
+            onBaru={mulaiBaru}
+            onBuka={bukaSesi}
           />
         </div>
 
@@ -484,11 +536,15 @@ export default function DashboardPage() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    window.history.replaceState(null, "", "/dashboard");
+                    mulaiBaru();
+                  }}
                   className="flex w-full items-center gap-3 rounded-[10px] bg-[#F7F7F6] px-3 py-2.5 text-left text-[14px] font-medium text-[#1A1A1A]"
                 >
                   <PlusCircle size={18} aria-hidden="true" />
-                  <span>Analisis Lokasi</span>
+                  <span>Analisis baru</span>
                 </button>
                 <Link
                   href="/dashboard/laporan"
@@ -500,42 +556,55 @@ export default function DashboardPage() {
                 </Link>
               </nav>
 
-              <div className="mt-6 border-t border-[#ECECEA] pt-4">
-                <p className="px-3 pb-2 text-[11px] font-medium tracking-[0.06em] text-[#8C8C88] uppercase">
-                  Sesi terbaru
-                </p>
-                <ul className="space-y-1">
-                  {CONTOH_RIWAYAT_SESI.map((s) => (
-                    <li key={s.id}>
-                      <div className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left text-[#5C5C59]">
-                        <span
-                          className="h-1.5 w-1.5 flex-none rounded-full bg-[#C9C9C6]"
-                          aria-hidden="true"
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px]">
+              {riwayat.length > 0 && (
+                <div className="mt-6 border-t border-[#ECECEA] pt-4">
+                  <p className="px-3 pb-2 text-[11px] font-medium tracking-[0.06em] text-[#6B6B68] uppercase">
+                    Terbaru
+                  </p>
+                  <ul className="space-y-1">
+                    {riwayat.slice(0, 5).map((s) => (
+                      <li key={s.id}>
+                        <Link
+                          href={`/dashboard?sesi=${s.id}`}
+                          onClick={() => {
+                            setMobileMenuOpen(false);
+                            bukaSesi(s);
+                          }}
+                          className="block rounded-[10px] px-3 py-2.5 text-[#5C5C59] hover:bg-[#F7F7F6]"
+                        >
+                          <span className="block truncate text-[13px] text-[#1A1A1A]">
                             {s.nama}
                           </span>
-                          <span className="block text-[11px] text-[#8C8C88]">
-                            {s.waktu} · Contoh
+                          <span className="block text-[11px] text-[#6B6B68]">
+                            {waktuRelatif(s.dibuat)}
                           </span>
-                        </span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
 
             <div className="border-t border-[#ECECEA] p-3">
-              <Link
-                href="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] text-[#5C5C59] hover:bg-[#F7F7F6] hover:text-[#1A1A1A]"
-              >
-                <LogOut size={18} aria-hidden="true" />
-                <span>Keluar</span>
-              </Link>
+              {akun ? (
+                <button
+                  type="button"
+                  onClick={keluarAkun}
+                  className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] text-[#5C5C59] hover:bg-[#F7F7F6] hover:text-[#1A1A1A]"
+                >
+                  <LogOut size={18} aria-hidden="true" />
+                  <span>Keluar dari akun demo</span>
+                </button>
+              ) : (
+                <Link
+                  href="/login"
+                  className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] text-[#5C5C59] hover:bg-[#F7F7F6] hover:text-[#1A1A1A]"
+                >
+                  <LogIn size={18} aria-hidden="true" />
+                  <span>Masuk (opsional)</span>
+                </Link>
+              )}
             </div>
           </div>
         </div>

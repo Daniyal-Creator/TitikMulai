@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { RencanaAgen } from "./analisis-types";
+import { bacaAkun, idPengunjung } from "./penyimpanan";
 
 // Klien API backend. Semua balasan diperiksa sebelum dipakai komponen.
 
@@ -115,6 +116,7 @@ const sesiServerSchema = z.object({
   brief_teks: z.string(),
   brief: z.object({ jenis_usaha: jenisUsahaSchema }),
   titik: z.object({ lat: z.number(), lon: z.number(), nama: z.string() }),
+  dibuat: z.string(),
   rencana: rencanaSchema.nullable(),
   hasil: hasilSchema.nullable(),
   kejadian: z.array(
@@ -205,12 +207,28 @@ export const cekTitik = (lat: number, lon: number) =>
 export const buatSesi = (
   brief: string,
   titik: { lat: number; lon: number; nama?: string },
-) =>
-  kirim("/sesi", sesiBaruSchema, {
-    brief,
-    lat: titik.lat,
-    lon: titik.lon,
-    nama: titik.nama?.slice(0, 120),
+) => {
+  const akun = bacaAkun();
+  return kirim(
+    "/sesi",
+    sesiBaruSchema,
+    {
+      brief,
+      lat: titik.lat,
+      lon: titik.lon,
+      nama: titik.nama?.slice(0, 120),
+    },
+    {
+      "X-Pengunjung": idPengunjung(),
+      ...(akun && { Authorization: `Bearer ${akun.token}` }),
+    },
+  );
+};
+
+export const masuk = (email: string, kataSandi: string) =>
+  kirim("/masuk", z.object({ token: z.string(), nama: z.string() }), {
+    email,
+    kata_sandi: kataSandi,
   });
 
 const kepala = (sesi: SesiBaru) => ({ Authorization: `Bearer ${sesi.token}` });
@@ -253,7 +271,10 @@ export async function bacaKejadian(
     signal,
   });
   if (!balasan.ok || !balasan.body) {
-    throw new GalatApi("TIDAK_TERHUBUNG", PESAN_UMUM);
+    throw new GalatApi(
+      balasan.status === 404 ? "SESI_TIDAK_ADA" : "TIDAK_TERHUBUNG",
+      PESAN_UMUM,
+    );
   }
   const pembaca = balasan.body.pipeThrough(new TextDecoderStream()).getReader();
   let sisa = "";

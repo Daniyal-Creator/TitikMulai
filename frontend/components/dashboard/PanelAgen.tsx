@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
   ChevronLeft,
@@ -78,6 +78,14 @@ export function PanelAgen({
   onToggleMinimize,
 }: Props) {
   const [expanded, setExpanded] = useState(false);
+  const daftarPesanRef = useRef<HTMLDivElement>(null);
+  const pesanTerakhir = sesi.pesan.at(-1)?.id;
+  useEffect(() => {
+    // Pesan baru bisa berada di atas kartu keputusan, jadi pastikan terlihat.
+    daftarPesanRef.current
+      ?.querySelector(`[data-pesan="${pesanTerakhir}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [pesanTerakhir]);
 
   if (minimized) {
     return (
@@ -184,14 +192,18 @@ export function PanelAgen({
           </div>
         )}
 
-        <div className="space-y-4">
+        <div ref={daftarPesanRef} className="space-y-4">
           {sesi.pesan.map((pesan) => {
             if (pesan.peran === "pengguna") {
               const long = pesan.isi.length > 90;
               const text =
                 !expanded && long ? `${pesan.isi.slice(0, 90)}...` : pesan.isi;
               return (
-                <div key={pesan.id} className="flex justify-end">
+                <div
+                  key={pesan.id}
+                  data-pesan={pesan.id}
+                  className="flex justify-end"
+                >
                   <div className="max-w-[88%] rounded-[16px] rounded-br-[6px] bg-[#F7F7F6] px-4 py-3">
                     <p className="text-[13px] leading-6 text-[#1A1A1A]">
                       {text}
@@ -214,7 +226,11 @@ export function PanelAgen({
             }
 
             return (
-              <div key={pesan.id} className="border-t border-[#ECECEA] pt-4">
+              <div
+                key={pesan.id}
+                data-pesan={pesan.id}
+                className="border-t border-[#ECECEA] pt-4"
+              >
                 <p className="text-[10px] font-medium tracking-[0.06em] text-[#8C8C88] uppercase">
                   {pesan.judul ?? "Agen"}
                 </p>

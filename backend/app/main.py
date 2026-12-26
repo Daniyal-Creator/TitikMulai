@@ -11,7 +11,7 @@ from psycopg_pool import PoolTimeout
 
 from app.agen.graf import buat_graf
 from app.agen.pelari import Pelari
-from app.api import peta, sesi, titik, uji
+from app.api import akun, peta, sesi, titik, uji
 from app.api.galat import Tolak, balas_tolak
 from app.config import pengaturan
 from app.db.pool import buat_pool, buat_pool_checkpoint
@@ -42,6 +42,7 @@ v1 = APIRouter(prefix="/api/v1")
 v1.include_router(peta.router)
 v1.include_router(titik.router)
 v1.include_router(sesi.router)
+v1.include_router(akun.router)
 if pengaturan().uji_deploy:
     v1.include_router(uji.router)
 

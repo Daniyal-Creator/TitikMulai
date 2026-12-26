@@ -121,7 +121,14 @@ function pesanDariServer(server: SesiServer): PesanAgen[] {
     const kejadian = server.kejadian.find((k) => k.isi.status === status);
     return kejadian ? jam(new Date(kejadian.dibuat)) : "";
   };
-  const pesan: PesanAgen[] = [];
+  const pesan: PesanAgen[] = [
+    {
+      id: `${server.id}-brief`,
+      peran: "pengguna",
+      isi: server.brief_teks,
+      waktu: jam(new Date(server.dibuat)),
+    },
+  ];
   if (server.rencana) {
     pesan.push({
       id: `${server.id}-rencana`,
@@ -161,6 +168,9 @@ function pesanDariServer(server: SesiServer): PesanAgen[] {
   return pesan;
 }
 
+export const namaSesi = (server: SesiServer) =>
+  `${NAMA_JENIS[server.brief.jenis_usaha]} - ${server.titik.nama}`;
+
 /** Keadaan di layar selalu mengikuti server. Pesan sebelum sesi ini dipertahankan. */
 export function dariServer(
   sesi: SesiAnalisis,
@@ -170,7 +180,7 @@ export function dariServer(
   return {
     ...sesi,
     id: server.id,
-    nama: `${NAMA_JENIS[server.brief.jenis_usaha]} - ${server.titik.nama}`,
+    nama: namaSesi(server),
     status: server.status,
     brief: server.brief_teks,
     jenisUsaha: server.brief.jenis_usaha,

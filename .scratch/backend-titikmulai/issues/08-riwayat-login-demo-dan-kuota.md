@@ -8,11 +8,11 @@
 
 **PR:** 2
 
-**Status:** ready-for-agent
+**Status:** selesai
 
 ## Syarat selesai
 
-- [ ] Memuat ulang halaman mengembalikan sesi yang sama.
-- [ ] Sesi tidak bisa dibuka tanpa tokennya.
-- [ ] Halaman daftar tidak bisa dicapai dari menu atau tautan.
-- [ ] Kuota habis memunculkan pesan yang jelas.
+- [x] Memuat ulang halaman mengembalikan sesi yang sama.
+- [x] Sesi tidak bisa dibuka tanpa tokennya.
+- [x] Halaman daftar tidak bisa dicapai dari menu atau tautan.
+- [x] Kuota habis memunculkan pesan yang jelas.

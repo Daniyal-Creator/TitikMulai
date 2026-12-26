@@ -22,6 +22,7 @@ from app.agen.kejadian import catat_di, ubah_status
 from app.agen.pelari import STATUS_KERJA, Pelari
 from app.agen.rencana import PilihanPengguna, Rencana
 from app.api.galat import Tolak
+from app.api.kuota import pakai_kuota
 from app.api.titik import Titik
 from app.db.pool import Koneksi
 from app.tools.cek_wilayah_layanan import HasilCek, cek_titik
@@ -83,10 +84,11 @@ def _tolak_titik(hasil: HasilCek) -> tuple[str, str]:
 
 
 @router.post("", status_code=201)
-async def buat(baru: SesiBaru, koneksi: Koneksi) -> SesiDibuat:
+async def buat(baru: SesiBaru, koneksi: Koneksi, request: Request) -> SesiDibuat:
     brief = urai_dengan_aturan(baru.brief)
     _tolak_brief(brief)
     nama, blok = _tolak_titik(await cek_titik(koneksi, baru.lat, baru.lon))
+    await pakai_kuota(koneksi, request)
     nama = baru.nama or nama
     token = secrets.token_urlsafe(32)
     hasil = await koneksi.execute(

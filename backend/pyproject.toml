@@ -10,6 +10,7 @@ dependencies = [
   "numpy>=2.4",
   "psycopg[binary,pool]>=3.3.10",
   "pydantic-settings>=2.10",
+  "tzdata>=2025.2",
   "uvicorn>=0.58.0",
   "weasyprint>=70.0",
 ]
