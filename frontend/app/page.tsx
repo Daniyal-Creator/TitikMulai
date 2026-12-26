@@ -6,23 +6,17 @@ import { TravelSection } from "@/components/TravelSection";
 import { FeaturesAccordion } from "@/components/FeaturesAccordion";
 import { ReportShowcase } from "@/components/ReportShowcase";
 import { Footer } from "@/components/Footer";
-import { CustomCursor } from "@/components/CustomCursor";
-import { ScrollProgress } from "@/components/ScrollProgress";
-import { Marquee } from "@/components/Marquee";
 
 export default function Home() {
   return (
     <>
-      <CustomCursor />
-      <ScrollProgress />
       <Navbar />
       <main>
         <Hero />
-        <Marquee />
-        <ApproachCarousel />
+        <FeaturesAccordion />
         <DiscoverGrid />
         <TravelSection />
-        <FeaturesAccordion />
+        <ApproachCarousel />
         <ReportShowcase />
       </main>
       <Footer />

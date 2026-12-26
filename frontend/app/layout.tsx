@@ -5,6 +5,7 @@ import {
   Pinyon_Script,
 } from "next/font/google";
 import "./globals.css";
+import { SmoothScroll } from "@/components/SmoothScroll";
 
 const instrumentSans = Instrument_Sans({
   variable: "--font-instrument-sans",
@@ -40,7 +41,7 @@ export default function RootLayout({
       className={`${instrumentSans.variable} ${instrumentSerif.variable} ${pinyonScript.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-cream text-black font-sans">
-        {children}
+        <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>
   );

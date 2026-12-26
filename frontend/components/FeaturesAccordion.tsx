@@ -18,7 +18,7 @@ export function FeaturesAccordion() {
               Fitur Utama
             </p>
             <h2 className="mt-4 font-serif text-[42px] leading-[1.1] tracking-tight text-black sm:text-[58px]">
-              Semua yang kamu butuhkan{" "}
+              Semua yang kamu butuhkan <br />
               <span className="font-script text-[1.1em]">sebelum mulai.</span>
             </h2>
           </div>
