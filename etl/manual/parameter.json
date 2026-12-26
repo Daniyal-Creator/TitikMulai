@@ -69,8 +69,8 @@
     "jarak_min_m": 125,
     "pesaing_tak_tercatat": {
       "jumlah": {
-        "coffee_shop": 0,
-        "kedai_makanan": 0
+        "coffee_shop": 5,
+        "kedai_makanan": 20
       },
       "jarak_m": 250
     }

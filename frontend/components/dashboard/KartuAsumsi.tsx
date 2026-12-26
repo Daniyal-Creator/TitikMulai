@@ -210,7 +210,8 @@ export function KartuAsumsi({
 
       <p className="mt-4 rounded-[10px] bg-[#F7F7F6] px-3 py-2 text-[11px] leading-4 text-[#5C5C59]">
         Ini perkiraan omzet, bukan laba. Belum dikurangi sewa, gaji, dan bahan.
-        Belanja per orang dari BPS Kota Bogor 2025.
+        Belanja per orang dari BPS Kota Bogor 2025. Perhitungannya menganggap
+        ada pesaing di sekitar yang belum tercatat di peta.
       </p>
 
       {terkunci ? (

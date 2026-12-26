@@ -382,13 +382,14 @@ Skor di Peta Blok bisa berbeda dari panel hasil, karena panel memakai bobot Renc
 ## 7. Estimasi Omzet
 
 ```python
-def omzet(sel, kompetitor, titik, A, belanja, porsi_siang, lam, d_min=125):
+def omzet(sel, kompetitor, titik, A, belanja, porsi_siang, lam, n_tak_tercatat, d_min=125):
     """sel: [(x, y, penduduk, populasi_siang)], koordinat dalam meter."""
     d = lambda a, b: max(d_min, ((a[0]-b[0])**2 + (a[1]-b[1])**2) ** 0.5)
     total = 0.0
     for s in sel:
         saya = A / d(s, titik) ** lam
         lain = sum(1.0 / d(s, k) ** lam for k in kompetitor)
+        lain += n_tak_tercatat / 250 ** lam
         total += saya / (saya + lain) * (s[2] + s[3] * porsi_siang) * belanja
     return total
 ```
@@ -405,15 +406,16 @@ def omzet(sel, kompetitor, titik, A, belanja, porsi_siang, lam, d_min=125):
 
 **Parameter:**
 
-| Parameter                                       | Nilai                                                  | Bisa diubah pengguna                   |
-| ----------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| A toko pengguna: kecil / sedang / besar         | 0,6 / 1,0 / 1,6 (awal)                                 | Ya                                     |
-| A kompetitor                                    | 1,0                                                    | Tidak                                  |
-| Porsi Populasi Siang yang menjadi pembeli       | 0,30 (awal)                                            | Ya                                     |
-| Porsi belanja coffee shop / kedai makanan       | 10% / 40% (awal) dari belanja makanan dan minuman jadi | Ya, sebagai rupiah per orang per bulan |
-| Pengeluaran makanan dan minuman jadi per kapita | Diisi dari BPS. Aplikasi menolak menyala kalau kosong  | Tidak                                  |
-| Harga per transaksi                             | Rp25.000 / Rp20.000 (awal)                             | Ya                                     |
-| Hari buka per bulan                             | 30 (awal)                                              | Tidak                                  |
+| Parameter                                        | Nilai                                                  | Bisa diubah pengguna                   |
+| ------------------------------------------------ | ------------------------------------------------------ | -------------------------------------- |
+| A toko pengguna: kecil / sedang / besar          | 0,6 / 1,0 / 1,6 (awal)                                 | Ya                                     |
+| A kompetitor                                     | 1,0                                                    | Tidak                                  |
+| Porsi Populasi Siang yang menjadi pembeli        | 0,30 (awal)                                            | Ya                                     |
+| Porsi belanja coffee shop / kedai makanan        | 10% / 40% (awal) dari belanja makanan dan minuman jadi | Ya, sebagai rupiah per orang per bulan |
+| Pengeluaran makanan dan minuman jadi per kapita  | Diisi dari BPS. Aplikasi menolak menyala kalau kosong  | Tidak                                  |
+| Pesaing tak tercatat coffee shop / kedai makanan | 5 / 20 pada jarak 250 m (awal)                         | Tidak                                  |
+| Harga per transaksi                              | Rp25.000 / Rp20.000 (awal)                             | Ya                                     |
+| Hari buka per bulan                              | 30 (awal)                                              | Tidak                                  |
 
 Transaksi per hari = omzet moderat ÷ harga per transaksi ÷ hari buka. Tampilkan omzet dibulatkan ke Rp100.000 terdekat.
 

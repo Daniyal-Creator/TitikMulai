@@ -8,7 +8,7 @@
 
 **PR:** 4
 
-**Status:** menunggu keputusan pesaing tak tercatat
+**Status:** selesai
 
 ## Syarat selesai
 
@@ -30,4 +30,4 @@ Koreksi yang diuji menambahkan sejumlah usaha sejenis yang dianggap selalu ada 2
 | Kedai makanan | 0 (rumus PRD)        | Rp300 juta             | 500                | −0,44                   |
 | Kedai makanan | 20 (usulan)          | Rp72 juta              | 120                | +0,56                   |
 
-Nilai usulan adalah asumsi, bukan hasil kalibrasi. Survei transaksi harian beberapa gerai bisa memperbaikinya. Parameternya `omzet.pesaing_tak_tercatat` di `etl/manual/parameter.json`, dan sekarang masih 0.
+Nilai usulan adalah asumsi, bukan hasil kalibrasi. Survei transaksi harian beberapa gerai bisa memperbaikinya. Parameternya `omzet.pesaing_tak_tercatat` di `etl/manual/parameter.json`. Usulan ini disetujui pada 26 Desember 2026.
