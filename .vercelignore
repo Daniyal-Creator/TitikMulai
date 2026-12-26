@@ -1,0 +1,8 @@
+# Data mentah, tes, dan dokumen tidak dibutuhkan server.
+etl/
+docs/
+.scratch/
+.claude/
+backend/tests/
+**/.venv/
+**/node_modules/

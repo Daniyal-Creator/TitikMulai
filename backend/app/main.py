@@ -8,7 +8,7 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.middleware.gzip import GZipMiddleware
 from psycopg_pool import PoolTimeout
 
-from app.api import peta
+from app.api import peta, uji
 from app.config import pengaturan
 from app.db.pool import buat_pool
 
@@ -31,6 +31,8 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 v1 = APIRouter(prefix="/api/v1")
 v1.include_router(peta.router)
+if pengaturan().uji_deploy:
+    v1.include_router(uji.router)
 
 
 @v1.get("/sehat", tags=["sistem"])

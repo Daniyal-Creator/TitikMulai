@@ -9,6 +9,7 @@ dependencies = [
   "psycopg[binary,pool]>=3.3.10",
   "pydantic-settings>=2.10",
   "uvicorn>=0.58.0",
+  "weasyprint>=70.0",
 ]
 
 [dependency-groups]

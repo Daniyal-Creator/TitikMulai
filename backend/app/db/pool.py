@@ -10,7 +10,7 @@ from psycopg_pool import AsyncConnectionPool
 
 def buat_pool(url: str) -> AsyncConnectionPool:
     # Server live bisa berjalan lebih dari satu, jadi jatah tiap server dibuat kecil.
-    return AsyncConnectionPool(url, min_size=0, max_size=5, open=False, timeout=10)
+    return AsyncConnectionPool(url, min_size=0, max_size=3, open=False, timeout=10)
 
 
 async def _koneksi(request: Request) -> AsyncIterator[AsyncConnection]:
