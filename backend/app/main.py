@@ -16,7 +16,7 @@ from app.api import akun, kirim, laporan, peta, sesi, titik
 from app.api.galat import Tolak, balas_tolak
 from app.config import pengaturan
 from app.db.pool import buat_pool, buat_pool_checkpoint
-from app.tools.kirim_whatsapp import PengirimTiruan
+from app.tools.kirim_whatsapp import buat_pengirim
 
 
 @asynccontextmanager
@@ -28,7 +28,7 @@ async def siklus_hidup(app: FastAPI) -> AsyncIterator[None]:
         app.state.pool = pool
         app.state.pelari = pelari
         app.state.llm = llm
-        app.state.pengirim = PengirimTiruan()
+        app.state.pengirim = buat_pengirim(pengaturan())
         yield
         await pelari.tutup()
         await llm.tutup()

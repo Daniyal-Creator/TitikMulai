@@ -81,6 +81,15 @@ async def tinjau(
         raise Tolak(
             422, "NOMOR_TIDAK_VALID", "Isi nomor ponsel Indonesia, misalnya 0812 3456 7890."
         )
+    p = pengaturan()
+    if p.wa_mode == "daftar_izin" and nomor not in map(
+        normalkan_nomor, p.wa_daftar_izin.split(",")
+    ):
+        raise Tolak(
+            403,
+            "NOMOR_TIDAK_DIIZINKAN",
+            "Saat ini pesan hanya bisa dikirim ke nomor tim. Bagikan laporan lewat tautan.",
+        )
     await buang_kedaluwarsa(koneksi)
     hasil = await koneksi.execute("select token from tm.laporan where sesi_id = %s", (sesi["id"],))
     laporan = await hasil.fetchone()
@@ -90,7 +99,7 @@ async def tinjau(
         nama,
         sesi["brief"]["jenis_usaha"],
         sesi["hasil"],
-        f"{pengaturan().alamat_publik}/api/v1/laporan/{laporan[0]}.pdf",
+        f"{p.alamat_publik}/api/v1/laporan/{laporan[0]}.pdf",
     )
     # Status dikunci sebentar, supaya nomor tidak tersimpan setelah keputusannya dibuat.
     hasil = await koneksi.execute(

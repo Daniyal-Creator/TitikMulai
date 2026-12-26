@@ -46,8 +46,9 @@ def koneksi(url_uji: str) -> Iterator[psycopg.Connection]:
 def klien_api(url_uji: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     """Aplikasi sungguhan yang terhubung ke database tes."""
     monkeypatch.setenv("DATABASE_URL", url_uji)
-    # Tes tidak pernah memanggil AI sungguhan, walaupun kuncinya ada di .env.
+    # Tes tidak pernah memanggil AI atau WhatsApp sungguhan, walaupun kuncinya ada di .env.
     monkeypatch.setenv("LLM_MODE", "mati")
+    monkeypatch.setenv("FONNTE_TOKEN", "")
     pengaturan.cache_clear()
     from app.main import app
 

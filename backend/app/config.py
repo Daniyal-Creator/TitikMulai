@@ -28,6 +28,11 @@ class Pengaturan(BaseSettings):
     kuota_demo: int = 30
     kuota_kirim_pengunjung: int = 3
     kuota_kirim_total: int = 50
+    # Tanpa token, pengiriman hanya simulasi.
+    fonnte_token: str = ""
+    # "daftar_izin" hanya menerima nomor di WA_DAFTAR_IZIN, dipisah koma.
+    wa_mode: Literal["terbuka", "daftar_izin"] = "terbuka"
+    wa_daftar_izin: str = ""
 
     # Tanpa kunci atau dengan mode "mati", aplikasi memakai rencana standar tanpa AI.
     gemini_api_key: str = ""
