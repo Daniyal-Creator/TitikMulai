@@ -134,19 +134,21 @@ export default function DashboardPage() {
     [bersihkan, ikutiSesi],
   );
 
-  const mulaiBaru = () => {
+  const mulaiBaru = useCallback(() => {
     berhenti();
     bersihkan();
     aksesRef.current = null;
     setSesi(createInitialSesi());
-  };
+  }, [berhenti, bersihkan]);
 
-  // Alamat halaman memuat id sesi, jadi memuat ulang membuka sesi yang sama.
+  // Alamat halaman memuat id sesi, jadi memuat ulang membuka sesi yang sama. Efek ini juga
+  // berjalan saat pengguna kembali dari halaman lain.
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("sesi");
     const item = bacaRiwayat().find((r) => r.id === id);
     if (item) bukaSesi(item);
-  }, [bukaSesi]);
+    else mulaiBaru();
+  }, [bukaSesi, mulaiBaru]);
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
