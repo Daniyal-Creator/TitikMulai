@@ -58,6 +58,7 @@ export default function DashboardPage() {
   const [activeLayers, setActiveLayers] =
     useState<Set<LayerPeta>>(DEFAULT_LAYERS);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [panelMinimized, setPanelMinimized] = useState(false);
 
   useEffect(() => {
     const sync = () => {
@@ -69,7 +70,6 @@ export default function DashboardPage() {
     return () => window.removeEventListener("resize", sync);
   }, []);
   const [panelWide, setPanelWide] = useState(false);
-  const [panelMinimized, setPanelMinimized] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [dialogTolak, setDialogTolak] = useState(false);
   const [pendingTitik, setPendingTitik] = useState<TitikKoordinat | null>(null);
