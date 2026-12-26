@@ -1,11 +1,12 @@
 # Tech Spec — TitikMulai
 
-|                 |                                                                         |
-| --------------- | ----------------------------------------------------------------------- |
-| Versi           | 1.0 · 23 Desember 2026                                                  |
-| Acuan           | [PRD v1.2](PRD.md) (disetujui tim). Bila bertentangan, PRD yang berlaku |
-| Glosarium       | [CONTEXT.md](../CONTEXT.md)                                             |
-| Target _deploy_ | 4 Januari 2027. Kode dibekukan 6 Januari 2027, 23.59 WIB                |
+|                 |                                                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------------------- |
+| Versi           | 1.0 · 23 Desember 2026                                                                                        |
+| Acuan           | [PRD v1.2](PRD.md) (disetujui tim). Bila bertentangan, PRD yang berlaku                                       |
+| Perubahan       | Hosting backend, cara menjalankan agen, dan penyimpanan riwayat mengikuti [plan 26 Desember](PLAN-BACKEND.md) |
+| Glosarium       | [CONTEXT.md](../CONTEXT.md)                                                                                   |
+| Target _deploy_ | 4 Januari 2027. Kode dibekukan 6 Januari 2027, 23.59 WIB                                                      |
 
 Dokumen ini menjelaskan **cara membangun** isi PRD. Nilai bertanda **(awal)** adalah usulan untuk hal yang belum ditetapkan PRD. Semuanya disimpan sebagai parameter, jadi bisa diubah tanpa mengubah kode.
 
@@ -24,7 +25,7 @@ PRD bagian 12 dan 18 masih membuka beberapa pilihan. Spec ini memilih:
 | Model utama      | `gemini-3.8-flash`                                       | Stabil, mendukung _function calling_ dan keluaran terstruktur, ada kuota gratis                      |
 | Model cadangan   | `gemini-3.5-flash-lite`                                  | Kemampuan yang dibutuhkan sama, model berbeda                                                        |
 | Peta             | **MapLibre GL** + _tile_ OpenFreeMap                     | Ribuan Blok digambar lewat WebGL, tanpa kunci API                                                    |
-| Hosting backend  | **Railway** (Docker, satu _instance_)                    | Selalu menyala, cocok untuk SSE dan pustaka sistem WeasyPrint                                        |
+| Hosting backend  | **Vercel** Container Runtime (Docker), cadangan Railway  | Satu akun dan satu alamat dengan frontend. Dockerfile memuat pustaka sistem WeasyPrint               |
 | PDF              | **WeasyPrint**                                           | Laporan ditulis sebagai HTML/CSS                                                                     |
 | WhatsApp         | **Fonnte**                                               | Cukup satu panggilan HTTP                                                                            |
 | Pencarian alamat | Tabel nama tempat dan jalan dari OSM di database sendiri | PRD bagian 10 melarang panggilan ke sumber data luar saat analisis                                   |
@@ -61,7 +62,7 @@ flowchart LR
   U[Browser] -->|HTTPS + SSE| B
   U -->|halaman| V[Next.js · Vercel]
   U -->|tile peta| T[OpenFreeMap]
-  subgraph R[Railway]
+  subgraph R[Vercel Container]
     B[FastAPI] --> G[Graf agen LangGraph]
     G --> K[12 tool Python]
     B --> P[WeasyPrint]
@@ -71,7 +72,7 @@ flowchart LR
   G -->|checkpoint| D
   P --> S[(Supabase Storage)]
   K -->|setelah Persetujuan Aksi| W[Fonnte] --> H[WhatsApp]
-  E[ETL offline] -->|BPS, OSM, PDDikti, Dapodik| D
+  E[ETL offline] -->|Dukcapil, BPS, OSM, PDDikti, Dapodik| D
 ```
 
 Prinsip yang mengikat semua modul:
@@ -636,7 +637,7 @@ Jenis kejadian: `status`, `tool_mulai`, `tool_selesai`, `tool_gagal`, `gerbang`,
 - Kejadian ditulis ke `tm.kejadian` lebih dulu, lalu dialirkan. Klien yang terputus mengirim `Last-Event-ID` dan menerima yang terlewat.
 - Kirim _ping_ tiap 15 detik.
 - Frontend memakai `fetch` dengan _stream_, bukan `EventSource`, karena `EventSource` tidak bisa mengirim header `Authorization`.
-- Frontend memanggil Railway langsung, tidak lewat _rewrite_ Vercel, supaya aliran tidak tertahan atau diputus.
+- Frontend dan backend berada di satu alamat. Aliran yang diputus Vercel setelah 300 detik disambung ulang oleh frontend.
 
 ---
 
@@ -731,12 +732,12 @@ Semua _tool_ analisis hanya membaca data, jadi aman diulang.
 
 ## 15. Pengujian
 
-| Tingkat | Alat               | Cakupan                                                                                       |
-| ------- | ------------------ | --------------------------------------------------------------------------------------------- |
-| Unit    | pytest             | `inti/`: bobot, Faktor Kompetitor, Huff, label, parser brief                                  |
-| Data    | pytest + database  | Total penduduk grid = total BPS (±1%), satu objek satu Faktor, ketiga status ada, nilai 0–100 |
-| Graf    | pytest, LLM tiruan | Tiga gerbang berhenti, tidak ada efek samping sebelum persetujuan                             |
-| E2E     | Playwright         | Skenario demo PRD bagian 13, dengan LLM hidup dan mati                                        |
+| Tingkat | Alat               | Cakupan                                                                                            |
+| ------- | ------------------ | -------------------------------------------------------------------------------------------------- |
+| Unit    | pytest             | `inti/`: bobot, Faktor Kompetitor, Huff, label, parser brief                                       |
+| Data    | pytest + database  | Total penduduk grid = total Dukcapil (±1%), satu objek satu Faktor, ketiga status ada, nilai 0–100 |
+| Graf    | pytest, LLM tiruan | Tiga gerbang berhenti, tidak ada efek samping sebelum persetujuan                                  |
+| E2E     | Playwright         | Skenario demo PRD bagian 13, dengan LLM hidup dan mati                                             |
 
 ### Syarat terima PRD
 
@@ -762,11 +763,11 @@ Hasil _ablation_ wajib memuat baris **"tanpa Faktor Kompetitor"** di samping sko
 | Bagian    | Tempat                  | Catatan                                                                                                              |
 | --------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Frontend  | Vercel                  | _Root directory_ `frontend/`                                                                                         |
-| Backend   | Railway                 | Dockerfile dengan Pango untuk WeasyPrint, 1 _instance_, 1 _worker_                                                   |
+| Backend   | Vercel (Container)      | Dockerfile dengan Pango untuk WeasyPrint, bisa lebih dari satu _instance_                                            |
 | Database  | Supabase                | Pakai _session pooler_, bukan _transaction pooler_                                                                   |
 | Cek rutin | Layanan _uptime_ gratis | Panggil `/sehat` tiap 5 menit. `/sehat` menjalankan kueri, sehingga proyek Supabase gratis tidak dianggap menganggur |
 
-Cukup satu _worker_, karena tugas agen berjalan di dalam proses.
+Cukup satu _worker_ per _instance_. Hak mengerjakan sesi dicatat di database, jadi dua _instance_ tidak mengerjakan sesi yang sama.
 
 ```text
 # backend
@@ -782,7 +783,7 @@ NEXT_PUBLIC_API_URL=     NEXT_PUBLIC_MAP_STYLE=https://tiles.openfreemap.org/sty
 
 **CI (GitHub Actions):** _lint_, cek tipe, pytest, vitest, dan _build_ di setiap _pull request_.
 
-**Pembekuan 6 Januari:** beri tag `lomba-final`, matikan _auto-deploy_ di Vercel dan Railway, simpan cadangan database, dan pastikan video direkam dari commit yang sama. Setelah itu, `LLM_MODE`, `WA_MODE`, dan kuota sebaiknya hanya disentuh untuk perawatan. Tanyakan ke panitia kalau ragu apakah suatu perubahan diperbolehkan.
+**Pembekuan 6 Januari:** beri tag `lomba-final`, matikan _auto-deploy_ di Vercel, simpan cadangan database, dan pastikan video direkam dari commit yang sama. Setelah itu, `LLM_MODE`, `WA_MODE`, dan kuota sebaiknya hanya disentuh untuk perawatan. Tanyakan ke panitia kalau ragu apakah suatu perubahan diperbolehkan.
 
 ---
 
@@ -800,7 +801,7 @@ Kontrak API dan bentuk JSON di bagian 8–10 disepakati lebih dulu. Dengan begit
 | 2–4 Jan      | Perbaikan, **rilis 4 Jan** | Uji `LLM_MODE=mati`                     | Perapian, poster                       | E2E 5 kali berturut-turut            |
 | 5–6 Jan      | Pembekuan                  | Cadangan                                | Poster final                           | Video, proposal, pengumpulan         |
 
-**Rilis ke Vercel dan Railway sejak 24 Desember** walaupun masih kosong, supaya masalah _deploy_ tidak muncul di hari terakhir.
+**Rilis ke Vercel sejak awal** walaupun masih kosong, supaya masalah _deploy_ tidak muncul di hari terakhir.
 
 **Kalau terlambat, pangkas dengan urutan ini:** lapisan Jenis Usaha terbaik → akun demo → kedai makanan. Tiga gerbang, log _tool call_, dan rencana bawaan tidak boleh dipangkas.
 

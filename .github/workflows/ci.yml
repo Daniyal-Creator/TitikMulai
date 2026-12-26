@@ -17,14 +17,41 @@ jobs:
     # Nama job dipakai branch protection. Jangan diubah tanpa mengubah pengaturan GitHub.
     name: Lint, tipe, tes, dan build
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: titikmulai
+          POSTGRES_PASSWORD: lokal
+          POSTGRES_DB: titikmulai
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U titikmulai"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version-file: package.json
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
-      # Typecheck, tes, dan build belum ada karena repo belum berisi kode aplikasi.
-      # Tambahkan di job ini bersama PR pertama yang membuat frontend/ atau backend/.
+
+      - name: Pasang dependensi frontend
+        run: npm ci
+        working-directory: frontend
+      - run: npm run cek:frontend
+
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Pasang dependensi backend
+        run: uv sync --locked
+        working-directory: backend
+      # Tes memakai kota buatan. Pemeriksaan data asli tidak dijalankan di CI.
+      - run: npm run cek:backend

@@ -14,6 +14,9 @@
 
 - [ ] `npm run lint`:
 - [ ] `npm run format:check`:
+- [ ] `npm run cek:frontend`:
+- [ ] `npm run cek:backend`:
+- [ ] `npm run cek:data` (bila ETL atau data berubah):
 
 <!-- Perubahan tampilan: sertakan screenshot mobile dan desktop. -->
 
