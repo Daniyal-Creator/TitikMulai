@@ -91,11 +91,23 @@ export function PieChartFaktor({ faktor, skorTotal }: Props) {
   const inner = 58;
 
   const slices = data.reduce<
-    { label: string; nilai: number; warna: string; start: number; end: number; persen: number }[]
+    {
+      label: string;
+      nilai: number;
+      warna: string;
+      start: number;
+      end: number;
+      persen: number;
+    }[]
   >((acc, d) => {
     const start = acc.length > 0 ? acc[acc.length - 1].end : 0;
     const sweep = (d.nilai / total) * 360;
-    acc.push({ ...d, start, end: start + sweep, persen: (d.nilai / total) * 100 });
+    acc.push({
+      ...d,
+      start,
+      end: start + sweep,
+      persen: (d.nilai / total) * 100,
+    });
     return acc;
   }, []);
 

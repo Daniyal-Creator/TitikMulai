@@ -34,15 +34,29 @@ function formatTanggal(iso?: string) {
 }
 
 function labelDayaTarik(nilai: string) {
-  const map: Record<string, string> = { kecil: "Kecil", sedang: "Sedang", besar: "Besar" };
+  const map: Record<string, string> = {
+    kecil: "Kecil",
+    sedang: "Sedang",
+    besar: "Besar",
+  };
   return map[nilai] ?? nilai;
 }
 
-export function LaporanAnalisa({ sesi, id, dibuat, penjelasan, catatan }: Props) {
+export function LaporanAnalisa({
+  sesi,
+  id,
+  dibuat,
+  penjelasan,
+  catatan,
+}: Props) {
   const tanggal = formatTanggal(dibuat);
   const kompetitor = sesi.jumlahKompetitor;
-  const populasiSiang = sesi.faktor?.find((f) => f.kunci === "aktivitas")?.nilaiMentah;
-  const catatanList = (catatan ?? []).filter((c) => typeof c === "string" && c.trim().length > 0);
+  const populasiSiang = sesi.faktor?.find(
+    (f) => f.kunci === "aktivitas",
+  )?.nilaiMentah;
+  const catatanList = (catatan ?? []).filter(
+    (c) => typeof c === "string" && c.trim().length > 0,
+  );
 
   const metrik = [
     {
@@ -71,7 +85,8 @@ export function LaporanAnalisa({ sesi, id, dibuat, penjelasan, catatan }: Props)
     },
     {
       label: "Populasi Siang",
-      value: populasiSiang != null ? `${formatAngka(populasiSiang)} orang` : "-",
+      value:
+        populasiSiang != null ? `${formatAngka(populasiSiang)} orang` : "-",
       sub: `Estimasi dalam radius ${formatAngka(sesi.rencana?.radiusAnalisisM ?? 1000)} m`,
       icon: Users,
       iconBg: "bg-[#E07A9A]",
@@ -131,7 +146,11 @@ export function LaporanAnalisa({ sesi, id, dibuat, penjelasan, catatan }: Props)
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-[#5C5C59]">
               {sesi.titik?.nama && (
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin size={14} className="text-[#8C8C88]" aria-hidden="true" />
+                  <MapPin
+                    size={14}
+                    className="text-[#8C8C88]"
+                    aria-hidden="true"
+                  />
                   {sesi.titik.nama}
                 </span>
               )}
@@ -150,7 +169,9 @@ export function LaporanAnalisa({ sesi, id, dibuat, penjelasan, catatan }: Props)
             </p>
             <p className="mt-1 text-[32px] font-semibold leading-none text-[#1A1A1A]">
               {sesi.skor != null ? sesi.skor : "-"}
-              <span className="text-[16px] font-medium text-[#8C8C88]">/100</span>
+              <span className="text-[16px] font-medium text-[#8C8C88]">
+                /100
+              </span>
             </p>
             {sesi.labelSkor && (
               <p className="mt-2 inline-flex rounded-full bg-[#EDF7F0] px-2.5 py-1 text-[11px] font-medium text-[#2E7D4F]">
@@ -181,9 +202,13 @@ export function LaporanAnalisa({ sesi, id, dibuat, penjelasan, catatan }: Props)
                     <p className="mt-2 text-[14px] font-semibold leading-5 text-[#1A1A1A]">
                       {card.value}
                     </p>
-                    <p className="mt-1 text-[11px] text-[#8C8C88]">{card.sub}</p>
+                    <p className="mt-1 text-[11px] text-[#8C8C88]">
+                      {card.sub}
+                    </p>
                   </div>
-                  <div className={`flex h-9 w-9 flex-none items-center justify-center rounded-[10px] ${card.iconBg}`}>
+                  <div
+                    className={`flex h-9 w-9 flex-none items-center justify-center rounded-[10px] ${card.iconBg}`}
+                  >
                     <Icon size={18} className="text-white" aria-hidden="true" />
                   </div>
                 </div>
@@ -199,7 +224,9 @@ export function LaporanAnalisa({ sesi, id, dibuat, penjelasan, catatan }: Props)
         <div className="rounded-[14px] border border-[#ECECEA] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[13px] font-medium text-[#1A1A1A]">Rincian 6 Faktor</p>
+              <p className="text-[13px] font-medium text-[#1A1A1A]">
+                Rincian 6 Faktor
+              </p>
               <p className="mt-0.5 text-[11px] text-[#8C8C88]">
                 Nilai tiap faktor dibanding blok lain
               </p>
@@ -225,19 +252,26 @@ export function LaporanAnalisa({ sesi, id, dibuat, penjelasan, catatan }: Props)
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#EFEFED]">
                   <div
                     className="h-full rounded-full bg-[#457CA4]"
-                    style={{ width: `${Math.max(0, Math.min(100, f.persentil))}%` }}
+                    style={{
+                      width: `${Math.max(0, Math.min(100, f.persentil))}%`,
+                    }}
                   />
                 </div>
                 {f.keterangan && (
-                  <p className="mt-1 text-[11px] leading-5 text-[#5C5C59]">{f.keterangan}</p>
+                  <p className="mt-1 text-[11px] leading-5 text-[#5C5C59]">
+                    {f.keterangan}
+                  </p>
                 )}
                 <p className="mt-1 text-[10px] text-[#6B6B68]">
-                  Kontribusi {f.kontribusi.toFixed(1).replace(".", ",")} · Bobot {formatAngka(f.bobot)}% · Sumber: {f.sumber}
+                  Kontribusi {f.kontribusi.toFixed(1).replace(".", ",")} · Bobot{" "}
+                  {formatAngka(f.bobot)}% · Sumber: {f.sumber}
                 </p>
               </div>
             ))}
             {(sesi.faktor ?? []).length === 0 && (
-              <p className="text-[13px] text-[#5C5C59]">Data faktor belum tersedia.</p>
+              <p className="text-[13px] text-[#5C5C59]">
+                Data faktor belum tersedia.
+              </p>
             )}
           </div>
         </div>
@@ -245,25 +279,35 @@ export function LaporanAnalisa({ sesi, id, dibuat, penjelasan, catatan }: Props)
 
       {sesi.alternatif && sesi.alternatif.length > 0 && (
         <section className="rounded-[14px] border border-[#ECECEA] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-          <p className="text-[13px] font-medium text-[#1A1A1A]">Titik alternatif</p>
+          <p className="text-[13px] font-medium text-[#1A1A1A]">
+            Titik alternatif
+          </p>
           <p className="mt-0.5 text-[11px] text-[#8C8C88]">
             Lokasi lain di sekitar area analisis yang juga layak dipertimbangkan
           </p>
           <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
             {sesi.alternatif.map((a) => (
-              <div key={a.id} className="rounded-[12px] border border-[#F0F0EE] bg-[#FAFAF9] p-4">
+              <div
+                key={a.id}
+                className="rounded-[12px] border border-[#F0F0EE] bg-[#FAFAF9] p-4"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate text-[13px] font-medium text-[#1A1A1A]">{a.nama}</p>
+                    <p className="truncate text-[13px] font-medium text-[#1A1A1A]">
+                      {a.nama}
+                    </p>
                     <p className="mt-1 text-[11px] text-[#8C8C88]">
-                      Jarak {formatAngka(Math.round(a.jarakM))} m · Status {a.statusLahan === "layak" ? "Layak" : "Bersyarat"}
+                      Jarak {formatAngka(Math.round(a.jarakM))} m · Status{" "}
+                      {a.statusLahan === "layak" ? "Layak" : "Bersyarat"}
                     </p>
                   </div>
                   <span className="flex-none rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#1A1A1A] border border-[#ECECEA]">
                     {a.skor}/100
                   </span>
                 </div>
-                <p className="mt-3 text-[12px] leading-6 text-[#5C5C59]">{a.alasan}</p>
+                <p className="mt-3 text-[12px] leading-6 text-[#5C5C59]">
+                  {a.alasan}
+                </p>
               </div>
             ))}
           </div>
@@ -272,7 +316,9 @@ export function LaporanAnalisa({ sesi, id, dibuat, penjelasan, catatan }: Props)
 
       {sesi.omzet && (
         <section className="rounded-[14px] border border-[#ECECEA] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-          <p className="text-[13px] font-medium text-[#1A1A1A]">Estimasi omzet</p>
+          <p className="text-[13px] font-medium text-[#1A1A1A]">
+            Estimasi omzet
+          </p>
           <p className="mt-0.5 text-[11px] text-[#8C8C88]">
             Perkiraan kasar berdasarkan asumsi; bukan jaminan hasil usaha
           </p>
@@ -282,32 +328,54 @@ export function LaporanAnalisa({ sesi, id, dibuat, penjelasan, catatan }: Props)
               { label: "Moderat", nilai: sesi.omzet.moderat },
               { label: "Optimis", nilai: sesi.omzet.optimis },
             ].map((o) => (
-              <div key={o.label} className="rounded-[12px] border border-[#F0F0EE] bg-[#FAFAF9] p-4">
-                <p className="text-[11px] font-medium tracking-[0.04em] text-[#8C8C88] uppercase">{o.label}</p>
-                <p className="mt-2 text-[18px] font-semibold text-[#1A1A1A]">{formatRupiah(o.nilai)}</p>
+              <div
+                key={o.label}
+                className="rounded-[12px] border border-[#F0F0EE] bg-[#FAFAF9] p-4"
+              >
+                <p className="text-[11px] font-medium tracking-[0.04em] text-[#8C8C88] uppercase">
+                  {o.label}
+                </p>
+                <p className="mt-2 text-[18px] font-semibold text-[#1A1A1A]">
+                  {formatRupiah(o.nilai)}
+                </p>
                 <p className="mt-1 text-[11px] text-[#8C8C88]">per bulan</p>
               </div>
             ))}
           </div>
           <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#F0F0EE] pt-4 text-[12px] text-[#5C5C59] sm:grid-cols-2">
             <p>
-              <span className="font-medium text-[#1A1A1A]">Estimasi transaksi:</span>{" "}
+              <span className="font-medium text-[#1A1A1A]">
+                Estimasi transaksi:
+              </span>{" "}
               {formatAngka(sesi.omzet.transaksiHari)} transaksi/hari
             </p>
             {sesi.alasanDayaTarik && (
               <p>
-                <span className="font-medium text-[#1A1A1A]">Daya tarik:</span> {sesi.alasanDayaTarik}
+                <span className="font-medium text-[#1A1A1A]">Daya tarik:</span>{" "}
+                {sesi.alasanDayaTarik}
               </p>
             )}
           </div>
           {sesi.asumsi && (
             <div className="mt-4 rounded-[12px] bg-[#F7F7F6] p-4">
-              <p className="text-[12px] font-medium text-[#1A1A1A]">Asumsi yang dipakai</p>
+              <p className="text-[12px] font-medium text-[#1A1A1A]">
+                Asumsi yang dipakai
+              </p>
               <ul className="mt-2 space-y-1.5 text-[12px] leading-6 text-[#5C5C59]">
-                <li>Daya tarik lokasi: {labelDayaTarik(sesi.asumsi.dayaTarik)}</li>
-                <li>Porsi siang: {formatAngka(Math.round(sesi.asumsi.porsiSiang * 100))}%</li>
-                <li>Belanja per orang: {formatRupiah(sesi.asumsi.belanjaPerOrang)}</li>
-                <li>Harga per transaksi: {formatRupiah(sesi.asumsi.hargaPerTransaksi)}</li>
+                <li>
+                  Daya tarik lokasi: {labelDayaTarik(sesi.asumsi.dayaTarik)}
+                </li>
+                <li>
+                  Porsi siang:{" "}
+                  {formatAngka(Math.round(sesi.asumsi.porsiSiang * 100))}%
+                </li>
+                <li>
+                  Belanja per orang: {formatRupiah(sesi.asumsi.belanjaPerOrang)}
+                </li>
+                <li>
+                  Harga per transaksi:{" "}
+                  {formatRupiah(sesi.asumsi.hargaPerTransaksi)}
+                </li>
               </ul>
             </div>
           )}
@@ -316,11 +384,16 @@ export function LaporanAnalisa({ sesi, id, dibuat, penjelasan, catatan }: Props)
 
       {catatanList.length > 0 && (
         <section className="rounded-[14px] border border-[#ECECEA] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-          <p className="text-[13px] font-medium text-[#1A1A1A]">Catatan keterbatasan</p>
+          <p className="text-[13px] font-medium text-[#1A1A1A]">
+            Catatan keterbatasan
+          </p>
           <ul className="mt-3 space-y-2 text-[12px] leading-6 text-[#5C5C59]">
             {catatanList.map((c, i) => (
               <li key={i} className="flex gap-2">
-                <span className="mt-[7px] h-1.5 w-1.5 flex-none rounded-full bg-[#C9C9C5]" aria-hidden="true" />
+                <span
+                  className="mt-[7px] h-1.5 w-1.5 flex-none rounded-full bg-[#C9C9C5]"
+                  aria-hidden="true"
+                />
                 <span>{c}</span>
               </li>
             ))}
@@ -329,7 +402,8 @@ export function LaporanAnalisa({ sesi, id, dibuat, penjelasan, catatan }: Props)
       )}
 
       <p className="text-[11px] leading-5 text-[#8C8C88]">
-        Skor menunjukkan kecocokan relatif dibanding titik lain di Kota Bogor, bukan jaminan keberhasilan usaha.
+        Skor menunjukkan kecocokan relatif dibanding titik lain di Kota Bogor,
+        bukan jaminan keberhasilan usaha.
       </p>
     </div>
   );

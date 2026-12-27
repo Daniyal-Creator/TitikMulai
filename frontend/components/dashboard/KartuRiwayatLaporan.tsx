@@ -32,7 +32,8 @@ export function KartuRiwayatLaporan({ item }: Props) {
           Dibuat {waktuRelatif(item.dibuat).toLowerCase()}
         </p>
         <p className="mt-3 text-[13px] leading-6 text-[#5C5C59]">
-          Lihat ringkasan skor, kontribusi faktor, alternatif lokasi, dan estimasi omzet.
+          Lihat ringkasan skor, kontribusi faktor, alternatif lokasi, dan
+          estimasi omzet.
         </p>
       </Link>
 

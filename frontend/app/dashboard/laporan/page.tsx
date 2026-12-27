@@ -24,8 +24,9 @@ export default function LaporanPage() {
                 Analisis tersimpan
               </h1>
               <p className="mt-3 text-[14px] leading-7 text-[#5C5C59]">
-                Pilih salah satu analisis untuk melihat laporan lengkap: skor, kontribusi faktor,
-                alternatif lokasi, dan estimasi omzet. Daftar ini hanya tersimpan di browser ini.
+                Pilih salah satu analisis untuk melihat laporan lengkap: skor,
+                kontribusi faktor, alternatif lokasi, dan estimasi omzet. Daftar
+                ini hanya tersimpan di browser ini.
               </p>
             </div>
             <Link
@@ -39,10 +40,12 @@ export default function LaporanPage() {
 
           {riwayat.length === 0 ? (
             <div className="mt-8 rounded-[14px] border border-dashed border-[#DCDCD9] bg-[#FAFAF9] p-6">
-              <p className="text-[14px] font-medium text-[#1A1A1A]">Belum ada analisis</p>
+              <p className="text-[14px] font-medium text-[#1A1A1A]">
+                Belum ada analisis
+              </p>
               <p className="mt-2 text-[13px] leading-6 text-[#5C5C59]">
-                Mulai dengan memilih titik dan mengirim brief. Setelah analisis selesai, laporannya
-                akan muncul di sini.
+                Mulai dengan memilih titik dan mengirim brief. Setelah analisis
+                selesai, laporannya akan muncul di sini.
               </p>
               <Link
                 href="/dashboard"

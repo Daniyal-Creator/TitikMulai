@@ -91,7 +91,9 @@ function KartuState({
       <div className="flex h-12 w-12 items-center justify-center rounded-[12px] bg-[#F7F7F6] text-[#6B6B68]">
         {icon}
       </div>
-      <h1 className="mt-5 text-[24px] font-semibold tracking-tight text-[#1A1A1A]">{judul}</h1>
+      <h1 className="mt-5 text-[24px] font-semibold tracking-tight text-[#1A1A1A]">
+        {judul}
+      </h1>
       <p className="mt-3 text-[14px] leading-7 text-[#5C5C59]">{isi}</p>
       <div className="mt-6 flex flex-wrap gap-2">{aksi}</div>
     </div>
@@ -113,7 +115,9 @@ function DetailLaporanContent() {
         return;
       }
 
-      const item: ItemRiwayat | undefined = bacaRiwayat().find((r) => r.id === id);
+      const item: ItemRiwayat | undefined = bacaRiwayat().find(
+        (r) => r.id === id,
+      );
       if (!item) {
         if (!batal) setMuat({ status: "tanpa_lokal" });
         return;
@@ -122,7 +126,10 @@ function DetailLaporanContent() {
       if (!batal) setMuat({ status: "loading" });
 
       try {
-        const server: SesiServer = await lihatSesi({ id: item.id, token: item.token });
+        const server: SesiServer = await lihatSesi({
+          id: item.id,
+          token: item.token,
+        });
         if (batal) return;
 
         const sesi = dariServer(createInitialSesi(), server);
@@ -136,7 +143,9 @@ function DetailLaporanContent() {
           sesi,
           dibuat: server.dibuat,
           penjelasan: server.hasil.penjelasan ?? "",
-          catatan: Array.isArray(server.hasil.catatan) ? server.hasil.catatan : [],
+          catatan: Array.isArray(server.hasil.catatan)
+            ? server.hasil.catatan
+            : [],
         });
       } catch (galat) {
         if (batal) return;
