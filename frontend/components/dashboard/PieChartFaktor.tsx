@@ -122,7 +122,8 @@ export function PieChartFaktor({ faktor, skorTotal }: Props) {
         </p>
       </div>
 
-      <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row sm:items-start">
+      {/* Mulai xl kartu ini berbagi baris dengan rincian Faktor, jadi terlalu sempit untuk berdampingan. */}
+      <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row xl:flex-col">
         <div className="flex-none">
           <svg
             width={size}
@@ -185,7 +186,10 @@ export function PieChartFaktor({ faktor, skorTotal }: Props) {
           </svg>
         </div>
 
-        <ul className="min-w-0 flex-1 space-y-2" aria-label="Legenda faktor">
+        <ul
+          className="w-full min-w-0 flex-1 space-y-2"
+          aria-label="Legenda faktor"
+        >
           {slices.map((s, i) => {
             const isAktif = aktif === i;
             return (
@@ -206,7 +210,7 @@ export function PieChartFaktor({ faktor, skorTotal }: Props) {
                     style={{ backgroundColor: s.warna }}
                     aria-hidden="true"
                   />
-                  <span className="min-w-0 flex-1 truncate text-[12px] text-[#5C5C59]">
+                  <span className="min-w-0 flex-1 text-[12px] text-[#5C5C59]">
                     {s.label}
                   </span>
                   <span className="flex-none text-[12px] font-medium text-[#1A1A1A]">

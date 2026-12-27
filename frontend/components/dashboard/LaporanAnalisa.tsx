@@ -42,6 +42,14 @@ function labelDayaTarik(nilai: string) {
   return map[nilai] ?? nilai;
 }
 
+// Sama dengan label dari server. Label yang tidak dikenal tampil netral.
+const WARNA_LABEL: Record<string, string> = {
+  "Sangat cocok": "bg-[#EDF7F0] text-[#2E7D4F]",
+  Cocok: "bg-[#EDF7F0] text-[#2E7D4F]",
+  "Cocok dengan catatan": "bg-[#FFF8E7] text-[#8A6508]",
+  "Kurang cocok": "bg-[#FDECEC] text-[#B54A3C]",
+};
+
 export function LaporanAnalisa({
   sesi,
   id,
@@ -174,7 +182,9 @@ export function LaporanAnalisa({
               </span>
             </p>
             {sesi.labelSkor && (
-              <p className="mt-2 inline-flex rounded-full bg-[#EDF7F0] px-2.5 py-1 text-[11px] font-medium text-[#2E7D4F]">
+              <p
+                className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium ${WARNA_LABEL[sesi.labelSkor] ?? "bg-[#F0F0EE] text-[#5C5C59]"}`}
+              >
                 {sesi.labelSkor}
               </p>
             )}
