@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/register", destination: "/login", permanent: false }];
   },
+  // Alamat pengecil gambar (/_next/image) dijawab 404 di Vercel dengan susunan layanan kita.
+  // Karena itu gambar dikirim apa adanya. Kecilkan berkasnya sebelum ditaruh di public/.
+  images: { unoptimized: true },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
