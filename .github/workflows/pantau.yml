@@ -1,0 +1,18 @@
+name: Pantau situs
+
+# Supabase gratis dijeda bila lama tidak dipakai. Panggilan ini juga memberi tahu bila situs mati.
+# Tidak dibuat lebih sering, karena setiap panggilan memakai jatah CPU gratis di Vercel.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sehat:
+    name: Situs dan database aktif
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: curl --fail --silent --show-error --max-time 60 --retry 3 --retry-delay 20 --retry-all-errors https://titikmulai.vercel.app/api/v1/sehat

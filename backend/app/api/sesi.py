@@ -17,13 +17,15 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, StringConstraints
 
-from app.agen.brief import BriefTerurai, urai_dengan_aturan
+from app.agen.brief import BriefTerurai
 from app.agen.kejadian import catat_di, ubah_status
 from app.agen.kiriman import Kiriman, baca_kiriman, bereskan_macet
+from app.agen.llm import Llm
 from app.agen.pelari import STATUS_KERJA, Pelari
+from app.agen.pembaca import baca_brief
 from app.agen.rencana import PilihanPengguna, Rencana
 from app.api.galat import Tolak
-from app.api.kuota import pakai_kuota
+from app.api.kuota import boleh_pakai_ai, pakai_kuota
 from app.api.titik import Titik
 from app.db.pool import Koneksi
 from app.inti.huff import Asumsi, Omzet
@@ -88,46 +90,58 @@ def _tolak_titik(hasil: HasilCek) -> tuple[str, str]:
 
 
 @router.post("", status_code=201)
-async def buat(baru: SesiBaru, koneksi: Koneksi, request: Request) -> SesiDibuat:
-    brief = urai_dengan_aturan(baru.brief)
+async def buat(baru: SesiBaru, request: Request) -> SesiDibuat:
+    pool: AsyncConnectionPool = request.app.state.pool
+    llm: Llm = request.app.state.llm
+    async with pool.connection() as koneksi:
+        nama, blok = _tolak_titik(await cek_titik(koneksi, baru.lat, baru.lon))
+        hasil = await koneksi.execute("select versi, isi -> 'bobot' from tm.parameter where aktif")
+        parameter = await hasil.fetchone()
+        if parameter is None:
+            raise Tolak(503, "DATA_KOSONG", "Data Kota Bogor belum tersedia di server.")
+        dengan_ai = llm.hidup and await boleh_pakai_ai(koneksi, request)
+    # Koneksi dikembalikan dulu, karena jawaban AI bisa memakan beberapa detik.
+    bacaan = await baca_brief(llm if dengan_ai else None, baru.brief, parameter[1])
+    brief = bacaan.brief
     _tolak_brief(brief)
-    nama, blok = _tolak_titik(await cek_titik(koneksi, baru.lat, baru.lon))
-    await pakai_kuota(koneksi, request)
     nama = baru.nama or nama
     token = secrets.token_urlsafe(32)
-    hasil = await koneksi.execute(
-        """
-        insert into tm.sesi (token_hash, status, versi_parameter, brief_teks, brief, titik, blok,
-                             titik_nama)
-        select %s, 'menyusun_rencana', versi, %s, %s,
-               st_setsrid(st_makepoint(%s, %s), 4326), %s, %s
-        from tm.parameter where aktif
-        returning id, status
-        """,
-        (
-            hash_token(token),
-            baru.brief,
-            Jsonb(brief.model_dump()),
-            baru.lon,
-            baru.lat,
-            blok,
-            nama,
-        ),
-    )
-    baris = await hasil.fetchone()
-    if baris is None:
-        raise Tolak(503, "DATA_KOSONG", "Data Kota Bogor belum tersedia di server.")
-    await catat_di(
-        koneksi,
-        str(baris[0]),
-        "tool_selesai",
-        {
-            "tool": "cek_wilayah_layanan",
-            "masukan": {"lat": round(baru.lat, 5), "lon": round(baru.lon, 5)},
-            "ringkas": f"Di dalam Kota Bogor dan bisa dinilai, Blok {blok}",
-            "hasil": {"boleh": True, "blok": blok},
-        },
-    )
+    async with pool.connection() as koneksi:
+        await pakai_kuota(koneksi, request)
+        hasil = await koneksi.execute(
+            """
+            insert into tm.sesi (token_hash, status, versi_parameter, brief_teks, brief, titik,
+                                 blok, titik_nama, mode_ai, usulan)
+            values (%s, 'menyusun_rencana', %s, %s, %s,
+                    st_setsrid(st_makepoint(%s, %s), 4326), %s, %s, %s, %s)
+            returning id, status
+            """,
+            (
+                hash_token(token),
+                parameter[0],
+                baru.brief,
+                Jsonb(brief.model_dump()),
+                baru.lon,
+                baru.lat,
+                blok,
+                nama,
+                bacaan.mode,
+                Jsonb(bacaan.usulan.model_dump()) if bacaan.usulan else None,
+            ),
+        )
+        baris = await hasil.fetchone()
+        assert baris is not None  # noqa: S101 - dijamin "returning"
+        await catat_di(
+            koneksi,
+            str(baris[0]),
+            "tool_selesai",
+            {
+                "tool": "cek_wilayah_layanan",
+                "masukan": {"lat": round(baru.lat, 5), "lon": round(baru.lon, 5)},
+                "ringkas": f"Di dalam Kota Bogor dan bisa dinilai, Blok {blok}",
+                "hasil": {"boleh": True, "blok": blok},
+            },
+        )
     return SesiDibuat(
         id=baris[0],
         token=token,

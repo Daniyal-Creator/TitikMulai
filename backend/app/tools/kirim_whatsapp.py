@@ -1,10 +1,16 @@
 """Pesan WhatsApp berisi tautan Laporan Lokasi, dan pengirimnya."""
 
+import logging
 import re
 from typing import Any, Literal, Protocol
 from uuid import uuid4
 
+import httpx2
+
+from app.config import Pengaturan
 from app.tools.dasar import NAMA_JENIS, HasilTool
+
+log = logging.getLogger(__name__)
 
 PANJANG_NAMA = 40
 
@@ -42,6 +48,51 @@ class PengirimTiruan:
 
     async def kirim(self, nomor: str, pesan: str) -> HasilKirim:
         return HasilKirim(hasil="terkirim", id_pesan=f"tiruan-{uuid4()}", simulasi=True)
+
+
+ALASAN_FONNTE = {
+    "target invalid": "Nomornya tidak dikenal WhatsApp. Periksa lagi nomornya.",
+    "insufficient quota": "Jatah pesan WhatsApp aplikasi ini sedang habis.",
+}
+ALASAN_UMUM = "Layanan WhatsApp sedang bermasalah. Coba lagi nanti, atau bagikan lewat tautan."
+
+
+class PengirimFonnte:
+    """https://docs.fonnte.com/api-send-message"""
+
+    simulasi = False
+    alamat = "https://api.fonnte.com/send"
+
+    def __init__(self, token: str, transport: httpx2.AsyncBaseTransport | None = None) -> None:
+        self.token = token
+        self.transport = transport
+
+    async def kirim(self, nomor: str, pesan: str) -> HasilKirim:
+        # Batas waktu keseluruhan diatur pemanggil.
+        async with httpx2.AsyncClient(transport=self.transport, timeout=None) as klien:
+            try:
+                balasan = await klien.post(
+                    self.alamat,
+                    headers={"Authorization": self.token},
+                    data={"target": nomor, "message": pesan, "countryCode": "62"},
+                )
+            except httpx2.ConnectError:
+                # Belum tersambung, jadi pesannya pasti belum dikirim.
+                return HasilKirim(hasil="gagal", alasan=ALASAN_UMUM)
+        # Bentuk yang tidak dikenal melempar galat, lalu ditandai belum pasti.
+        isi = {k.lower(): v for k, v in balasan.json().items()}
+        if isi["status"] is True:
+            id_pesan = isi.get("id") or [None]
+            return HasilKirim(hasil="terkirim", id_pesan=id_pesan[0])
+        if isi["status"] is not False:
+            raise ValueError("Balasan Fonnte tidak dikenal.")
+        sebab = str(isi.get("reason", ""))
+        log.warning("Fonnte menolak pesan: %s", re.sub(r"\d{5,}", "[nomor]", sebab)[:100])
+        return HasilKirim(hasil="gagal", alasan=ALASAN_FONNTE.get(sebab, ALASAN_UMUM))
+
+
+def buat_pengirim(p: Pengaturan) -> Pengirim:
+    return PengirimFonnte(p.fonnte_token) if p.fonnte_token else PengirimTiruan()
 
 
 def normalkan_nomor(teks: str) -> str | None:

@@ -1,6 +1,7 @@
 """Pengaturan dari environment variable. Nilai bawaan hanya untuk lingkungan lokal."""
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -27,6 +28,19 @@ class Pengaturan(BaseSettings):
     kuota_demo: int = 30
     kuota_kirim_pengunjung: int = 3
     kuota_kirim_total: int = 50
+    # Tanpa token, pengiriman hanya simulasi.
+    fonnte_token: str = ""
+    # "daftar_izin" hanya menerima nomor di WA_DAFTAR_IZIN, dipisah koma.
+    wa_mode: Literal["terbuka", "daftar_izin"] = "terbuka"
+    wa_daftar_izin: str = ""
+
+    # Tanpa kunci atau dengan mode "mati", aplikasi memakai rencana standar tanpa AI.
+    gemini_api_key: str = ""
+    llm_mode: Literal["hidup", "mati"] = "hidup"
+    llm_model_utama: str = "gemini-3.8-flash"
+    llm_model_cadangan: str = "gemini-3.5-flash-lite"
+    # Analisis dengan AI per hari. Setelah itu analisis tetap jalan dengan rencana standar.
+    kuota_ai: int = 300
 
     # Alamat situs untuk tautan laporan di pesan WhatsApp. Tidak diambil dari permintaan,
     # karena isinya bisa dipalsukan. Vercel mengisi alamat produksinya secara otomatis.

@@ -16,3 +16,6 @@ __pycache__/
 etl/mentah/
 
 .vercel
+
+# Verifikasi per coffee shop tidak dipublikasikan. Hanya hasil gabungannya yang dicatat.
+etl/manual/sampel_mapan.csv

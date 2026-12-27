@@ -45,6 +45,19 @@ async def pakai_kuota(koneksi: AsyncConnection, request: Request) -> None:
         raise _habis("Jaringan internet yang kamu pakai sudah mencapai batas analisis hari ini.")
 
 
+async def boleh_pakai_ai(koneksi: AsyncConnection, request: Request) -> bool:
+    """Catat satu pemakaian AI. False berarti analisisnya memakai rencana standar.
+
+    Dihitung sebelum brief dibaca, supaya brief yang ditolak pun tidak bisa menghabiskan AI.
+    """
+    p = pengaturan()
+    akun = baca_token_akun(request.headers.get("authorization", "").removeprefix("Bearer "))
+    alamat = jaringan(request.client.host if request.client else "")
+    if not akun and not await _pakai(koneksi, f"ai:{samarkan('ip', alamat)}", p.kuota_ip):
+        return False
+    return await _pakai(koneksi, "ai", p.kuota_ai)
+
+
 async def pakai_kuota_kirim(koneksi: AsyncConnection, request: Request) -> None:
     """Catat satu pengiriman, supaya nomor tim tidak dipakai mengirim spam."""
     p = pengaturan()

@@ -5,8 +5,10 @@ import logging
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
+from urllib.parse import parse_qs
 from uuid import uuid4
 
+import httpx2
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
@@ -16,7 +18,14 @@ from test_api_asumsi import SesiOmzet
 from app.config import Pengaturan, pengaturan
 from app.laporan import pdf
 from app.main import app
-from app.tools.kirim_whatsapp import HasilKirim, normalkan_nomor, rapikan_nama, samarkan_nomor
+from app.tools.kirim_whatsapp import (
+    HasilKirim,
+    PengirimFonnte,
+    buat_pengirim,
+    normalkan_nomor,
+    rapikan_nama,
+    samarkan_nomor,
+)
 
 NOMOR = "6281234567403"
 PENERIMA = {"nama": "Budi (mitra usaha)", "nomor": "0812-3456-7403"}
@@ -377,3 +386,73 @@ def test_alamat_publik(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ALAMAT_PUBLIK", "http://localhost:3000")
     with pytest.raises(ValueError, match="ALAMAT_PUBLIK"):
         Pengaturan()
+
+
+def test_daftar_izin_menahan_nomor_lain(
+    sesi: SesiKirim, monkeypatch: pytest.MonkeyPatch, url_uji: str
+) -> None:
+    monkeypatch.setattr(pengaturan(), "wa_mode", "daftar_izin")
+    monkeypatch.setattr(pengaturan(), "wa_daftar_izin", "0857-1111-2222, 081234567403")
+    assert sesi.tinjau(nomor="0813 0000 0000").json()["kode"] == "NOMOR_TIDAK_DIIZINKAN"
+    assert jejak_nomor(url_uji) == []
+    assert sesi.tinjau().status_code == 200
+    monkeypatch.setattr(pengaturan(), "wa_daftar_izin", "")
+    assert sesi.tinjau().status_code == 403
+
+
+def fonnte(balas: Any) -> HasilKirim:
+    async def _kirim() -> HasilKirim:
+        return await PengirimFonnte("token-uji", httpx2.MockTransport(balas)).kirim(
+            NOMOR, "Halo\nBudi"
+        )
+
+    return asyncio.run(_kirim())
+
+
+def test_fonnte_mengirim_satu_permintaan() -> None:
+    permintaan: list[httpx2.Request] = []
+
+    def balas(r: httpx2.Request) -> httpx2.Response:
+        permintaan.append(r)
+        return httpx2.Response(200, json={"status": True, "id": ["80367170"], "process": "pending"})
+
+    assert fonnte(balas) == HasilKirim(hasil="terkirim", id_pesan="80367170")
+    (r,) = permintaan
+    assert str(r.url) == "https://api.fonnte.com/send"
+    assert r.headers["authorization"] == "token-uji"
+    assert parse_qs(r.content.decode()) == {
+        "target": [NOMOR],
+        "message": ["Halo\nBudi"],
+        "countryCode": ["62"],
+    }
+
+
+@pytest.mark.parametrize("kunci", ["status", "Status"])
+def test_fonnte_menolak_dengan_kode_200(kunci: str, caplog: pytest.LogCaptureFixture) -> None:
+    hasil = fonnte(lambda _: httpx2.Response(200, json={kunci: False, "reason": "target invalid"}))
+    assert hasil.hasil == "gagal"
+    assert "Periksa lagi nomornya" in (hasil.alasan or "")
+    # Alasan teknis hanya masuk ke log server.
+    hasil = fonnte(lambda _: httpx2.Response(200, json={kunci: False, "reason": "token invalid"}))
+    assert "token" not in (hasil.alasan or "")
+    assert "token invalid" in caplog.text
+
+
+def test_fonnte_tidak_tersambung_berarti_pasti_gagal() -> None:
+    def putus(_: httpx2.Request) -> httpx2.Response:
+        raise httpx2.ConnectError("tidak tersambung")
+
+    assert fonnte(putus).hasil == "gagal"
+
+
+@pytest.mark.parametrize(
+    "balasan", [httpx2.Response(502, text="<html>"), httpx2.Response(200, json={})]
+)
+def test_balasan_fonnte_yang_aneh_dianggap_belum_pasti(balasan: httpx2.Response) -> None:
+    with pytest.raises((ValueError, KeyError)):
+        fonnte(lambda _: balasan)
+
+
+def test_pengirim_mengikuti_token() -> None:
+    assert buat_pengirim(Pengaturan(_env_file=None, fonnte_token="")).simulasi  # type: ignore[call-arg]
+    assert not buat_pengirim(Pengaturan(_env_file=None, fonnte_token="x")).simulasi  # type: ignore[call-arg]

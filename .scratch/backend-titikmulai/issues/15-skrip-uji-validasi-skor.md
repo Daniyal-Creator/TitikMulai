@@ -8,10 +8,14 @@
 
 **PR:** 5
 
-**Status:** ready-for-agent
+**Status:** menunggu 30 coffee shop terverifikasi (skrip selesai)
 
 ## Syarat selesai
 
-- [ ] Memuat AUC, selang kepercayaan 95%, dan hasil tanpa Faktor Kompetitor.
-- [ ] Toko yang diuji tidak menilai dirinya sendiri.
-- [ ] Data uji akhir terpisah dari data kalibrasi.
+- [x] Memuat AUC, selang kepercayaan 95%, dan hasil tanpa Faktor Kompetitor.
+- [x] Toko yang diuji tidak menilai dirinya sendiri.
+- [x] Data uji akhir terpisah dari data kalibrasi.
+
+## Catatan
+
+Percobaan teknis dengan 40 kandidat acak yang **belum diverifikasi** memberi AUC 0,655 untuk skor penuh dan 0,735 tanpa Faktor Kompetitor (data kalibrasi). Ini bukan hasil validasi, tetapi bentuk Faktor Kompetitor perlu diperhatikan saat sampel aslinya sudah ada.

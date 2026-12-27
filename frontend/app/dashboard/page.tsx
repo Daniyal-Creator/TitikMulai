@@ -451,6 +451,7 @@ export default function DashboardPage() {
                 onCobaLagi={handleCobaLagi}
                 onSubmitBrief={handleSubmitBrief}
                 canSubmitBrief={canSubmitBrief && !mengirimBrief}
+                membacaBrief={mengirimBrief}
                 isWide={panelWide}
                 onToggleWide={() => setPanelWide((v) => !v)}
                 minimized={panelMinimized}
