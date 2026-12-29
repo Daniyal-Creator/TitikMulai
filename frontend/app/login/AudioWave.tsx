@@ -3,148 +3,124 @@ type AudioWaveProps = {
 };
 
 /**
- * Dekorasi gelombang suara tembus pandang.
+ * Dekorasi gelombang mengalir mulus (seamless loop) di belakang Tugu Kujang.
  * Murni dekoratif: aria-hidden, animasi CSS transform, mati saat prefers-reduced-motion (global).
  */
 export function AudioWave({ className }: AudioWaveProps) {
   return (
-    <svg
-      viewBox="0 0 1440 560"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      preserveAspectRatio="none"
+    <div
+      className={`pointer-events-none overflow-hidden ${className ?? ""}`}
       aria-hidden="true"
-      focusable="false"
-      className={className}
     >
-      <defs>
-        <linearGradient id="aw-blue" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#457CA4" stopOpacity="0.9" />
-          <stop offset="55%" stopColor="#8DACC7" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#8DACC7" stopOpacity="0.05" />
-        </linearGradient>
-        <linearGradient id="aw-sand" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#8DACC7" stopOpacity="0.95" />
-          <stop offset="50%" stopColor="#457CA4" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="#457CA4" stopOpacity="0.05" />
-        </linearGradient>
-        <linearGradient id="aw-orange" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#EE8B55" stopOpacity="0.8" />
-          <stop offset="60%" stopColor="#EE8B55" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#EE8B55" stopOpacity="0.05" />
-        </linearGradient>
-        <linearGradient id="aw-ink" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#010101" stopOpacity="0.35" />
-          <stop offset="55%" stopColor="#457CA4" stopOpacity="0.25" />
-          <stop offset="100%" stopColor="#010101" stopOpacity="0.03" />
-        </linearGradient>
-        <linearGradient id="aw-mist" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#8DACC7" stopOpacity="0.75" />
-          <stop offset="60%" stopColor="#F2F0E9" stopOpacity="0.25" />
-          <stop offset="100%" stopColor="#8DACC7" stopOpacity="0.05" />
-        </linearGradient>
-      </defs>
-
-      {/* Pita 1 - biru besar (belakang) */}
-      <g style={{ animation: "tm-wave-float 14s ease-in-out infinite" }}>
-        <path
-          d="M-20 320 C 120 320, 180 120, 340 140 C 500 160, 560 380, 740 260 C 920 140, 980 220, 1120 200 C 1260 180, 1360 210, 1460 200 L 1460 250 C 1360 260, 1260 235, 1120 255 C 980 275, 920 200, 740 320 C 560 440, 500 230, 340 210 C 180 190, 120 380, -20 380 Z"
-          fill="url(#aw-sand)"
-          opacity="0.55"
-        />
-        <path
-          d="M-20 332 C 120 332, 185 138, 340 158 C 500 178, 560 392, 740 278"
-          stroke="#457CA4"
-          strokeOpacity="0.22"
-          strokeWidth="0.8"
-        />
-        <path
-          d="M740 278 C 920 158, 980 236, 1120 216 C 1260 196, 1360 226, 1460 216"
-          stroke="#457CA4"
-          strokeOpacity="0.16"
-          strokeWidth="0.8"
-        />
-      </g>
-
-      {/* Pita 2 - biru muda */}
-      <g style={{ animation: "tm-wave-float-alt 16s ease-in-out infinite" }}>
-        <path
-          d="M-20 260 C 100 260, 160 60, 320 90 C 480 120, 540 340, 700 210 C 860 80, 960 180, 1100 150 C 1240 120, 1360 165, 1460 155 L 1460 195 C 1360 205, 1240 165, 1100 195 C 960 225, 860 130, 700 260 C 540 390, 480 175, 320 145 C 160 115, 100 310, -20 310 Z"
-          fill="url(#aw-blue)"
-          opacity="0.6"
-        />
-        <path
-          d="M-20 275 C 100 275, 165 78, 320 108 C 480 138, 540 352, 700 228 C 860 104, 960 198, 1100 168 C 1240 138, 1360 182, 1460 172"
-          stroke="#8DACC7"
-          strokeOpacity="0.28"
-          strokeWidth="0.8"
-        />
-        <path
-          d="M-20 292 C 100 292, 170 98, 320 126 C 480 154, 542 364, 700 244"
-          stroke="#8DACC7"
-          strokeOpacity="0.16"
-          strokeWidth="0.7"
-        />
-      </g>
-
-      {/* Pita 3 - mist */}
-      <g style={{ animation: "tm-wave-float 18s ease-in-out infinite 1s" }}>
-        <path
-          d="M-20 360 C 140 350, 200 180, 380 200 C 560 220, 600 420, 780 320 C 960 220, 1020 300, 1160 270 C 1300 240, 1380 280, 1460 270 L 1460 305 C 1380 315, 1300 280, 1160 310 C 1020 340, 960 265, 780 365 C 600 465, 560 270, 380 250 C 200 230, 140 400, -20 410 Z"
-          fill="url(#aw-mist)"
-          opacity="0.5"
-        />
-        <path
-          d="M-20 372 C 140 362, 205 196, 380 216 C 560 236, 602 432, 780 336 C 960 240, 1022 316, 1160 288 C 1300 260, 1380 296, 1460 286"
-          stroke="#8DACC7"
-          strokeOpacity="0.28"
-          strokeWidth="0.8"
-        />
-        <path
-          d="M-20 388 C 140 378, 210 214, 380 232 C 560 250, 604 444, 780 350"
-          stroke="#8DACC7"
-          strokeOpacity="0.16"
-          strokeWidth="0.7"
-        />
-      </g>
-
-      {/* Pita 4 - oranye aksen */}
-      <g
-        style={{ animation: "tm-wave-float-alt 15s ease-in-out infinite 0.5s" }}
+      {/* Lapisan belakang - mengalir lebih pelan */}
+      <div
+        className="absolute inset-y-0 left-0 h-full w-[200%]"
+        style={{ animation: "tm-flow-left-slow 24s linear infinite" }}
       >
-        <path
-          d="M-20 200 C 120 190, 220 40, 400 70 C 580 100, 620 300, 800 180 C 980 60, 1040 160, 1180 130 C 1320 100, 1400 140, 1460 135 L 1460 170 C 1400 175, 1320 140, 1180 170 C 1040 200, 980 105, 800 225 C 620 345, 580 150, 400 120 C 220 90, 120 240, -20 250 Z"
-          fill="url(#aw-orange)"
-          opacity="0.45"
-        />
-        <path
-          d="M-20 214 C 120 204, 222 58, 400 88 C 580 118, 622 314, 800 198 C 980 82, 1042 178, 1180 150 C 1320 122, 1400 158, 1460 152"
-          stroke="#EE8B55"
-          strokeOpacity="0.2"
-          strokeWidth="0.8"
-        />
-        <path
-          d="M-20 228 C 120 218, 225 76, 400 104 C 580 132, 624 326, 800 214"
-          stroke="#EE8B55"
-          strokeOpacity="0.12"
-          strokeWidth="0.7"
-        />
-      </g>
+        <svg
+          viewBox="0 0 2880 560"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          preserveAspectRatio="none"
+          className="h-full w-full"
+          focusable="false"
+        >
+          <defs>
+            <linearGradient id="aw-sand-2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#3B79A4" stopOpacity="0.88" />
+              <stop offset="25%" stopColor="#1B527A" stopOpacity="0.68" />
+              <stop offset="50%" stopColor="#3B79A4" stopOpacity="0.88" />
+              <stop offset="75%" stopColor="#1B527A" stopOpacity="0.68" />
+              <stop offset="100%" stopColor="#3B79A4" stopOpacity="0.88" />
+            </linearGradient>
+            <linearGradient id="aw-orange-2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#DE662B" stopOpacity="0.82" />
+              <stop offset="25%" stopColor="#EE9B48" stopOpacity="0.58" />
+              <stop offset="50%" stopColor="#DE662B" stopOpacity="0.82" />
+              <stop offset="75%" stopColor="#EE9B48" stopOpacity="0.58" />
+              <stop offset="100%" stopColor="#DE662B" stopOpacity="0.82" />
+            </linearGradient>
+          </defs>
 
-      {/* Pita 5 - tinta tipis (depan, aksen) */}
-      <g style={{ animation: "tm-wave-float 20s ease-in-out infinite 2s" }}>
-        <path
-          d="M-20 300 C 160 290, 240 150, 420 170 C 600 190, 660 360, 840 270 C 1020 180, 1080 250, 1220 230 C 1340 214, 1400 235, 1460 230 L 1460 252 C 1400 258, 1340 240, 1220 256 C 1080 276, 1020 210, 840 300 C 660 390, 600 225, 420 205 C 240 185, 160 325, -20 335 Z"
-          fill="url(#aw-ink)"
-          opacity="0.4"
-        />
-        <path
-          d="M-20 310 C 160 300, 242 164, 420 184 C 600 204, 662 370, 840 284 C 1020 198, 1082 264, 1220 244 C 1340 228, 1400 248, 1460 242"
-          stroke="#457CA4"
-          strokeOpacity="0.2"
-          strokeWidth="0.8"
-        />
-      </g>
-    </svg>
+          <g style={{ animation: "tm-flow-bob 8s ease-in-out infinite" }}>
+            {/* Pita oranye hangat */}
+            <path
+              d="M0 245 C 180 245, 240 120, 440 145 C 640 170, 720 340, 940 245 C 1160 150, 1280 245, 1440 245 C 1620 245, 1680 120, 1880 145 C 2080 170, 2160 340, 2380 245 C 2600 150, 2720 245, 2880 245 L 2880 300 C 2720 300, 2600 212, 2380 304 C 2160 396, 2080 232, 1880 206 C 1680 180, 1620 300, 1440 300 C 1280 300, 1160 212, 940 304 C 720 396, 640 232, 440 206 C 240 180, 180 300, 0 300 Z"
+              fill="url(#aw-orange-2)"
+              opacity="0.88"
+            />
+            <path
+              d="M0 260 C 180 260, 245 138, 440 163 C 640 188, 722 356, 940 262 C 1160 168, 1280 260, 1440 260 C 1620 260, 1685 138, 1880 163 C 2080 188, 2162 356, 2380 262 C 2600 168, 2720 260, 2880 260"
+              stroke="#B84B1B"
+              strokeOpacity="0.48"
+              strokeWidth="1.2"
+            />
+
+            {/* Pita biru lebar */}
+            <path
+              d="M0 320 C 160 320, 260 180, 480 205 C 700 230, 800 410, 1020 315 C 1240 220, 1320 320, 1440 320 C 1600 320, 1700 180, 1920 205 C 2140 230, 2240 410, 2460 315 C 2680 220, 2760 320, 2880 320 L 2880 395 C 2760 395, 2680 296, 2460 388 C 2240 480, 2140 308, 1920 282 C 1700 256, 1600 395, 1440 395 C 1320 395, 1240 296, 1020 388 C 800 480, 700 308, 480 282 C 260 256, 160 395, 0 395 Z"
+              fill="url(#aw-sand-2)"
+              opacity="0.86"
+            />
+          </g>
+        </svg>
+      </div>
+
+      {/* Lapisan depan - mengalir sedikit lebih cepat & kontras halus */}
+      <div
+        className="absolute inset-y-0 left-0 h-full w-[200%]"
+        style={{ animation: "tm-flow-left 14s linear infinite" }}
+      >
+        <svg
+          viewBox="0 0 2880 560"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          preserveAspectRatio="none"
+          className="h-full w-full"
+          focusable="false"
+        >
+          <defs>
+            <linearGradient id="aw-blue-2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#164A70" stopOpacity="0.88" />
+              <stop offset="25%" stopColor="#4683AD" stopOpacity="0.64" />
+              <stop offset="50%" stopColor="#164A70" stopOpacity="0.88" />
+              <stop offset="75%" stopColor="#4683AD" stopOpacity="0.64" />
+              <stop offset="100%" stopColor="#164A70" stopOpacity="0.88" />
+            </linearGradient>
+            <linearGradient id="aw-mist-2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#5288B0" stopOpacity="0.72" />
+              <stop offset="25%" stopColor="#D7E2EC" stopOpacity="0.38" />
+              <stop offset="50%" stopColor="#5288B0" stopOpacity="0.72" />
+              <stop offset="75%" stopColor="#D7E2EC" stopOpacity="0.38" />
+              <stop offset="100%" stopColor="#5288B0" stopOpacity="0.72" />
+            </linearGradient>
+          </defs>
+
+          <g
+            style={{ animation: "tm-flow-bob 6.5s ease-in-out 0.8s infinite" }}
+          >
+            {/* Pita biru utama */}
+            <path
+              d="M0 290 C 140 290, 220 155, 420 180 C 620 205, 700 375, 920 280 C 1140 185, 1280 290, 1440 290 C 1580 290, 1660 155, 1860 180 C 2060 205, 2140 375, 2360 280 C 2580 185, 2720 290, 2880 290 L 2880 342 C 2720 342, 2580 242, 2360 335 C 2140 428, 2060 264, 1860 238 C 1660 212, 1580 342, 1440 342 C 1280 342, 1140 242, 920 335 C 700 428, 620 264, 420 238 C 220 212, 140 342, 0 342 Z"
+              fill="url(#aw-blue-2)"
+              opacity="0.88"
+            />
+            <path
+              d="M0 304 C 140 304, 224 172, 420 197 C 620 222, 704 388, 920 296 C 1140 204, 1280 304, 1440 304 C 1580 304, 1664 172, 1860 197 C 2060 222, 2144 388, 2360 296 C 2580 204, 2720 304, 2880 304"
+              stroke="#123855"
+              strokeOpacity="0.48"
+              strokeWidth="1.2"
+            />
+
+            {/* Pita kabut bawah */}
+            <path
+              d="M0 370 C 180 370, 280 250, 500 272 C 720 294, 820 440, 1040 365 C 1260 290, 1340 370, 1440 370 C 1620 370, 1720 250, 1940 272 C 2160 294, 2260 440, 2480 365 C 2700 290, 2780 370, 2880 370 L 2880 412 C 2780 412, 2700 335, 2480 408 C 2260 480, 2160 338, 1940 316 C 1720 294, 1620 412, 1440 412 C 1340 412, 1260 335, 1040 408 C 820 480, 720 338, 500 316 C 280 294, 180 412, 0 412 Z"
+              fill="url(#aw-mist-2)"
+              opacity="0.82"
+            />
+          </g>
+        </svg>
+      </div>
+    </div>
   );
 }

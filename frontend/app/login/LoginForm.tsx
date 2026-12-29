@@ -65,13 +65,16 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit} noValidate>
       {/* Email */}
-      <div className="mb-6">
-        <label htmlFor="email" className="sr-only">
+      <div className="mb-4">
+        <label
+          htmlFor="email"
+          className="mb-1.5 block text-[13px] font-medium text-[#2C353E]"
+        >
           Email
         </label>
         <div className="relative">
-          <span className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-muted">
-            <UserRound size={18} strokeWidth={1.6} aria-hidden="true" />
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#4B6176]">
+            <UserRound size={18} strokeWidth={1.7} aria-hidden="true" />
           </span>
           <input
             id="email"
@@ -79,7 +82,7 @@ export function LoginForm() {
             type="email"
             autoComplete="email"
             inputMode="email"
-            placeholder="Email"
+            placeholder="nama@email.com"
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
@@ -89,14 +92,14 @@ export function LoginForm() {
             }}
             aria-invalid={errors.email ? "true" : "false"}
             aria-describedby={errors.email ? "email-error" : undefined}
-            className="w-full border-0 border-b border-black/15 bg-transparent py-3 pl-8 pr-2 text-[15px] text-black placeholder:text-muted/70 outline-none transition-colors focus:border-black focus-visible:shadow-[0_1px_0_0_#010101]"
+            className="w-full rounded-[10px] border border-[#1D4B6B]/25 bg-[#E9F1F9] py-3 pl-10 pr-3 text-[15px] text-[#0D1B26] placeholder:text-[#52606C] outline-none transition-all focus:border-[#153E5C] focus:bg-[#E1ECF6] focus:ring-2 focus:ring-[#153E5C]/20"
           />
         </div>
         {errors.email ? (
           <p
             id="email-error"
             role="alert"
-            className="mt-2 text-[13px] leading-5 text-[#C45C4C]"
+            className="mt-1.5 text-[13px] font-medium leading-5 text-[#B84636]"
           >
             {errors.email}
           </p>
@@ -104,20 +107,23 @@ export function LoginForm() {
       </div>
 
       {/* Password */}
-      <div className="mb-8">
-        <label htmlFor="password" className="sr-only">
+      <div className="mb-6">
+        <label
+          htmlFor="password"
+          className="mb-1.5 block text-[13px] font-medium text-[#2C353E]"
+        >
           Kata sandi
         </label>
         <div className="relative">
-          <span className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-muted">
-            <Lock size={18} strokeWidth={1.6} aria-hidden="true" />
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#4B6176]">
+            <Lock size={18} strokeWidth={1.7} aria-hidden="true" />
           </span>
           <input
             id="password"
             name="password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
-            placeholder="Kata sandi"
+            placeholder="Minimal 6 karakter"
             value={password}
             onChange={(e) => {
               setPassword(e.target.value);
@@ -127,21 +133,21 @@ export function LoginForm() {
             }}
             aria-invalid={errors.password ? "true" : "false"}
             aria-describedby={errors.password ? "password-error" : undefined}
-            className="w-full border-0 border-b border-black/15 bg-transparent py-3 pl-8 pr-10 text-[15px] text-black placeholder:text-muted/70 outline-none transition-colors focus:border-black focus-visible:shadow-[0_1px_0_0_#010101]"
+            className="w-full rounded-[10px] border border-[#1D4B6B]/25 bg-[#E9F1F9] py-3 pl-10 pr-10 text-[15px] text-[#0D1B26] placeholder:text-[#52606C] outline-none transition-all focus:border-[#153E5C] focus:bg-[#E1ECF6] focus:ring-2 focus:ring-[#153E5C]/20"
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
-            className="absolute right-0 top-1/2 -translate-y-1/2 rounded p-1 text-muted transition-colors hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#4B6176] transition-colors hover:text-[#1E3F5B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3F5B]"
             aria-label={
               showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
             }
             aria-pressed={showPassword}
           >
             {showPassword ? (
-              <EyeOff size={18} strokeWidth={1.6} aria-hidden="true" />
+              <EyeOff size={18} strokeWidth={1.7} aria-hidden="true" />
             ) : (
-              <Eye size={18} strokeWidth={1.6} aria-hidden="true" />
+              <Eye size={18} strokeWidth={1.7} aria-hidden="true" />
             )}
           </button>
         </div>
@@ -149,43 +155,43 @@ export function LoginForm() {
           <p
             id="password-error"
             role="alert"
-            className="mt-2 text-[13px] leading-5 text-[#C45C4C]"
+            className="mt-1.5 text-[13px] font-medium leading-5 text-[#B84636]"
           >
             {errors.password}
           </p>
         ) : null}
       </div>
 
-      <button
-        type="submit"
-        disabled={mengirim}
-        className="inline-flex w-full items-center justify-center rounded-full bg-black px-6 py-3.5 text-[15px] font-medium text-white transition hover:bg-black/85 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
-      >
-        {mengirim ? "Memeriksa..." : "Masuk"}
-      </button>
+      <div className="space-y-2.5">
+        <button
+          type="submit"
+          disabled={mengirim}
+          className="inline-flex w-full items-center justify-center rounded-full bg-[#153E5C] px-6 py-3.5 text-[15px] font-semibold text-white shadow-[0_6px_16px_rgba(21,62,92,0.28)] transition hover:bg-[#0E2C42] active:scale-[0.985] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#153E5C]"
+        >
+          {mengirim ? "Memeriksa..." : "Masuk"}
+        </button>
+
+        <Link
+          href="/dashboard"
+          className="inline-flex w-full items-center justify-center rounded-full border-[1.5px] border-[#1D4B6B]/55 bg-[#EBF2F8] px-6 py-3 text-[15px] font-semibold text-[#153E5C] transition hover:border-[#153E5C] hover:bg-[#DCE9F4] active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#153E5C]"
+        >
+          Coba tanpa masuk
+        </Link>
+      </div>
 
       {statusMessage ? (
         <div
           role="alert"
-          className="mt-5 rounded-[14px] border border-black/8 bg-cream px-4 py-3 text-[13px] leading-6 text-black/75"
+          className="mt-4 rounded-[14px] border border-[#B84636]/25 bg-[#FBF2F0] px-4 py-3 text-[13px] font-medium leading-6 text-[#7A2D22]"
         >
           <p>{statusMessage}</p>
         </div>
       ) : null}
 
-      <div className="mt-5 space-y-2 text-center">
-        <p className="text-[14px] text-muted">
-          Akun ini khusus untuk demo. Semua fitur bisa dipakai tanpa masuk.
-        </p>
-        <p className="text-[14px]">
-          <Link
-            href="/dashboard"
-            className="font-medium text-black underline decoration-black/20 underline-offset-4 transition-colors hover:decoration-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
-          >
-            Lanjut sebagai tamu
-          </Link>
-        </p>
-      </div>
+      <p className="mt-5 text-center text-[13px] leading-5 text-[#47525C]">
+        Akun demo bersifat opsional. Semua fitur bisa langsung dicoba tanpa
+        masuk.
+      </p>
     </form>
   );
 }

@@ -75,3 +75,121 @@ body {
     transform: translateY(10px);
   }
 }
+
+@keyframes tm-login-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(1.025);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes tm-login-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes tm-login-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tm-sun-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes tm-bird-glide {
+  0% {
+    transform: translate3d(-40px, 6px, 0);
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 0.5;
+  }
+  50% {
+    transform: translate3d(140px, -8px, 0);
+  }
+  100% {
+    transform: translate3d(320px, 4px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes tm-bird-glide-slow {
+  0% {
+    transform: translate3d(30px, -4px, 0);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 0.38;
+  }
+  50% {
+    transform: translate3d(-110px, 8px, 0);
+  }
+  100% {
+    transform: translate3d(-250px, -2px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes tm-cloud-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(24px, 0, 0);
+  }
+}
+
+@keyframes tm-flow-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes tm-flow-left-slow {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tm-flow-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
