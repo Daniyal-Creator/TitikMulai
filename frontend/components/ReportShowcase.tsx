@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import ReportImage from "/public/pemandangan.jpg";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperType } from "swiper";
@@ -29,9 +28,7 @@ export function ReportShowcase() {
               Pratinjau Laporan
             </p>
             <h2 className="mt-4 font-serif text-[42px] leading-[1.1] tracking-tight text-black sm:text-[58px]">
-              Setiap analisis punya{" "}
-              <span className="font-script text-[1.15em]">cerita</span> datanya
-              sendiri.
+              Setiap analisis punya cerita datanya sendiri.
             </h2>
             <p className="mx-auto mt-5 max-w-[640px] text-[15px] leading-7 text-muted">
               Lihat contoh isi laporan dan pesan WhatsApp. Ini hanya pratinjau —
@@ -45,7 +42,7 @@ export function ReportShowcase() {
             <div className="relative overflow-hidden rounded-[28px]">
               <div className="relative h-[520px] sm:h-[560px] md:h-[620px]">
                 <Image
-                  src="/images/hero.svg"
+                  src="/pemandangan2.jpg"
                   alt="Latar pratinjau laporan analisis lokasi"
                   fill
                   className="object-cover"
