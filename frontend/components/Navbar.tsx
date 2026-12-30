@@ -11,6 +11,10 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const reduce = useReducedMotion() ?? false;
 
+  const triggerHeroSpotlight = () => {
+    window.dispatchEvent(new CustomEvent("hero:activate"));
+  };
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     onScroll();
@@ -49,15 +53,13 @@ export function Navbar() {
         </nav>
 
         <div className="hidden md:flex">
-          <div className="flex items-center rounded-full bg-black p-1.5 pl-5">
-            <span className="mr-4 text-sm text-white/70">Kota Bogor</span>
-            <a
-              href="#beranda"
-              className="rounded-full bg-white px-6 py-2.5 text-sm font-medium text-black transition duration-200 hover:bg-cream active:scale-[0.98]"
-            >
-              Coba Analisis
-            </a>
-          </div>
+          <a
+            href="#beranda"
+            onClick={triggerHeroSpotlight}
+            className="rounded-full bg-white px-6 py-2.5 text-sm font-medium text-black transition duration-200 hover:bg-cream active:scale-[0.98]"
+          >
+            Coba Analisis
+          </a>
         </div>
 
         <button
@@ -97,7 +99,10 @@ export function Navbar() {
               <a
                 href="#beranda"
                 className="mt-2 inline-flex items-center justify-center rounded-full bg-black px-6 py-3 text-sm font-medium text-white"
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  setOpen(false);
+                  triggerHeroSpotlight();
+                }}
               >
                 Coba Analisis
               </a>

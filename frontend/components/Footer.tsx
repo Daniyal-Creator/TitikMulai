@@ -1,6 +1,6 @@
 ﻿import { footerContent } from "@/src/data/landing";
 import { Reveal } from "@/components/Reveal";
-import FooterImage from "/public/footerImage.jpg";
+import FooterImage from "/public/pemandangan.jpg";
 import { ParallaxImage } from "@/components/ParallaxImage";
 
 export function Footer() {

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import IconImage from "/public/logo.png";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   motion,
   useReducedMotion,
@@ -130,10 +130,26 @@ function Badge() {
 export function Hero() {
   const ref = useRef<HTMLDivElement | null>(null);
   const reduce = useReducedMotion() ?? false;
+  const [spotlight, setSpotlight] = useState(false);
+  const spotlightTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
   });
+
+  useEffect(() => {
+    const activate = () => {
+      setSpotlight(true);
+      if (spotlightTimer.current) clearTimeout(spotlightTimer.current);
+      spotlightTimer.current = setTimeout(() => setSpotlight(false), 2200);
+    };
+
+    window.addEventListener("hero:activate", activate);
+    return () => {
+      window.removeEventListener("hero:activate", activate);
+      if (spotlightTimer.current) clearTimeout(spotlightTimer.current);
+    };
+  }, []);
 
   return (
     <section id="beranda" className="bg-cream pt-10 sm:pt-14">
@@ -173,15 +189,19 @@ export function Hero() {
               aria-label="Mulai mencoba TitikMulai"
             >
               <Image
-                src="/hero-image.jpg"
+                src="/footerImage.jpg"
                 alt="Ilustrasi area kota Bogor sebagai konteks analisis lokasi"
                 fill
                 priority
-                className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                className={`object-cover transition-transform duration-500 group-hover:scale-[1.02] ${spotlight ? "scale-[1.02]" : ""}`}
               />
               <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/20" />
-              <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors duration-300 group-hover:bg-black/60 group-focus-visible:bg-black/60">
-                <span className="rounded-full border border-cream/40 bg-black/20 px-7 py-3 font-sans text-sm font-medium tracking-[0.14em] text-cream uppercase opacity-0 translate-y-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0">
+              <div
+                className={`absolute inset-0 flex items-center justify-center transition-colors duration-300 group-hover:bg-black/60 group-focus-visible:bg-black/60 ${spotlight ? "bg-black/60" : "bg-black/0"}`}
+              >
+                <span
+                  className={`rounded-full border border-cream/40 bg-black/20 px-7 py-3 font-sans text-sm font-medium tracking-[0.14em] text-cream uppercase transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 ${spotlight ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}
+                >
                   Mulai Mencoba
                 </span>
               </div>
