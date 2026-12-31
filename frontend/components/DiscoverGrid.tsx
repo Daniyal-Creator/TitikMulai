@@ -15,7 +15,7 @@ export function DiscoverGrid() {
                 Contoh Analisis
               </p>
               <h2 className="mt-4 font-serif text-[42px] leading-[1.1] tracking-tight text-black sm:text-[58px]">
-                <span className="font-script text-[1.2em]">L</span>ihat gambaran
+                <span className="font-serif text-[1.2em]">L</span>ihat gambaran
                 lokasinya
               </h2>
             </div>

@@ -5,6 +5,7 @@ import { DiscoverGrid } from "@/components/DiscoverGrid";
 import { TravelSection } from "@/components/TravelSection";
 import { FeaturesAccordion } from "@/components/FeaturesAccordion";
 import { ReportShowcase } from "@/components/ReportShowcase";
+import { FaqSection } from "@/components/FaqSection";
 import { Footer } from "@/components/Footer";
 
 export default function Home() {
@@ -18,6 +19,7 @@ export default function Home() {
         <TravelSection />
         <ApproachCarousel />
         <ReportShowcase />
+        <FaqSection />
       </main>
       <Footer />
     </>

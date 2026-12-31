@@ -277,7 +277,7 @@ export const showcaseSlides: ShowcaseSlide[] = [
     title: "Skor Kecocokan Lokasi",
     body: "“Titik ini mendapat 74/100 (Cocok) untuk coffee shop. Lebih cocok dari 71% titik lain di Kota Bogor. Faktor terkuat: pusat aktivitas dan akses.”",
     meta: "",
-    image: "/ringkasanNilai.jpg",
+    image: "/RingkasanNilai.jpg",
   },
   {
     id: "alternatif",
@@ -352,7 +352,7 @@ export const footerContent = {
       title: "Tentang",
       links: [
         { label: "Wilayah: Kota Bogor", href: "#beranda" },
-        { label: "Coffee shop & Kedai makanan", href: "#fitur" },
+        { label: "Coffee shop & Kedai makanan", href: "#faq" },
         { label: "FAQ", href: "#faq" },
       ],
     },
