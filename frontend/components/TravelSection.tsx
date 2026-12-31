@@ -68,7 +68,7 @@ export function TravelSection() {
             </p>
             <h2 className="mt-4 font-serif text-[42px] leading-[1.1] tracking-tight sm:text-[58px]">
               Keputusan lokasi,{" "}
-              <span className="font-script text-[1.15em]">lebih jelas.</span>
+              <span className="font-serif text-[1.15em]">lebih jelas.</span>
             </h2>
             <p className="mx-auto mt-5 max-w-[640px] text-[15px] leading-7 text-white/80">
               Bukan formulir hitam-putih. Agen membantu menganalisis, tapi kamu

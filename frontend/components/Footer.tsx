@@ -10,13 +10,13 @@ export function Footer() {
         <Reveal>
           <div className="grid gap-12 lg:grid-cols-[1fr_2fr] lg:gap-8">
             <div className="max-w-[340px]">
-              <p className="font-script text-[46px] leading-none text-white">
+              <p className="font-serif text-[46px] leading-none text-white">
                 TitikMulai
               </p>
               <p className="mt-5 text-[15px] leading-7 text-white/65">
                 {footerContent.brand}
               </p>
-              <div className="mt-8 flex gap-3">
+              {/* <div className="mt-8 flex gap-3">
                 {["IG", "FB", "IN", "X"].map((s) => (
                   <span
                     key={s}
@@ -30,7 +30,7 @@ export function Footer() {
               </div>
               <p className="mt-3 text-[11px] text-white/35">
                 Ikon sosial: placeholder, belum ada tautan resmi.
-              </p>
+              </p> */}
             </div>
 
             <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
@@ -57,7 +57,7 @@ export function Footer() {
           </div>
         </Reveal>
 
-        <Reveal delay={0.05}>
+        {/* <Reveal delay={0.05}>
           <div className="mt-14 border-t border-white/15 pt-8">
             <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
               <div className="max-w-[420px]">
@@ -65,15 +65,12 @@ export function Footer() {
                   {footerContent.cta}
                 </p>
                 <div className="mt-6 flex items-center gap-3">
-                  <div className="flex-1 rounded-full border border-white/20 px-5 py-3.5 text-sm text-white/45">
-                    Tulis brief usahamu di bagian atas
-                  </div>
                   <a
-                    href="#beranda"
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-black transition duration-200 hover:bg-cream hover:-translate-y-0.5 active:scale-[0.97]"
+                    href="/login"
+                    className="flex-1 rounded-full px-5 py-3.5 text-sm text-black bg-white"
                     aria-label="Kembali ke form analisis"
                   >
-                    â†‘
+                    Coba Analisis
                   </a>
                 </div>
               </div>
@@ -87,9 +84,9 @@ export function Footer() {
               </div>
             </div>
           </div>
-        </Reveal>
+        </Reveal> */}
 
-        <Reveal delay={0.1} y={20}>
+        {/* <Reveal delay={0.1} y={20}>
           <div className="relative mt-12 overflow-hidden rounded-[24px]">
             <ParallaxImage
               src={FooterImage}
@@ -100,13 +97,13 @@ export function Footer() {
             />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-center overflow-hidden">
               <p className="translate-y-[18%] font-serif text-[18vw] leading-[0.85] tracking-tight text-white/90 md:text-[14vw]">
-                {/*  */}
+                
               </p>
             </div>
           </div>
-        </Reveal>
+        </Reveal> */}
 
-        <div className="flex flex-col gap-4 border-t border-white/10 py-7 text-[13px] text-white/45 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 mt-5 border-t border-white/10 py-7 text-[13px] text-white/45 sm:flex-row sm:items-center sm:justify-between">
           <p>{footerContent.copyright}</p>
           <p className="max-w-[420px] sm:text-right">{footerContent.note}</p>
         </div>

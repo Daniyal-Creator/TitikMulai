@@ -83,7 +83,7 @@ export function ApproachCarousel() {
               Cara Kerja
             </p>
             <h2 className="mt-4 font-serif text-[42px] leading-[1.1] tracking-tight text-black sm:text-[58px]">
-              The <span className="font-script text-[1.15em]">TitikMulai</span>{" "}
+              The <span className="font-serif text-[1.15em]">TitikMulai</span>{" "}
               Approach
             </h2>
             <p className="mx-auto mt-5 max-w-[680px] text-[15px] leading-7 sm:text-[16px]">

@@ -155,7 +155,7 @@ export function Hero() {
     <section id="beranda" className="bg-cream pt-10 sm:pt-14">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
         <div className="mx-auto max-w-[980px] text-center">
-          <p className="font-script text-[52px] leading-none text-black sm:text-[76px] md:text-[96px]">
+          <p className="font-serif text-[52px] leading-none text-black sm:text-[76px] md:text-[96px]">
             {heroContent.script}
           </p>
           <h1 className="mt-1 font-serif text-[40px] leading-[1.05] tracking-tight text-black sm:text-[60px] md:text-[76px]">

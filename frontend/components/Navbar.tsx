@@ -32,7 +32,7 @@ export function Navbar() {
       <div className="mx-auto flex h-20 max-w-[1320px] items-center justify-between px-5 sm:px-8">
         <Link
           href="#beranda"
-          className="font-script text-[34px] leading-none text-black"
+          className="font-serif text-[34px] leading-none text-black"
         >
           TitikMulai
         </Link>
@@ -54,7 +54,7 @@ export function Navbar() {
 
         <div className="hidden md:flex">
           <a
-            href="#beranda"
+            href="/login"
             onClick={triggerHeroSpotlight}
             className="rounded-full bg-white px-6 py-2.5 text-sm font-medium text-black transition duration-200 hover:bg-cream active:scale-[0.98]"
           >
